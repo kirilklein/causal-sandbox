@@ -1,0 +1,20 @@
+0–4s
+Ninety percent happy. Great. But who did you ask?
+
+4–10s
+Imagine a thousand customers sign up. Each dot here represents ten people.
+
+10–17s
+Over time, nine hundred leave. Only a hundred remain. Then you run a satisfaction survey.
+
+17–24s
+All one hundred remaining customers answer. Ninety are happy. Your dashboard reports ninety percent satisfaction.
+
+24–32s
+The number is correct for those who stayed. But the nine hundred who left? They weren't asked. Their experience is missing.
+
+32–41s
+This is survivorship bias: treating the people still visible as if they represent everyone. Leaving doesn't prove unhappiness. It means we need to ask.
+
+41–49s
+Who disappeared before we measured? Follow up with people who leave. Explore cause and effect in Causal Sandbox.

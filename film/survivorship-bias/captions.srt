@@ -1,0 +1,57 @@
+1
+00:00:00,000 --> 00:00:02,000
+“90% of our customers are happy.”
+
+2
+00:00:02,000 --> 00:00:04,000
+But who did you ask?
+
+3
+00:00:04,000 --> 00:00:07,000
+Imagine 1,000 customers sign up.
+
+4
+00:00:07,000 --> 00:00:10,000
+Each dot represents 10 people.
+
+5
+00:00:10,000 --> 00:00:13,500
+Over time, 900 customers leave.
+
+6
+00:00:13,500 --> 00:00:17,000
+100 remain. Then you run a survey.
+
+7
+00:00:17,000 --> 00:00:20,500
+All 100 remaining customers answer.
+
+8
+00:00:20,500 --> 00:00:24,000
+90 are happy. That’s 90%.
+
+9
+00:00:24,000 --> 00:00:27,500
+Correct for the people who stayed.
+
+10
+00:00:27,500 --> 00:00:32,000
+The 900 who left were never asked.
+
+11
+00:00:32,000 --> 00:00:36,000
+The people still visible
+may not represent everyone.
+
+12
+00:00:36,000 --> 00:00:41,000
+Leaving does not prove unhappiness.
+We need to ask about their experience.
+
+13
+00:00:41,000 --> 00:00:45,000
+Who disappeared before we measured?
+
+14
+00:00:45,000 --> 00:00:49,000
+Follow up with people who leave.

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The customers you never see — Causal Sandbox</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101c22;
+        color: #f6f3e9;
+        font:
+          16px Arial,
+          sans-serif;
+      }
+      main {
+        width: min(100%, 620px);
+        margin: auto;
+        padding: 16px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+      }
+      .controls {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 16px 0;
+      }
+      button,
+      a {
+        color: inherit;
+      }
+      button {
+        padding: 10px 18px;
+        background: #243e4b;
+        border: 1px solid #86baff;
+        border-radius: 6px;
+        font: inherit;
+      }
+      input {
+        min-width: 40px;
+        flex: 1;
+        accent-color: #86baff;
+      }
+      :focus-visible {
+        outline: 3px solid #f2d48b;
+        outline-offset: 4px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 12px 0;
+      }
+      p {
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas
+        width="1080"
+        height="1350"
+        role="img"
+        aria-label="Animated explanation of survivorship bias. Full transcript below."
+      ></canvas>
+      <audio
+        id="narration"
+        src="./assets/narration.wav"
+        preload="metadata"
+      ></audio>
+      <div class="controls">
+        <button id="play" type="button">Play</button>
+        <input
+          id="seek"
+          type="range"
+          min="0"
+          max="49"
+          value="0"
+          step="0.1"
+          aria-label="Video time in seconds"
+        />
+        <output id="time">0 / 49s</output>
+      </div>
+      <details>
+        <summary>Transcript and data</summary>
+        <div id="transcript"></div>
+        <p>
+          A fictional cohort: 1,000 customers join, 900 leave, and all 100
+          remaining customers answer a survey. Of these, 90 report being happy.
+          The departed customers were not asked. We cannot infer their
+          satisfaction, why they left, or the satisfaction of the original
+          cohort from these responses.
+        </p>
+      </details>
+      <p>
+        <a href="https://kirilklein.github.io/causal-sandbox/?lesson=collider"
+          >Explore selection and collider bias in Causal Sandbox →</a
+        >
+      </p>
+    </main>
+    <script type="module" src="./player.js"></script>
+  </body>
+</html>

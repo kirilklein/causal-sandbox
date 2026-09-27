@@ -1,5 +1,8 @@
 # Two possible futures
 
+The separate [survivorship-bias explainer](survivorship-bias/README.md) is a
+49-second portrait video for LinkedIn, with narration, captions, and editable source.
+
 A standalone 22-second Causal Sandbox film. The browser renderer uses a 3D coordinate system and a continuous camera
 orbit, drawing to a Canvas 2D surface. It has no runtime dependencies, remote assets,
 or tracking. The website master is silent. See [launch music](launch-music.md) for
