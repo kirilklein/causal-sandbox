@@ -1,6 +1,9 @@
 # The customers you never see
 
-[Watch the finished video](exports/causal-sandbox-survivorship-linkedin.mp4) ·
+**Status: rejected draft.** The user rejected this cut on 2026-09-27. It is not
+approved for publication. The concept is parked in [video ideas](../../docs/video-ideas.md).
+
+[Watch the rejected draft](exports/causal-sandbox-survivorship-linkedin.mp4) ·
 [LinkedIn post draft](linkedin-post.md) · [Narration](narration.txt) · [Captions](captions.srt)
 
 49 seconds, seven scenes, 1,470 frames. Portrait 1080 × 1350, 30 fps, H.264 with
