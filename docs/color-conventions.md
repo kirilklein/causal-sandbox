@@ -116,6 +116,15 @@ presentation changes.
   explicit in text, separate from variable identity. Do not add uncertainty
   intervals without implemented inference.
 
+The patient-decision view uses shaded spheres in both treatment colors, with +
+for treated and − for untreated at visit 2. The legend and patient record state
+treatment explicitly. Grid positions separate patients inside labeled severity
+groups; they do not encode a health scale. The selected sphere has a thin focus
+ring. This is patient selection, not covariate adjustment. Severity bars use a
+solid low-severity segment and a hatched high-severity segment, labeled with
+sample percentages. Observed outcome dots use a separate numeric score axis.
+The existing treatment-arm plots retain their shapes.
+
 ## Lesson result cards
 
 The true total effect uses the constant Outcome Y fill (`--node-Y`). Estimates

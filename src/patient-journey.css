@@ -1,0 +1,429 @@
+.patient-journey {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      ellipse at 90% 0,
+      color-mix(in srgb, var(--arm-1) 6%, transparent),
+      transparent 65%
+    ),
+    var(--surface);
+  box-shadow: 0 8px 32px var(--shadow-soft);
+}
+.patient-journey > .eyebrow {
+  margin-top: 0;
+}
+.patient-journey h2 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin-bottom: 28px;
+}
+.patient-journey h3 {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 600;
+}
+.decision-heading {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.decision-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+  height: 27px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.patient-journey .decision-heading p {
+  margin: 4px 0 0;
+}
+.severity-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.severity-row > strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.severity-bar {
+  display: flex;
+  height: 15px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 10px;
+  background: var(--grid);
+}
+.severity-low,
+.low-swatch {
+  background: var(--border-strong);
+}
+.severity-high,
+.high-swatch {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 3px,
+      var(--surface) 3px 4px
+    ),
+    var(--text-secondary);
+}
+.severity-legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.severity-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.severity-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.second-decision {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  margin-top: 24px;
+}
+.longitudinal-page .decision-rules {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  margin: 18px 0;
+  background: var(--surface-subtle);
+}
+.patient-journey .decision-rules button {
+  border: 0;
+  padding: 10px 8px;
+  font-size: 13px;
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.patient-journey .decision-rules button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 5px var(--shadow-soft);
+}
+.severity-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.severity-group {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-subtle) 35%, var(--surface));
+}
+.severity-group-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+.severity-group h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+.decision-probability {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 18px 0 10px;
+}
+.decision-probability strong {
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -1.7px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.decision-probability > span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.probability-track {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--grid);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.probability-track span {
+  display: block;
+  height: 100%;
+  background: var(--arm-1);
+  transition: width 650ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.severity-patients {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.patient-journey .cohort-person {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  aspect-ratio: 1;
+}
+.patient-journey .cohort-person:hover {
+  background: var(--surface-hover);
+}
+.patient-journey .cohort-person[data-selected="true"] {
+  border-color: var(--accent);
+  background: transparent;
+}
+.patient-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  isolation: isolate;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px var(--shadow-soft);
+}
+.patient-orb::before,
+.patient-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--film-ink),
+    var(--arm-0) 65%,
+    var(--film-background)
+  );
+}
+.patient-orb::after {
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--film-ink),
+    var(--arm-1) 65%,
+    var(--film-background)
+  );
+  opacity: 0;
+  transition: opacity 650ms ease;
+}
+[data-treated="1"] .patient-orb::after {
+  opacity: 1;
+}
+.patient-orb > span {
+  z-index: 1;
+  font-size: 14px;
+  color: var(--on-accent);
+  line-height: 1;
+}
+.decision-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 14px;
+}
+.decision-legend > span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.person-key {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-style: normal;
+  line-height: 1;
+  color: var(--on-accent);
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--film-ink),
+    var(--pearl) 65%,
+    var(--film-background)
+  );
+}
+.person-key.treated {
+  --pearl: var(--arm-1);
+}
+.person-key.untreated {
+  --pearl: var(--arm-0);
+}
+.patient-journey .decision-takeaway {
+  padding: 16px 18px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-surface);
+  border-radius: 0 10px 10px 0;
+  font-size: 14px;
+  margin: 20px 0;
+}
+.decision-weighting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 18px;
+}
+.decision-weighting[hidden] {
+  display: none;
+}
+.patient-journey .decision-weighting button {
+  font-size: 13px;
+}
+.selected-patient {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.patient-selector {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.patient-selector label {
+  white-space: nowrap;
+  font-weight: 500;
+}
+.longitudinal-page .patient-selector #person {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  height: 32px;
+  background: linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--border-strong) var(--fill, 0%)
+    )
+    center / 100% 3px no-repeat;
+}
+.patient-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 16px 0 0;
+}
+.patient-facts dt {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.patient-facts dd {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.patient-journey .decision-outcomes {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.decision-outcomes summary {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+#decision-outcomes {
+  display: block;
+  width: 100%;
+}
+#decision-outcomes text {
+  fill: var(--text-secondary);
+  font-size: 12px;
+}
+.outcome-grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+@media (max-width: 650px) {
+  .patient-journey {
+    padding: 16px;
+  }
+  .patient-journey h2 {
+    font-size: 21px;
+  }
+  .severity-comparison {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .severity-groups {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .patient-journey .decision-rules {
+    grid-template-columns: 1fr 1fr;
+  }
+  .patient-journey .decision-rules button {
+    text-align: center;
+    padding: 10px 5px;
+    font-size: 12px;
+  }
+  .severity-group {
+    padding: 10px;
+  }
+  .severity-group h4 {
+    font-size: 14px;
+  }
+  .severity-group-heading .small {
+    font-size: 11px;
+  }
+  .decision-probability {
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+  }
+  .decision-probability strong {
+    font-size: 32px;
+  }
+  .decision-probability > span {
+    font-size: 11px;
+  }
+  .severity-group > .small {
+    font-size: 11px;
+  }
+  .patient-journey .cohort-person {
+    min-height: 24px;
+    padding: 1px;
+  }
+  .patient-orb {
+    width: 19px;
+    height: 19px;
+  }
+  .severity-patients {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+  .patient-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .decision-legend {
+    gap: 8px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .patient-orb::after,
+  .probability-track span {
+    transition: none;
+  }
+}

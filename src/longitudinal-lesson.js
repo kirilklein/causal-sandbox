@@ -1,5 +1,6 @@
 import "./instrument-lesson.css";
 import "./longitudinal-lesson.css";
+import "./patient-journey.css";
 import { themeControl } from "./theme.js";
 import {
   lessonNavigation,
@@ -8,6 +9,7 @@ import {
 import { effectComparison } from "./effect-comparison.js";
 import { studySummary } from "./instrument-simulation.js";
 import { longitudinalSample } from "./longitudinal-simulation.js";
+import { patientJourney, setupPatientJourney } from "./patient-journey.js";
 import icon from "./brand.svg?raw";
 
 document.querySelector("#app").innerHTML = `
@@ -21,11 +23,8 @@ document.querySelector("#app").innerHTML = `
       <section class="panel" aria-labelledby="target">
         <h2 id="target">Treat at both visits, or at neither?</h2>
         <p>Compare the average final symptom score if everyone were treated at both visits with the average if no one were treated at either visit. Lower scores are better.</p>
-        <div class="longitudinal-steps" role="group" aria-label="Lesson stages">
-          <button data-stage="0" aria-pressed="true">1. Two randomized decisions</button>
-          <button data-stage="1" aria-pressed="false">2. Treatment responds to health</button>
-          <button data-stage="2" aria-pressed="false">3. Weight each decision</button>
-        </div>
+        ${patientJourney()}
+        <details id="causal-graph-detail"><summary>Connect the two roles in the causal graph</summary>
         <svg class="graph" viewBox="0 0 580 210" role="img" id="history-graph">
           <defs><marker id="history-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="var(--causal-path)"/></marker></defs>
           <path d="M81 95H188" marker-end="url(#history-arrow)"/>
@@ -40,7 +39,7 @@ document.querySelector("#app").innerHTML = `
           <g class="graph-time"><text x="51" y="193" text-anchor="middle">Visit 1</text><text x="218" y="193" text-anchor="middle">Between visits</text><text x="385" y="193" text-anchor="middle">Visit 2</text><text x="545" y="193" text-anchor="middle">Outcome</text></g>
         </svg>
         <p class="small">A₁ and A₂: treatment at each visit · L: updated severity (low or high) · Y: final symptom score. Arrows are assumptions of this simulation.</p>
-        <p id="stage-explanation" class="note" aria-live="polite"></p>
+        </details>
         <div class="longitudinal-workspace">
           <div>
             <label class="adjust"><input id="adjust-severity" type="checkbox"/> Adjust outcome regression for updated severity L</label>
@@ -59,8 +58,7 @@ document.querySelector("#app").innerHTML = `
         <div id="weight-section" hidden>
           <p>Use severity to model the second treatment decision. Weight each observed treatment history, then compare the weighted outcomes for both visits versus neither. This lets severity retain its role in the first treatment's effect.</p>
           <details id="weight-detail"><summary>Follow one person's weight</summary>
-            <label for="person">Person <output id="person-number" for="person"></output></label>
-            <input id="person" type="range" min="1" max="2400" step="1" value="1"/>
+            <p class="small">Uses the patient selected above.</p>
             <p id="person-history"></p><p id="person-weight" class="weight-equation"></p><p id="person-role" class="small"></p>
             <p class="small">The first probability is known from randomization. The second is fitted from people with the same first treatment and severity. Use the probability of the treatment actually received, including no treatment. No weights are clipped.</p>
           </details>
@@ -103,8 +101,10 @@ const state = { seed: 4217, stage: 0 };
 let sample;
 let runId = 0;
 const fmt = (x) => (Number.isFinite(x) ? x.toFixed(3) : "Unavailable");
+const journey = setupPatientJourney();
 
 function renderPerson() {
+  journey.update(sample, state.stage);
   const i = Number(el("person").value) - 1;
   const d = sample.data[i];
   const w = sample.weights[i];
@@ -156,7 +156,8 @@ function render() {
     .forEach((button) =>
       button.setAttribute(
         "aria-pressed",
-        Number(button.dataset.stage) === state.stage,
+        Number(button.dataset.stage) === state.stage ||
+          (state.stage === 2 && button.dataset.stage === "1"),
       ),
     );
   el("severity-treatment-path").style.visibility = state.stage
@@ -167,9 +168,9 @@ function render() {
     `First treatment A1 affects updated severity L and outcome Y. L affects Y${state.stage ? " and second treatment A2" : ""}. A2 affects Y. Both treatments precede the outcome.`,
   );
   el("stage-explanation").textContent = [
-    "Both visits use a coin flip to assign treatment. The first treatment still reduces severity between visits. Try adjusting for severity: is it needed for this total effect?",
-    "The first decision stays randomized. At the second visit, high severity now makes treatment more likely. L is a mediator for the first decision and a confounder for the second. Compare regression with and without L.",
-    "Keep the same patients and treatment decisions. Sequential weighting accounts for severity when modeling the second decision, without holding severity fixed in the outcome comparison.",
+    "Severity carries part of the first treatment’s effect, but does not guide the randomized second decision. Switch to “Responds to severity” to give it a second role.",
+    "The same severity variable now does two jobs: it carries part of the first treatment’s effect and influences both the second treatment and the final score. Holding severity fixed removes part of the effect we want; ignoring it leaves the second decision confounded.",
+    "The patients and their scores stay the same. Weighting uses severity to account for the second decision, while preserving its role in the first treatment’s effect. Inspect a patient’s weight below.",
   ][state.stage];
   el("ipw-card").hidden = state.stage !== 2;
   el("weight-section").hidden = state.stage !== 2;

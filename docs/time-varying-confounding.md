@@ -74,6 +74,60 @@ The browser test covers entry/navigation, stages, adjustment, weights, repeated
 studies, cancellation, restart, keyboard/touch, and narrow light/dark layouts.
 Human learner comprehension and screen-reader listening remain separate checks.
 
+## Patient decision prototype (#135)
+
+The visual keeps severity's two roles visible together. First, two stacked bars
+show the actual low/high severity distribution among those treated and untreated
+at visit 1, with counts from all 2,400 patients. Adjacent text distinguishes the
+simulation's known 70%/30% high-severity probabilities from realized sample
+percentages. Low severity uses a solid fill; high severity uses a hatched fill.
+
+Second, low- and high-severity groups show their known visit-2 treatment chances:
+50%/50% under randomization, then 20%/80% when assignment responds to severity.
+The first treatment and severity remain fixed. Each group displays 24 observed
+patients chosen at evenly spaced indices within that severity group. Selecting
+another patient includes that person's record in the subset. These subsets are
+illustrative, not a guarantee that visible treatment proportions equal the rule;
+counts and received-treatment percentages use every patient in each group.
+
+Spheres keep the same DOM identity across assignment changes. Their treatment
+status crossfades between green untreated (−) and blue treated (+). Positions are
+only grid slots in labeled severity groups. There are no implied health curves,
+arbitrary outcome heights, depth controls, or automatic playback. Reduced motion
+removes crossfades and probability-bar transitions.
+
+The weighting action is separate from the assignment-rule switch and appears
+once severity guides treatment. It preserves patients, scores, probabilities,
+and displayed group counts while revealing sequential IPW and the selected
+patient's actual fitted history weight. Severity-dependent assignment remains
+visibly selected. Switching back to its rule without weighting hides the IPW
+view; randomization restores stage 1. Existing regression and weight disclosures
+retain their calculations and interpretation.
+
+Selecting a sphere updates a compact record of first treatment, severity, second
+treatment, and final score, plus the existing weight disclosure. Each group's
+buttons use roving keyboard focus, arrow-key navigation matching the rendered
+columns, and Home/End. The patient slider still reaches every record. Adjustment
+and theme changes preserve selection and records. Restart selects patient 1,
+restores randomization, and closes disclosures; redraw preserves the selected
+index in the new sample.
+
+An optional outcome plot positions the displayed patients' actual final scores
+on a labeled horizontal numeric axis. Rows identify low/high severity, with
+small vertical offsets to separate dots; vertical position is not outcome. Axis
+bounds cover either second treatment for the current sample and remain fixed
+when its assignment rule changes. These observed severity groups are explicitly
+not a causal-effect comparison. The score plot adapts its coordinate system and tick density to the available
+width, retaining the full score range and readable labels on phones. The causal graph is also available in a
+disclosure below the experiment.
+
+Tests check counts against hand-worked records, immutable input, stable identities
+and score bounds across assignment rules, actual score positions, actual fitted
+weights, selection and analysis invariance, reduced motion, keyboard/touch,
+restart/navigation, and light/dark 390px/320px layouts. Human comprehension and
+screen-reader listening remain separate checks. The broader roadmap is tracked
+in [#135](https://github.com/kirilklein/causal-sandbox/issues/135).
+
 Sources: Hernán & Robins, [Causal Inference: What If](https://miguelhernan.org/whatifbook),
 chapters 19–21; Hernán, Brumback & Robins (2000),
 [Marginal Structural Models to Estimate the Causal Effect of Zidovudine](https://hsph.harvard.edu/wp-content/uploads/2012/10/hernan_epid00.pdf).
