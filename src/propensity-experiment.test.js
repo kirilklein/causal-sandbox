@@ -7,6 +7,7 @@ import {
   propensityBaseline,
   propensityCohort,
   propensityContours,
+  propensityBalance,
 } from "./propensity-experiment.js";
 
 test("assignment controls preserve people and random draws, and reset reproduces the cohort", () => {
@@ -145,4 +146,93 @@ test("missing arms and singular fits fail explicitly", () => {
       ),
     EstimationError,
   );
+});
+
+test("one set of IPW weights balances both features in a hand-computed cohort", () => {
+  const data = [
+    ...Array.from({ length: 5 }, (_, i) => ({
+      A: +(i < 4),
+      p: 0.8,
+      age: 80,
+      severity: 10,
+    })),
+    ...Array.from({ length: 5 }, (_, i) => ({
+      A: +(i < 1),
+      p: 0.2,
+      age: 40,
+      severity: 0,
+    })),
+  ];
+  const original = structuredClone(data);
+  const before = propensityBalance(data);
+  const after = propensityBalance(data, true);
+  assert.deepEqual(
+    before.features.map((f) => f.arms.map((a) => a.mean)),
+    [
+      [48, 72],
+      [2, 8],
+    ],
+  );
+  for (const [f, mean] of [
+    [0, 60],
+    [1, 5],
+  ]) {
+    for (const arm of after.features[f].arms) {
+      assert.ok(Math.abs(arm.mean - mean) < 1e-12);
+      assert.ok(Math.abs(arm.bins[0] - 50) < 1e-12);
+      assert.ok(Math.abs(arm.bins[7] - 50) < 1e-12);
+      assert.ok(Math.abs(arm.bins.reduce((a, b) => a + b, 0) - 100) < 1e-12);
+    }
+  }
+  assert.ok(Math.abs(after.relativeWeights[4] - 2.5) < 1e-12);
+  assert.ok(Math.abs(after.relativeWeights[0] - 0.625) < 1e-12);
+  assert.deepEqual(data, original);
+});
+
+test("balance retains residual differences and improves average mean gaps across samples", () => {
+  const totals = [
+    [0, 0],
+    [0, 0],
+  ];
+  for (let seed = 100; seed < 140; seed++) {
+    const sample = propensityCohort({ ...propensityBaseline, seed });
+    const fit = fitPropensity(sample, ["C"]);
+    const data = sample.map((d, i) => ({ ...d, p: fit.propensities[i] }));
+    const summaries = [propensityBalance(data), propensityBalance(data, true)];
+    summaries.forEach((summary, s) => {
+      summary.features.forEach((feature, f) => {
+        totals[s][f] += Math.abs(feature.arms[1].mean - feature.arms[0].mean);
+        for (const arm of feature.arms)
+          assert.ok(
+            Math.abs(arm.bins.reduce((a, b) => a + b, 0) - 100) < 1e-10,
+          );
+      });
+      for (const a of [0, 1]) {
+        const weights = summary.relativeWeights.filter(
+          (_, i) => data[i].A === a,
+        );
+        assert.ok(
+          Math.abs(weights.reduce((a, b) => a + b, 0) - weights.length) < 1e-10,
+        );
+      }
+    });
+  }
+  for (const f of [0, 1]) {
+    assert.ok(totals[1][f] > 0);
+    assert.ok(totals[1][f] < totals[0][f] / 4);
+  }
+});
+
+test("balance reports unusable weights instead of silently clipping them", () => {
+  const sample = propensityCohort(propensityBaseline);
+  assert.throws(() => propensityBalance(sample, true), EstimationError);
+  assert.throws(
+    () =>
+      propensityBalance(
+        sample.map((d) => ({ ...d, p: d.A ? 0 : 1 })),
+        true,
+      ),
+    EstimationError,
+  );
+  assert.throws(() => propensityBalance([]), EstimationError);
 });

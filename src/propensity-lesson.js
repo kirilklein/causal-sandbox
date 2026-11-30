@@ -1,5 +1,6 @@
 import "./instrument-lesson.css";
 import "./propensity.css";
+import { renderBalanceCharts } from "./propensity-balance.js";
 import { themeControl } from "./theme.js";
 import icon from "./brand.svg?raw";
 import {
@@ -12,6 +13,7 @@ import {
   propensityBaseline,
   propensityCohort,
   propensityContours,
+  propensityBalance,
 } from "./propensity-experiment.js";
 import {
   armLegend,
@@ -33,7 +35,30 @@ document.querySelector("#app").innerHTML =
       <p>Age and baseline severity can affect both treatment and outcome in this separate fictional cohort. Each mark is one person. Select someone to inspect their profile.</p>
       <p>Fit logistic regression using age, severity, and treatment received (yes/no) for all 400 people. It predicts a treatment probability for each profile. Outcomes are not used in this fit.</p>
       <div class="ps-fit-actions"><button id="ps-fit" class="primary">Fit treatment model</button><span id="ps-fit-status" class="small" role="status"></span></div>
+      <section id="ps-balance-stage" aria-label="Weighting and feature balance">
+      <div class="ps-balance-toolbar"><h3>One weight per person, two features</h3><div id="ps-weight-actions" hidden><button id="ps-before" aria-pressed="true">Before</button><button id="ps-apply" aria-pressed="false">Apply weights</button></div></div>
+      <p id="ps-balance-status" class="small" role="status"></p>
       ${armLegend}
+      <div class="ps-explore">
+        <div><div id="ps-scatter"></div><p id="ps-contour-note" class="small" hidden>Dashed lines connect profiles with the same estimated treatment probability. They are fitted from this sample.</p></div>
+        <aside class="ps-person" aria-label="Selected person">
+          <label class="ps-person-label" for="ps-person">Inspect a person <select id="ps-person"></select></label>
+          <dl><dt>Age (C₁)</dt><dd id="ps-person-age"></dd><dt>Severity (C₂)</dt><dd id="ps-person-severity"></dd><dt>Observed treatment</dt><dd id="ps-person-arm"></dd></dl>
+          <p id="ps-person-contribution" class="small" hidden></p>
+          <div id="ps-person-prediction" class="ps-probability" aria-live="polite"></div>
+        </aside>
+      </div>
+      <div id="ps-balance-charts" class="ps-balance-charts"></div>
+      <p class="small ps-balance-key">Bars show the percentage within each group; vertical lines mark means. Untreated: outlined bars, dashed line. Treated: filled bars, solid line.</p>
+      <p id="ps-balance-limit" class="small" hidden>Weighting need not balance this sample exactly. Similar means do not establish distributional balance or rule out unmeasured confounding.</p>
+      <details id="ps-balance-why" hidden><summary>Why can one weight balance both features?</summary>
+        <p>The score uses age and severity together. Weighting increases the contribution of profiles underrepresented in their treatment group, across the whole age–severity map.</p>
+        <p>Imagine 100 people with a profile whose treatment probability is 80%. In an illustrative 80-treated, 20-untreated split:</p>
+        <div class="ps-balance-example"><p><strong>80 × 1.25 = 100</strong><span>Treated: weight 1 / 0.8</span></p><p><strong>20 × 5 = 100</strong><span>Untreated: weight 1 / 0.2</span></p></div>
+        <p>Both groups now represent the same total for that profile. Repeating this principle across profiles balances their joint distribution in the population when the true probabilities are used and overlap holds. Individual twins are not required.</p>
+        <p>Here we estimate probabilities from a finite sample, so inspect both distributions. Symbol area shows contribution relative to an equally weighted person in the same group; histograms use each group’s total weight. These are statistical contributions, not extra people.</p>
+      </details>
+      </section>
       <div id="ps-controls" hidden>
         <h3>How treatment is assigned</h3>
         <div class="ps-controls">
@@ -41,14 +66,6 @@ document.querySelector("#app").innerHTML =
           <div><label for="ps-severity">Severity influence <output id="ps-severity-value" for="ps-severity"></output></label><input id="ps-severity" type="range" min="-2" max="2" step="0.1" value="0.8"/></div>
         </div>
         <p class="small">Positive values favor treating older or more severe patients; negative values reverse that pattern. Change either influence: patient positions stay fixed, treatment updates, and the model refits.</p>
-      </div>
-      <div class="ps-explore">
-        <div><div id="ps-scatter"></div><p id="ps-contour-note" class="small" hidden>Dashed lines connect profiles with the same estimated treatment probability. They are fitted from this sample.</p></div>
-        <aside class="ps-person" aria-label="Selected person">
-          <label class="ps-person-label" for="ps-person">Inspect a person <select id="ps-person"></select></label>
-          <dl><dt>Age (C₁)</dt><dd id="ps-person-age"></dd><dt>Severity (C₂)</dt><dd id="ps-person-severity"></dd><dt>Observed treatment</dt><dd id="ps-person-arm"></dd></dl>
-          <div id="ps-person-prediction" class="ps-probability" aria-live="polite"></div>
-        </aside>
       </div>
       <details><summary>What does fitting do?</summary>
         <p>The model learns an intercept and a coefficient for each characteristic. It chooses them to make the observed yes/no treatments more likely under the model. A logistic transformation converts their combined value into a probability between 0 and 1.</p>
@@ -62,7 +79,7 @@ document.querySelector("#app").innerHTML =
         <p class="small">The same 400 people, arranged by fitted score and observed treatment. Vertical spread within each row only separates the marks.</p>
         <p>Strengthen both influences to see the treatment groups separate on this scale. Where one group becomes sparse, comparable people receiving that treatment are harder to find: the overlap problem.</p>
         <div id="ps-weight" class="ps-weight" aria-live="polite"></div>
-        <p class="small">This is the basic, unclipped weight. Calculating propensity scores alone has not balanced the groups or estimated a treatment effect. Similar scores also do not mean identical age and severity.</p>
+        <p class="small">This is the basic, unclipped weight. Fitting scores alone changes no contributions; Apply weights uses these weights to compare baseline features. No treatment effect is estimated here. Similar scores also do not mean identical age and severity.</p>
       </section>
       <div class="actions"><button id="ps-redraw">Redraw sample</button><button id="ps-reset">Restart lesson</button><span id="ps-sample" class="small"></span></div>
     </section>
@@ -79,6 +96,9 @@ setupLessonNavigation();
 const el = (id) => document.getElementById(id);
 let state = { ...propensityBaseline };
 let fitted = false;
+let weighted = false;
+let beforeBalance;
+let afterBalance;
 let data;
 let model;
 let fitError = "";
@@ -110,8 +130,9 @@ function renderSelection() {
   el("ps-person-severity").textContent = `${person.severity.toFixed(1)} / 10`;
   el("ps-person-arm").textContent = person.A ? "Treated" : "Untreated";
   el("ps-person-prediction").innerHTML = model
-    ? `<span class="small">Estimated probability of treatment</span><strong>${percent(person.p)}</strong><p class="small">For profiles like this, the model predicts about ${percent(person.p)} would receive treatment. This person ${person.A ? "did" : "did not"}.</p>`
+    ? `<span class="small">Estimated probability of treatment</span><strong>${percent(person.p)}</strong><p class="small">About ${percent(person.p)} of profiles like this would be treated. This person ${person.A ? "was" : "was not"}.</p>`
     : `<p class="small">${fitError || "We know what this person received. Fit the model to estimate how likely treatment was for their profile."}</p>`;
+  updateBalance();
   if (!model) {
     el("ps-scores").innerHTML = "";
     el("ps-weight").innerHTML = "";
@@ -132,6 +153,40 @@ function renderSelection() {
     `<strong>Person ${person.person}: from probability to weight</strong><p>This ${person.A ? "treated" : "untreated"} person's estimated chance of ${person.A ? "receiving treatment" : "receiving no treatment"} is ${percent(received)}${person.A ? "" : ` (100% − ${percent(person.p)})`}. Their weight from the IPW formula is <strong>1 / ${received.toPrecision(3)} ≈ ${(1 / received).toFixed(2)}</strong>.</p>`;
 }
 
+function updateBalance() {
+  const summary = weighted ? afterBalance : beforeBalance;
+  el("ps-weight-actions").hidden = !afterBalance;
+  el("ps-before").setAttribute("aria-pressed", String(!weighted));
+  el("ps-apply").setAttribute("aria-pressed", String(weighted));
+  el("ps-apply").textContent = weighted ? "Weighted" : "Apply weights";
+  el("ps-balance-status").textContent = weighted
+    ? "Same people, same characteristics. Different contributions to the comparison. Area shows contribution relative to equal weighting within each group."
+    : model
+      ? "Scores fitted. Contributions are still equal within each group. Apply weights and compare both distributions."
+      : "Compare the age and severity distributions. Fit the treatment model before applying weights.";
+  for (const mark of el("ps-scatter").querySelectorAll(".ps-patient")) {
+    const i = Number(mark.dataset.patient) - 1;
+    const scale = Math.sqrt(
+      summary.relativeWeights[i] * (data[i].A ? (Math.PI * 3.5 ** 2) / 36 : 1),
+    );
+    mark.querySelector(".ps-contribution").style.transform = `scale(${scale})`;
+    const ring = mark.querySelector(".ps-selection");
+    if (ring) ring.setAttribute("r", Math.max(9, 4.5 * scale + 3));
+  }
+  const i = Number(el("ps-person").value) - 1;
+  el("ps-person-contribution").hidden = !model;
+  el("ps-person-contribution").textContent =
+    `${summary.relativeWeights[i].toFixed(2)}× equal contribution within the ${data[i].A ? "treated" : "untreated"} group.`;
+  el("ps-balance-limit").hidden = !afterBalance;
+  el("ps-balance-why").hidden = !afterBalance;
+  renderBalanceCharts(
+    el("ps-balance-charts"),
+    beforeBalance,
+    afterBalance,
+    weighted,
+  );
+}
+
 function updateStudy(resetPerson = false) {
   data = propensityCohort(state);
   model = undefined;
@@ -146,6 +201,18 @@ function updateStudy(resetPerson = false) {
         "The treatment model could not be fitted. Reduce the influences or redraw the sample.";
     }
   }
+  beforeBalance = propensityBalance(data);
+  afterBalance = undefined;
+  if (model) {
+    try {
+      afterBalance = propensityBalance(data, true);
+    } catch (error) {
+      if (!(error instanceof EstimationError)) throw error;
+      fitError =
+        "Weights are unavailable. Reduce the influences or redraw the sample.";
+    }
+  }
+  if (!afterBalance) weighted = false;
   if (resetPerson) {
     el("ps-person").innerHTML = personOptions(data);
     const candidates = data.filter((d) => !d.A);
@@ -175,6 +242,15 @@ function updateStudy(resetPerson = false) {
   renderSelection();
 }
 
+el("ps-before").addEventListener("click", () => {
+  weighted = false;
+  updateBalance();
+});
+el("ps-apply").addEventListener("click", () => {
+  if (!afterBalance) return;
+  weighted = true;
+  updateBalance();
+});
 el("ps-person").addEventListener("change", renderSelection);
 for (const id of ["ps-scatter", "ps-scores"]) {
   el(id).addEventListener("click", (event) => {
@@ -202,6 +278,8 @@ el("ps-redraw").addEventListener("click", () => {
 el("ps-reset").addEventListener("click", () => {
   state = { ...propensityBaseline };
   fitted = false;
+  weighted = false;
+  el("ps-balance-why").open = false;
   updateStudy(true);
 });
 updateStudy(true);

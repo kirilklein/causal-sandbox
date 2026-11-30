@@ -35,6 +35,19 @@ preserving covariates and random draws; after the first fit they automatically
 refit the updated sample. Scores and illustrative weights are unclipped. Extreme
 weight remedies remain in the overlap, clipping, and trimming chapters.
 
+The same age–severity plot now leads into **One weight per person, two features**.
+Age and severity histograms are visible before fitting. Fit reveals a separate
+Apply weights action; Before/Weighted changes contributions without resampling,
+refitting, moving people, or changing treatment. Symbol area is proportional to
+weight divided by the mean weight in that arm, with equal-area arm symbols.
+Both histograms use eight fixed bins and percentages normalized within each arm.
+Before/Weighted share a vertical scale computed from both states; displayed means
+and gaps use the full cohort, not rounded scores. Selection rings do not encode weight.
+A short optional 80/20 example explains joint-feature balance; visible copy keeps
+finite-sample balance and unmeasured confounding distinct. Reduced motion disables
+transitions. Assignment changes and redraw preserve the weighting choice when
+weights remain available; Restart restores equal contributions and the pre-fit view.
+
 Both plots identify the same selected person. Vertical spread within a score-strip
 arm only separates marks. Redraw changes the seed; Restart restores seed 4217,
 default influences, and the pre-fit view. Selection, explanation, and theme

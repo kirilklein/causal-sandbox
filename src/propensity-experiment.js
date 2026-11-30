@@ -1,4 +1,4 @@
-import { makeNoise } from "./simulation.js";
+import { EstimationError, makeNoise } from "./simulation.js";
 
 export const extent = Math.sqrt(3);
 export const propensityBaseline = { seed: 4217, age: 0.8, severity: 0.8 };
@@ -40,4 +40,51 @@ export function propensityContours(beta) {
     }
     return points.length === 2 ? [{ p, points }] : [];
   });
+}
+
+// All summaries use the same people and unclipped ATE weights. Bins are
+// left-inclusive, with the upper endpoint included in the final bin.
+export function propensityBalance(data, weighted = false) {
+  const weights = data.map((d) => {
+    const received = d.A ? d.p : 1 - d.p;
+    if (weighted && !(received > 0 && received <= 1))
+      throw new EstimationError("A finite IPW weight is unavailable.");
+    return weighted ? 1 / received : 1;
+  });
+  const arms = [0, 1].map((arm) => {
+    const indices = data.flatMap((d, i) => (d.A === arm ? [i] : []));
+    const total = indices.reduce((sum, i) => sum + weights[i], 0);
+    if (!indices.length || !Number.isFinite(total))
+      throw new EstimationError(
+        "Both treatment groups need finite contributions.",
+      );
+    return { indices, total };
+  });
+  return {
+    relativeWeights: data.map(
+      (d, i) => (weights[i] * arms[d.A].indices.length) / arms[d.A].total,
+    ),
+    features: [
+      { key: "age", label: "Age", min: 40, max: 80, unit: "years" },
+      { key: "severity", label: "Severity", min: 0, max: 10, unit: "points" },
+    ].map((feature) => ({
+      ...feature,
+      arms: arms.map(({ indices, total }) => {
+        const bins = Array(8).fill(0);
+        let sum = 0;
+        for (const i of indices) {
+          const value = data[i][feature.key];
+          const bin = Math.min(
+            7,
+            Math.floor(
+              (8 * (value - feature.min)) / (feature.max - feature.min),
+            ),
+          );
+          bins[bin] += (weights[i] / total) * 100;
+          sum += value * weights[i];
+        }
+        return { bins, mean: sum / total };
+      }),
+    })),
+  };
 }

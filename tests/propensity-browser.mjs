@@ -71,6 +71,91 @@ try {
       await page.locator(`#ps-scores ${selector}`).count(),
       data.filter((d) => d.A === arm).length,
     );
+  const balanceState = () =>
+    page.locator("#ps-scatter .ps-patient").evaluateAll((marks) =>
+      Object.fromEntries(
+        marks.map((m) => [
+          m.dataset.patient,
+          {
+            position: m.getAttribute("transform"),
+            arm: !!m.querySelector(".ps-treated"),
+            scale: m.querySelector(".ps-contribution").style.transform,
+          },
+        ]),
+      ),
+    );
+  const unweightedState = await balanceState();
+  const gaps = () =>
+    Promise.all(
+      ["age", "severity"].map((key) =>
+        page.locator(`#ps-${key}-gap`).textContent(),
+      ),
+    );
+  assert.deepEqual(await gaps(), ["8.85", "2.13"]);
+  await page.locator("#ps-apply").focus();
+  await page.locator("#ps-apply").press("Enter");
+  assert.equal(
+    await page.locator("#ps-apply").getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.deepEqual(await gaps(), ["0.25", "0.09"]);
+  const weightedState = await balanceState();
+  for (const id of Object.keys(unweightedState)) {
+    assert.equal(weightedState[id].position, unweightedState[id].position);
+    assert.equal(weightedState[id].arm, unweightedState[id].arm);
+  }
+  assert.ok(
+    Object.keys(weightedState).some(
+      (id) => weightedState[id].scale !== unweightedState[id].scale,
+    ),
+  );
+  for (const [f, key] of ["age", "severity"].entries()) {
+    for (const arm of [0, 1]) {
+      const people = data
+        .map((d, i) => ({
+          ...d,
+          w: 1 / (d.A ? fit.propensities[i] : 1 - fit.propensities[i]),
+        }))
+        .filter((d) => d.A === arm);
+      const expectedMean =
+        people.reduce((sum, d) => sum + d[key] * d.w, 0) /
+        people.reduce((sum, d) => sum + d.w, 0);
+      const actualMean = Number(
+        await page
+          .locator(`.ps-balance-feature`)
+          .nth(f)
+          .locator(`.ps-balance-arm-${arm} line`)
+          .getAttribute("data-mean"),
+      );
+      assert.ok(Math.abs(actualMean - expectedMean) < 1e-10);
+    }
+  }
+  await page
+    .locator("#ps-balance-stage")
+    .screenshot({ path: "/tmp/propensity-balance-weighted.png" });
+  const weightedChartsTop = await page
+    .locator("#ps-balance-charts")
+    .evaluate((node) => node.getBoundingClientRect().top + scrollY);
+  for (const line of await page.locator(".ps-balance-mean").all()) {
+    assert.equal(
+      await line.evaluate((node) => getComputedStyle(node).transform),
+      await line.evaluate((node) =>
+        new DOMMatrix(node.style.transform).toString(),
+      ),
+    );
+  }
+  await page.locator("#ps-before").click();
+  assert.deepEqual(await balanceState(), unweightedState);
+  assert.equal(
+    await page
+      .locator("#ps-balance-charts")
+      .evaluate((node) => node.getBoundingClientRect().top + scrollY),
+    weightedChartsTop,
+  );
+  assert.deepEqual(await gaps(), ["8.85", "2.13"]);
+  await page
+    .locator("#ps-balance-stage")
+    .screenshot({ path: "/tmp/propensity-balance-before.png" });
   await page.locator('#ps-scatter [data-patient="1"]').click();
   assert.equal(await page.locator("#ps-person").inputValue(), "1");
   assert.equal(
@@ -120,17 +205,28 @@ try {
   await page.locator("#ps-reset").click();
   assert.equal(await page.locator("#ps-score-section").isVisible(), false);
   assert.match(await page.locator("#ps-sample").innerText(), /4217/);
+  assert.equal(await page.locator("#ps-weight-actions").isVisible(), false);
+  assert.deepEqual(await gaps(), ["8.85", "2.13"]);
   await page.locator("#ps-fit").click();
   await page.locator("#ps-age").fill("1.5");
   await page.locator("#ps-severity").fill("1.5");
   await page
     .locator("main")
     .screenshot({ path: "/tmp/propensity-desktop.png" });
+  await page.locator("#ps-apply").click();
   const modelText = await page.locator("#ps-person-prediction").textContent();
   await page.getByLabel("Color theme").selectOption("dark");
   assert.equal(
     await page.locator("#ps-person-prediction").textContent(),
     modelText,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(
+    await page
+      .locator("#ps-scatter .ps-contribution")
+      .first()
+      .evaluate((node) => getComputedStyle(node).transitionDuration),
+    "0s",
   );
   await page.setViewportSize({ width: 320, height: 850 });
   assert.ok(
@@ -181,8 +277,17 @@ try {
   );
   await touch.goto(`${url}?lesson=propensity-score`);
   await touch.locator("#ps-fit").tap();
+  await touch.locator("#ps-apply").tap();
+  assert.equal(
+    await touch.locator("#ps-apply").getAttribute("aria-pressed"),
+    "true",
+  );
   await touch.locator("#ps-age").tap({ position: { x: 20, y: 2 } });
   assert.notEqual(await touch.locator("#ps-age").inputValue(), "0.8");
+  assert.equal(
+    await touch.locator("#ps-apply").getAttribute("aria-pressed"),
+    "true",
+  );
   assert.equal(await touch.locator("#ps-score-section").isVisible(), true);
   assert.ok(
     await touch.evaluate(

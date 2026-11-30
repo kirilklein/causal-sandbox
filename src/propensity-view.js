@@ -5,7 +5,7 @@ export function patientMark(person, x, y, selected = false) {
   return `<g class="ps-patient" data-patient="${person.person}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">
     <title>Person ${person.person}: ${person.A ? "treated" : "untreated"}${person.p === undefined ? "" : `; estimated treatment probability ${percent(person.p)}`}</title>
     ${selected ? '<circle class="ps-selection" r="9"/>' : ""}
-    ${person.A ? '<path class="ps-treated" d="M0 -4.5L4.5 3.5H-4.5Z"/>' : '<circle class="ps-untreated" r="3.5"/>'}
+    <g class="ps-contribution">${person.A ? '<path class="ps-treated" d="M0 -4.5L4.5 3.5H-4.5Z"/>' : '<circle class="ps-untreated" r="3.5"/>'}</g>
   </g>`;
 }
 

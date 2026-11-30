@@ -207,3 +207,127 @@
     font-size: 14px;
   }
 }
+
+.ps-balance-toolbar,
+.ps-balance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ps-balance-toolbar {
+  margin-top: 24px;
+}
+.ps-balance-toolbar h3,
+.ps-balance-heading h3,
+.ps-balance-heading p {
+  margin: 0;
+}
+#ps-weight-actions:not([hidden]) {
+  display: flex;
+  gap: 6px;
+}
+#ps-weight-actions button {
+  min-height: 44px;
+}
+#ps-weight-actions button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.ps-balance-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+.ps-balance-feature {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.ps-balance-heading p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.ps-balance-heading strong {
+  color: var(--text);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.ps-balance-means {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ps-balance-arm-0 {
+  color: var(--arm-0);
+}
+.ps-balance-arm-1 {
+  color: var(--arm-1);
+}
+.ps-balance-bar {
+  fill: currentColor;
+  fill-opacity: 0.18;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition:
+    y 450ms ease,
+    height 450ms ease;
+}
+.ps-balance-arm-0 .ps-balance-bar {
+  fill: none;
+  stroke-width: 2;
+}
+.ps-balance-mean {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  transition: transform 450ms ease;
+}
+.ps-balance-arm-0 .ps-balance-mean {
+  stroke-dasharray: 5 4;
+}
+#ps-scatter .ps-contribution {
+  transition: transform 450ms ease;
+}
+.ps-balance-example {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ps-balance-example p {
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  padding: 14px;
+}
+.ps-balance-example span {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .ps-balance-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 440px) {
+  .ps-balance-feature {
+    padding: 12px;
+  }
+  .ps-balance-example {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ps-balance-feature .ps-chart text {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ps-scatter .ps-contribution,
+  .ps-balance-bar,
+  .ps-balance-mean {
+    transition: none;
+  }
+}
