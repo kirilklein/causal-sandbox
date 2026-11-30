@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Front-door lesson · Visual storyboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700&family=Manrope:wght@500;600;700;750&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Shared UI and chart palette. Keep color literals in this file. */
+      :root {
+        color-scheme: light;
+        --page: #f5f4ef;
+        --surface: #fcfcf8;
+        --surface-subtle: #edf0e6;
+        --surface-hover: #e9ece2;
+        --text: #273d33;
+        --text-secondary: #526054;
+        --text-muted: #5c695e;
+        --border: #dedfd6;
+        --border-strong: #a3b1a7;
+        --grid: #e6e7e0;
+        --accent: #315e48;
+        --on-accent: #ffffff;
+        --accent-surface: #e6efe9;
+        --note-surface: #f4f2e9;
+        --note-border: #e9e5d7;
+        --note-text: #6e654e;
+        --success: #315e48;
+        --warning: #995331;
+        --fitted: #ad562e;
+        --error-surface: #df8b85;
+        --error-mark: #ad3f39;
+        --shadow-soft: #273d3314;
+        --shadow: #23392b30;
+        --backdrop: #24382b66;
+        --node-A: #e6efe9;
+        --node-C: #ece9e2;
+        --node-Y: #e5ebf4;
+        --node-M: #f3ecd9;
+        --node-K: #f2e3dc;
+        --node-U: #f5f4ef;
+        --causal-path: #537565;
+        --estimate: #273d33;
+        --truth: #315e48;
+        --sampling-truth: #4e6381;
+        --arm-0: #286648;
+        --arm-1: #315d8c;
+        --heatmap-under: #346783;
+        --heatmap-zero: #f5f5ef;
+        --heatmap-over: #b6583f;
+        --film-background: #0b141e;
+        --film-treated: #ff8174;
+        --film-untreated: #69b2f7;
+        --film-silver: #bccbd8;
+        --film-glow: #1d303e80;
+        --film-ink: #dee8f0;
+        --film-control: #0b141ed9;
+        --film-control-border: #aebdce80;
+        --film-backdrop: #080f18cc;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page: #0b141e;
+        --surface: #14212e;
+        --surface-subtle: #1c2c3a;
+        --surface-hover: #283b4c;
+        --text: #dee8f0;
+        --text-secondary: #bdcbd8;
+        --text-muted: #afbecc;
+        --border: #304353;
+        --border-strong: #8196a8;
+        --grid: #394e60;
+        --accent: #83bfff;
+        --on-accent: #0b1928;
+        --accent-surface: #203951;
+        --note-surface: #343125;
+        --note-border: #625c42;
+        --note-text: #d4c9a6;
+        --success: #a4d4b4;
+        --warning: #efb08c;
+        --fitted: #f0ad84;
+        --error-surface: #823c43;
+        --error-mark: #e7968e;
+        --heatmap-under: #87c7ee;
+        --heatmap-zero: #1c2c3a;
+        --heatmap-over: #ffb198;
+        --truth-surface: #2b3743;
+        --shadow-soft: #00000026;
+        --shadow: #00000066;
+        --backdrop: #090b0db3;
+        --node-A: #2b4535;
+        --node-C: #403e35;
+        --node-Y: #2d4056;
+        --node-M: #48402c;
+        --node-K: #4c3630;
+        --node-U: #2b2e30;
+        --causal-path: #a6c5b3;
+        --estimate: #e8ebed;
+        --truth: #a4d4b4;
+        --sampling-truth: #9dbfe9;
+        --arm-0: #91c6a6;
+        --arm-1: #9dbfe9;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 32px 32px 64px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Manrope, sans-serif;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 30px;
+        letter-spacing: -0.035em;
+        margin: 8px 0 12px;
+      }
+      h3 {
+        font-size: 17px;
+        margin: 0;
+      }
+      .masthead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      .masthead span,
+      .meta {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      nav {
+        display: flex;
+        gap: 24px;
+        margin: 20px 0 32px;
+        font-size: 14px;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      .frame {
+        padding: 32px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 32px;
+        scroll-margin-top: 20px;
+      }
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        font-weight: 650;
+        margin: 0;
+      }
+      .lead {
+        max-width: 660px;
+        margin: 0 0 24px;
+        color: var(--text-secondary);
+        font-size: 16px;
+      }
+      .key {
+        display: flex;
+        gap: 8px 20px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        margin: 0 0 24px;
+        color: var(--text-secondary);
+      }
+      .key b {
+        font-weight: 600;
+        color: var(--text);
+      }
+      .swatch {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background: var(--sampling-truth);
+        margin-right: 5px;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 40px;
+      }
+      .column-title {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 650;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+        margin: 0;
+      }
+      .column-title.after {
+        color: var(--accent);
+      }
+      .case {
+        min-width: 0;
+      }
+      .case h3 {
+        margin: 0 0 12px;
+      }
+      .shares {
+        display: flex;
+        min-height: 50px;
+        margin-bottom: 8px;
+        align-items: end;
+      }
+      .shares > div {
+        text-align: center;
+        padding: 0 4px;
+        line-height: 1.25;
+      }
+      .shares span {
+        display: block;
+        font-size: 12px;
+      }
+      .shares strong {
+        display: block;
+        font-size: 14px;
+        margin-top: 3px;
+      }
+      .mixture svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+      }
+      .whole {
+        fill: var(--page);
+      }
+      .passed {
+        fill: var(--sampling-truth);
+      }
+      .outline {
+        fill: none;
+        stroke: var(--border-strong);
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+      }
+      .boundary {
+        fill: none;
+        stroke: var(--surface);
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+      }
+      .rate-label {
+        font-family: "DM Sans", sans-serif;
+        fill: var(--text);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .average {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        background: var(--surface-subtle);
+      }
+      .average span {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .average strong {
+        font-size: 25px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .insight {
+        margin: 24px 0 0;
+        padding-left: 14px;
+        border-left: 3px solid var(--accent);
+        font-size: 14px;
+        max-width: 710px;
+      }
+      .assumption {
+        margin: 16px 0 0;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .rebuild-row {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        align-items: center;
+        gap: 32px;
+        margin-top: 28px;
+      }
+      .rebuild-row .mixture {
+        max-width: 600px;
+      }
+      .rebuild-row .mixture svg {
+        width: 100%;
+      }
+      .rebuild-row h3 {
+        font-size: 20px;
+      }
+      .rebuild-row .average {
+        max-width: none;
+      }
+      .rebuild-row .meta {
+        margin: 8px 0 0;
+      }
+      .result-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+      .result-line p {
+        margin: 0;
+        font-size: 14px;
+        max-width: 420px;
+      }
+      .effect {
+        min-width: 176px;
+        padding: 16px 20px;
+        border-radius: 6px;
+        background: var(--surface-subtle);
+      }
+      .effect span {
+        display: block;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .effect strong {
+        display: block;
+        font-size: 28px;
+        margin-top: 5px;
+      }
+      details {
+        font-size: 13px;
+        margin-top: 20px;
+        color: var(--text-secondary);
+      }
+      summary {
+        cursor: pointer;
+        color: var(--text);
+      }
+      details p {
+        max-width: 680px;
+      }
+      .checks {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 24px;
+      }
+      .checks p {
+        margin: 8px 0;
+      }
+      .checks ol {
+        padding-left: 20px;
+      }
+      .checks li {
+        margin: 8px 0;
+      }
+      footer {
+        font-size: 12px;
+        color: var(--text-muted);
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 20px 12px 32px;
+        }
+        .frame {
+          padding: 20px 16px;
+        }
+        .masthead {
+          align-items: start;
+        }
+        .masthead span {
+          max-width: 112px;
+          text-align: right;
+        }
+        h1 {
+          font-size: 17px;
+        }
+        h2 {
+          font-size: 25px;
+        }
+        .lead {
+          font-size: 14px;
+        }
+        .compare {
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+        .column-title {
+          display: none;
+        }
+        .case:before {
+          content: attr(data-state);
+          display: block;
+          font-size: 11px;
+          color: var(--text-secondary);
+          margin-bottom: 8px;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+        }
+        .case:nth-of-type(1) {
+          order: 1;
+        }
+        .case:nth-of-type(2) {
+          order: 2;
+        }
+        .case:nth-of-type(3) {
+          order: 3;
+        }
+        .case:nth-of-type(4) {
+          order: 4;
+        }
+        .rebuild-row {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .rebuild-row .mixture svg {
+          height: auto;
+        }
+        .rebuild-row h3 {
+          font-size: 18px;
+        }
+        .result-line {
+          align-items: stretch;
+          flex-direction: column;
+          gap: 16px;
+        }
+        .effect {
+          min-width: 0;
+        }
+        .shares span {
+          font-size: 11px;
+        }
+        .rate-label {
+          font-size: 17px;
+        }
+        nav {
+          gap: 20px;
+          font-size: 13px;
+        }
+        .key {
+          font-size: 11px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        main {
+          padding: 0;
+        }
+        .masthead,
+        nav,
+        .checks,
+        footer {
+          display: none;
+        }
+        .frame {
+          break-after: page;
+          border: 0;
+          margin: 0;
+          padding: 0;
+        }
+        details {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <h1>Causal Sandbox</h1>
+        <span>Front-door lesson<br />Static storyboard · design review</span>
+      </header>
+      <nav aria-label="Storyboard frames">
+        <a href="#balance">01 · Make the comparison fair</a
+        ><a href="#rebuild">02 · Rebuild the effect</a>
+      </nav>
+      <section class="frame" id="balance" aria-labelledby="balance-heading">
+        <p class="eyebrow">01 / Make the comparison fair</p>
+        <h2 id="balance-heading">
+          Give both practice groups the same tutoring mix.
+        </h2>
+        <p class="lead">
+          Keep each group’s pass rate. Change its contribution to the average.
+        </p>
+        <div class="key">
+          <span><b>Width</b> = tutoring share</span
+          ><span><b>Filled height</b> = pass rate within that group</span
+          ><span
+            ><i class="swatch" aria-hidden="true"></i><b>Blue area</b> = overall
+            pass rate</span
+          >
+        </div>
+        <div class="compare">
+          <p class="column-title">OBSERVED · Different tutoring mixes</p>
+          <p class="column-title after">REWEIGHTED · Same 50/50 mix</p>
+          <div class="case" data-state="Observed mix">
+            <h3>Little practice</h3>
+            <div class="mixture">
+              <div class="shares">
+                <div style="width: 72.72727272727272%">
+                  <span>No tutoring</span><strong>73%</strong>
+                </div>
+                <div style="width: 27.27272727272727%">
+                  <span>Tutoring</span><strong>27%</strong>
+                </div>
+              </div>
+              <svg
+                viewBox="0 0 400 144"
+                role="img"
+                aria-labelledby="observed-0-title observed-0-desc"
+              >
+                <title id="observed-0-title">21% Observed pass rate</title>
+                <desc id="observed-0-desc">
+                  No tutoring contributes 73% with a 16% pass rate; Tutoring
+                  contributes 27% with a 34% pass rate; together 21% pass.
+                </desc>
+                <rect class="whole" width="400" height="144" />
+                <rect
+                  class="passed"
+                  data-share="0.7272727272727272"
+                  data-rate="0.15999999999999998"
+                  x="0"
+                  y="120.96000000000001"
+                  width="290.9090909090909"
+                  height="23.039999999999996"
+                />
+                <text
+                  class="rate-label"
+                  x="145.45454545454544"
+                  y="110.96000000000001"
+                  text-anchor="middle"
+                >
+                  16% pass
+                </text>
+                <rect
+                  class="passed"
+                  data-share="0.2727272727272727"
+                  data-rate="0.3400000000000001"
+                  x="290.9090909090909"
+                  y="95.03999999999999"
+                  width="109.09090909090908"
+                  height="48.96000000000001"
+                />
+                <text
+                  class="rate-label"
+                  x="345.45454545454544"
+                  y="85.03999999999999"
+                  text-anchor="middle"
+                >
+                  34% pass
+                </text>
+                <path class="boundary" d="M290.9090909090909,0 V144" />
+                <rect class="outline" x="0" y="0" width="400" height="144" />
+              </svg>
+              <div class="average">
+                <span>Observed pass rate</span
+                ><strong data-average="0.20909090909090908">21%</strong>
+              </div>
+            </div>
+          </div>
+          <div class="case" data-state="Same tutoring mix">
+            <h3>Little practice</h3>
+            <div class="mixture">
+              <div class="shares">
+                <div style="width: 50.000000000000014%">
+                  <span>No tutoring</span><strong>50%</strong>
+                </div>
+                <div style="width: 49.99999999999999%">
+                  <span>Tutoring</span><strong>50%</strong>
+                </div>
+              </div>
+              <svg
+                viewBox="0 0 400 144"
+                role="img"
+                aria-labelledby="balanced-0-title balanced-0-desc"
+              >
+                <title id="balanced-0-title">25% Adjusted pass rate</title>
+                <desc id="balanced-0-desc">
+                  No tutoring contributes 50% with a 16% pass rate; Tutoring
+                  contributes 50% with a 34% pass rate; together 25% pass.
+                </desc>
+                <rect class="whole" width="400" height="144" />
+                <rect
+                  class="passed"
+                  data-share="0.5000000000000001"
+                  data-rate="0.15999999999999998"
+                  x="0"
+                  y="120.96000000000001"
+                  width="200.00000000000006"
+                  height="23.039999999999996"
+                />
+                <text
+                  class="rate-label"
+                  x="100.00000000000003"
+                  y="110.96000000000001"
+                  text-anchor="middle"
+                >
+                  16% pass
+                </text>
+                <rect
+                  class="passed"
+                  data-share="0.49999999999999994"
+                  data-rate="0.3400000000000001"
+                  x="200.00000000000006"
+                  y="95.03999999999999"
+                  width="199.99999999999997"
+                  height="48.96000000000001"
+                />
+                <text
+                  class="rate-label"
+                  x="300.00000000000006"
+                  y="85.03999999999999"
+                  text-anchor="middle"
+                >
+                  34% pass
+                </text>
+                <path class="boundary" d="M200.00000000000006,0 V144" />
+                <rect class="outline" x="0" y="0" width="400" height="144" />
+              </svg>
+              <div class="average">
+                <span>Adjusted pass rate</span
+                ><strong data-average="0.25">25%</strong>
+              </div>
+            </div>
+          </div>
+          <div class="case" data-state="Observed mix">
+            <h3>Regular practice</h3>
+            <div class="mixture">
+              <div class="shares">
+                <div style="width: 22.222222222222225%">
+                  <span>No tutoring</span><strong>22%</strong>
+                </div>
+                <div style="width: 77.77777777777777%">
+                  <span>Tutoring</span><strong>78%</strong>
+                </div>
+              </div>
+              <svg
+                viewBox="0 0 400 144"
+                role="img"
+                aria-labelledby="observed-1-title observed-1-desc"
+              >
+                <title id="observed-1-title">70% Observed pass rate</title>
+                <desc id="observed-1-desc">
+                  No tutoring contributes 22% with a 56% pass rate; Tutoring
+                  contributes 78% with a 74% pass rate; together 70% pass.
+                </desc>
+                <rect class="whole" width="400" height="144" />
+                <rect
+                  class="passed"
+                  data-share="0.22222222222222227"
+                  data-rate="0.56"
+                  x="0"
+                  y="63.359999999999985"
+                  width="88.8888888888889"
+                  height="80.64000000000001"
+                />
+                <text
+                  class="rate-label"
+                  x="44.44444444444445"
+                  y="53.359999999999985"
+                  text-anchor="middle"
+                >
+                  56% pass
+                </text>
+                <rect
+                  class="passed"
+                  data-share="0.7777777777777777"
+                  data-rate="0.74"
+                  x="88.8888888888889"
+                  y="37.44"
+                  width="311.1111111111111"
+                  height="106.56"
+                />
+                <text
+                  class="rate-label"
+                  x="244.44444444444446"
+                  y="27.439999999999998"
+                  text-anchor="middle"
+                >
+                  74% pass
+                </text>
+                <path class="boundary" d="M88.8888888888889,0 V144" />
+                <rect class="outline" x="0" y="0" width="400" height="144" />
+              </svg>
+              <div class="average">
+                <span>Observed pass rate</span
+                ><strong data-average="0.7">70%</strong>
+              </div>
+            </div>
+          </div>
+          <div class="case" data-state="Same tutoring mix">
+            <h3>Regular practice</h3>
+            <div class="mixture">
+              <div class="shares">
+                <div style="width: 50.000000000000014%">
+                  <span>No tutoring</span><strong>50%</strong>
+                </div>
+                <div style="width: 49.99999999999999%">
+                  <span>Tutoring</span><strong>50%</strong>
+                </div>
+              </div>
+              <svg
+                viewBox="0 0 400 144"
+                role="img"
+                aria-labelledby="balanced-1-title balanced-1-desc"
+              >
+                <title id="balanced-1-title">65% Adjusted pass rate</title>
+                <desc id="balanced-1-desc">
+                  No tutoring contributes 50% with a 56% pass rate; Tutoring
+                  contributes 50% with a 74% pass rate; together 65% pass.
+                </desc>
+                <rect class="whole" width="400" height="144" />
+                <rect
+                  class="passed"
+                  data-share="0.5000000000000001"
+                  data-rate="0.56"
+                  x="0"
+                  y="63.359999999999985"
+                  width="200.00000000000006"
+                  height="80.64000000000001"
+                />
+                <text
+                  class="rate-label"
+                  x="100.00000000000003"
+                  y="53.359999999999985"
+                  text-anchor="middle"
+                >
+                  56% pass
+                </text>
+                <rect
+                  class="passed"
+                  data-share="0.49999999999999994"
+                  data-rate="0.74"
+                  x="200.00000000000006"
+                  y="37.44"
+                  width="199.99999999999997"
+                  height="106.56"
+                />
+                <text
+                  class="rate-label"
+                  x="300.00000000000006"
+                  y="27.439999999999998"
+                  text-anchor="middle"
+                >
+                  74% pass
+                </text>
+                <path class="boundary" d="M200.00000000000006,0 V144" />
+                <rect class="outline" x="0" y="0" width="400" height="144" />
+              </svg>
+              <div class="average">
+                <span>Adjusted pass rate</span
+                ><strong data-average="0.65">65%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="insight">
+          <strong>The dividers now line up.</strong> Both practice groups give
+          the same contribution to tutored and untutored students. The four
+          within-group pass rates stay fixed.
+        </p>
+        <details>
+          <summary>Why does this help?</summary>
+          <p>
+            In the assumed graph, comparing practice within tutoring groups
+            blocks the path Practice ← Tutoring ← Readiness → Passing. We then
+            average over the population’s tutoring shares: 50/50 in this
+            example.
+          </p>
+        </details>
+      </section>
+      <section class="frame" id="rebuild" aria-labelledby="rebuild-heading">
+        <p class="eyebrow">02 / Rebuild the effect</p>
+        <h2 id="rebuild-heading">Same pass rates. Different practice mixes.</h2>
+        <p class="lead">
+          Tutoring raises regular practice from 20% to 70%. Combine each
+          practice mix with the adjusted pass rates from above.
+        </p>
+        <div class="key">
+          <span><b>Width</b> = practice share</span
+          ><span><b>Filled height</b> = adjusted pass rate</span
+          ><span
+            ><i class="swatch" aria-hidden="true"></i><b>Blue area</b> =
+            reconstructed pass rate</span
+          >
+        </div>
+        <div class="rebuild-row">
+          <div>
+            <h3>Tutor no one</h3>
+            <p class="meta">20% practice regularly</p>
+          </div>
+          <div class="mixture">
+            <div class="shares">
+              <div style="width: 80%">
+                <span>Little practice</span><strong>80%</strong>
+              </div>
+              <div style="width: 19.999999999999996%">
+                <span>Regular practice</span><strong>20%</strong>
+              </div>
+            </div>
+            <svg
+              viewBox="0 0 400 144"
+              role="img"
+              aria-labelledby="rebuilt-0-title rebuilt-0-desc"
+            >
+              <title id="rebuilt-0-title">33% Reconstructed pass rate</title>
+              <desc id="rebuilt-0-desc">
+                Little practice contributes 80% with a 25% pass rate; Regular
+                practice contributes 20% with a 65% pass rate; together 33%
+                pass.
+              </desc>
+              <rect class="whole" width="400" height="144" />
+              <rect
+                class="passed"
+                data-share="0.7999999999999999"
+                data-rate="0.25"
+                x="0"
+                y="108"
+                width="320"
+                height="36"
+              />
+              <text class="rate-label" x="160" y="98" text-anchor="middle">
+                25% pass
+              </text>
+              <rect
+                class="passed"
+                data-share="0.19999999999999996"
+                data-rate="0.65"
+                x="320"
+                y="50.39999999999999"
+                width="79.99999999999999"
+                height="93.60000000000001"
+              />
+              <text
+                class="rate-label"
+                x="360"
+                y="40.39999999999999"
+                text-anchor="middle"
+              >
+                65% pass
+              </text>
+              <path class="boundary" d="M320,0 V144" />
+              <rect class="outline" x="0" y="0" width="400" height="144" />
+            </svg>
+            <div class="average">
+              <span>Reconstructed pass rate</span
+              ><strong data-average="0.32999999999999996">33%</strong>
+            </div>
+          </div>
+        </div>
+        <div class="rebuild-row">
+          <div>
+            <h3>Tutor everyone</h3>
+            <p class="meta">70% practice regularly</p>
+          </div>
+          <div class="mixture">
+            <div class="shares">
+              <div style="width: 30.00000000000001%">
+                <span>Little practice</span><strong>30%</strong>
+              </div>
+              <div style="width: 70%">
+                <span>Regular practice</span><strong>70%</strong>
+              </div>
+            </div>
+            <svg
+              viewBox="0 0 400 144"
+              role="img"
+              aria-labelledby="rebuilt-1-title rebuilt-1-desc"
+            >
+              <title id="rebuilt-1-title">53% Reconstructed pass rate</title>
+              <desc id="rebuilt-1-desc">
+                Little practice contributes 30% with a 25% pass rate; Regular
+                practice contributes 70% with a 65% pass rate; together 53%
+                pass.
+              </desc>
+              <rect class="whole" width="400" height="144" />
+              <rect
+                class="passed"
+                data-share="0.3000000000000001"
+                data-rate="0.25"
+                x="0"
+                y="108"
+                width="120.00000000000004"
+                height="36"
+              />
+              <text
+                class="rate-label"
+                x="60.00000000000002"
+                y="98"
+                text-anchor="middle"
+              >
+                25% pass
+              </text>
+              <rect
+                class="passed"
+                data-share="0.7"
+                data-rate="0.65"
+                x="120.00000000000004"
+                y="50.39999999999999"
+                width="280"
+                height="93.60000000000001"
+              />
+              <text
+                class="rate-label"
+                x="260.00000000000006"
+                y="40.39999999999999"
+                text-anchor="middle"
+              >
+                65% pass
+              </text>
+              <path class="boundary" d="M120.00000000000004,0 V144" />
+              <rect class="outline" x="0" y="0" width="400" height="144" />
+            </svg>
+            <div class="average">
+              <span>Reconstructed pass rate</span
+              ><strong data-average="0.53">53%</strong>
+            </div>
+          </div>
+        </div>
+        <div class="result-line">
+          <p>
+            The higher-response practice group takes up more of the population.
+            The overall pass rate rises from <strong>33% to 53%</strong>.
+          </p>
+          <div class="effect">
+            <span>Front-door total effect</span><strong>+20 pp</strong>
+          </div>
+        </div>
+        <p class="assumption">
+          This reconstructs population averages under the front-door
+          assumptions. It does not identify individual students’ futures.
+        </p>
+        <details>
+          <summary>Connect the pictures to the arithmetic</summary>
+          <p>
+            No tutoring: 80% at a 25% pass rate, plus 20% at a 65% pass rate,
+            gives 33% overall. Tutoring: 30% at 25%, plus 70% at 65%, gives 53%.
+          </p>
+          <p>
+            In the lesson, the next step would reveal simulator truth and let
+            the learner break the causal assumptions.
+          </p>
+        </details>
+      </section>
+      <aside class="checks">
+        <p><strong>Review the picture before adding motion</strong></p>
+        <ol>
+          <li>
+            Can you see that balancing changes the shares while keeping the four
+            pass rates fixed?
+          </li>
+          <li>
+            Can you see why more regular practice raises the overall pass rate?
+          </li>
+          <li>Is the switch from tutoring shares to practice shares clear?</li>
+        </ol>
+      </aside>
+      <footer>
+        Fictional tutoring study · exact model proportions · values generated
+        from the existing front-door model.<br />Two static design frames; the
+        current lesson has not been replaced.
+      </footer>
+    </main>
+  </body>
+</html>
