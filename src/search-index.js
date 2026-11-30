@@ -42,6 +42,10 @@ const lessonDetails = {
     "Update outcome predictions using treatment probabilities.",
     "targeted maximum likelihood estimation targeted learning",
   ],
+  "tmle-robustness": [
+    "Compare TMLE and IPW across treatment- and outcome-model errors in two interactive heatmaps.",
+    "TMLE vs IPW model misspecification misspecifications double robustness heatmap visual comparison imperfect models shift scale",
+  ],
   overlap: [
     "Explore what happens when treatment groups have little common support.",
     "positivity extreme weights overlap",

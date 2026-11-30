@@ -78,6 +78,15 @@ export const optionalChapters = [
     href: "?lesson=arrow-strength",
   },
   {
+    id: "tmle-robustness",
+    menuTitle: "TMLE vs IPW: model errors",
+    after: 11,
+    title: "TMLE vs IPW: when models are wrong",
+    href: "docs/tmle-robustness-preview.html",
+    description:
+      "Explore two heatmaps to see how treatment- and outcome-model errors affect TMLE and IPW.",
+  },
+  {
     id: "clipping",
     menuTitle: "Weight clipping",
     after: 10,

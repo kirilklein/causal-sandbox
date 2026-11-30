@@ -1,5 +1,11 @@
 # Progressive education delivery
 
+The TMLE/IPW model-error heatmaps are linked after TMLE targeting and listed in
+Contents, the methods topic group, search, and the README. Search includes
+misspecification and heatmap terms. The standalone experiment retains its
+existing URL (`docs/tmle-robustness-preview.html`) and visual design, with links
+back to TMLE, all topics, and onward to overlap.
+
 Lesson 3's Explain disclosure plots fitted treatment probabilities against C for
 120 actual patients, with treatment encoded by the existing arm symbols. The
 logistic fit uses all 2,400 patients and C, including before Try IPW; inspecting
