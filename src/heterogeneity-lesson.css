@@ -1,0 +1,109 @@
+.heterogeneity-page {
+  .effect-switch {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 20px 0;
+  }
+  .effect-switch input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
+  .group-effects,
+  .selection-results,
+  .estimate-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+  }
+  figure {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+  }
+  svg text {
+    fill: var(--text);
+    font-size: 13px;
+  }
+  .group-cate {
+    margin-bottom: 0;
+  }
+  .plot-key {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .plot-key span:first-child {
+    color: var(--arm-0);
+  }
+  .plot-key span:last-child {
+    color: var(--arm-1);
+  }
+  .average-result {
+    background: var(--truth-surface, var(--node-Y));
+    border-radius: 10px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .average-result > strong,
+  .estimate-card > strong {
+    display: block;
+    font-size: 32px;
+    font-variant-numeric: tabular-nums;
+  }
+  .average-result p {
+    font-variant-numeric: tabular-nums;
+  }
+  .selection-results .average-result {
+    margin: 0;
+  }
+  #selection {
+    height: 24px;
+    background-size: 100% 4px;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+  #selection-value {
+    display: block;
+    font-size: 14px;
+    margin-top: 16px;
+  }
+  .estimate-card {
+    padding: 16px;
+    border-radius: 10px;
+    background: color-mix(
+      in srgb,
+      var(--surface),
+      var(--error-surface) var(--error-tint)
+    );
+  }
+  .estimate-card small {
+    display: block;
+  }
+  #estimation {
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+  @media (max-width: 640px) {
+    .group-effects,
+    .selection-results,
+    .estimate-results {
+      grid-template-columns: 1fr;
+    }
+    figure {
+      padding: 12px;
+    }
+    svg text {
+      font-size: 18px;
+    }
+  }
+}

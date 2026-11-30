@@ -1,5 +1,11 @@
 # Progressive education delivery
 
+An optional [effect heterogeneity chapter](heterogeneity.md) follows outcome
+regression at `?lesson=heterogeneity`. Two baseline groups make CATE, ATE, and
+ATT visible through the effects and proportions entering each average. It is
+linked from Contents, outcome regression, and the varying-effect example in
+trimming. Core lesson order and numeric IDs stay unchanged.
+
 The homepage opens an unnumbered Introduction (`?lesson=introduction`) to the
 whole framework. Three entry cards each give one learning promise: **Learn**
 opens randomization, **Explore** opens the full sandbox, and **Build** opens

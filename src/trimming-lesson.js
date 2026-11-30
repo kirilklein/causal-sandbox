@@ -72,6 +72,7 @@ document.querySelector("#app").innerHTML =
     </div>
     <details id="heterogeneous-example">
       <summary>What if treatment effects differ between people?</summary>
+      <p class="help">The average effect depends on who is included. Trimming changes who remains. <a href="?lesson=heterogeneity">Explore CATE, ATE, and ATT →</a></p>
       <label class="effect-switch"><input type="checkbox" id="heterogeneous"> Let the treatment effect vary with the risk score</label>
       <p class="help">In this example, treatment helps people near the extremes of C more. Trimming changes which effects enter the average. Treatment assignment and the sample’s risk scores stay fixed.</p>
     </details>

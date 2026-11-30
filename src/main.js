@@ -26,6 +26,8 @@ if (page === "glossary") {
     await import("./arrow-strength-lesson.js");
   } else if (lesson === "clipping") {
     await import("./clipping-lesson.js");
+  } else if (lesson === "heterogeneity") {
+    await import("./heterogeneity-lesson.js");
   } else if (lesson === "trimming") {
     await import("./trimming-lesson.js");
   } else if (lesson === "timing") {

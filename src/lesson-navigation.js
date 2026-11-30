@@ -32,6 +32,15 @@ const coreGroups = [
 
 export const optionalChapters = [
   {
+    id: "heterogeneity",
+    after: 4,
+    title: "When treatment effects differ",
+    href: "?lesson=heterogeneity",
+    description:
+      "Let the effect vary with C, then compare averages for everyone and for those treated.",
+    summary: "CATE, ATE, and ATT",
+  },
+  {
     id: "assumptions",
     after: 12,
     title: "Making causal assumptions tangible",
