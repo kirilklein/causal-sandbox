@@ -6,6 +6,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: "index.html",
+        introStudy: "docs/intro-study.html",
         glossary: "glossary/index.html",
         methodology: "methodology/index.html",
         confounding: "confounding/index.html",

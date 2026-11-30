@@ -1,0 +1,233 @@
+@import "./theme.css";
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--page);
+  color: var(--text);
+  --pitch-arm-0: #427bba;
+  --pitch-arm-1: #c45a58;
+  --pitch-neutral: #969b9d;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+.pitch-study {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    var(--surface),
+    var(--page) 75%
+  );
+}
+.pitch-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 2vw 3vh;
+}
+.pitch-grid {
+  stroke: var(--border-strong);
+  opacity: 0.16;
+  stroke-width: 1;
+  fill: none;
+}
+.pitch-history,
+.pitch-trail,
+.pitch-ghost {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pitch-history {
+  stroke: var(--pitch-neutral);
+  stroke-width: 2.2;
+}
+.pitch-trail {
+  stroke-width: 3.4;
+}
+.pitch-ghost {
+  stroke-width: 2.8;
+  stroke-dasharray: 6 9;
+}
+.pitch-time {
+  fill: var(--text-muted);
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+}
+.pitch-time text {
+  font-size: 15px;
+  stroke: none;
+  letter-spacing: 0.12em;
+}
+.pitch-field-labels {
+  font-size: 18px;
+  font-weight: 450;
+  letter-spacing: 0.025em;
+}
+.pitch-compact .pitch-field-labels {
+  font-size: 26px;
+}
+.pitch-compact .pitch-time {
+  display: none;
+}
+.pitch-outcome-axes {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.pitch-outcome-axes text {
+  stroke: none;
+  fill: var(--text-secondary);
+  font-size: 17px;
+}
+.pitch-outcome-grid {
+  stroke: var(--grid);
+}
+.pitch-pair-effect {
+  stroke: var(--text-muted);
+  stroke-width: 1.3;
+}
+.pitch-pair-effect text {
+  font-size: 18px;
+  font-weight: 500;
+}
+.pitch-compact .pitch-outcome-axes text {
+  font-size: 24px;
+}
+.pitch-legend {
+  position: absolute;
+  top: 7%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.pitch-legend span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pitch-legend i {
+  width: 25px;
+  border-top: 2px solid var(--text-muted);
+}
+.pitch-legend .pitch-dashed {
+  border-top-style: dashed;
+  opacity: 0.65;
+}
+.pitch-signature {
+  position: absolute;
+  bottom: 8%;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.pitch-signature svg {
+  width: 37px;
+  height: 37px;
+}
+.pitch-toolbar {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 24px var(--shadow-soft);
+  font-size: 12px;
+}
+.pitch-toolbar[hidden] {
+  display: none;
+}
+.pitch-toolbar button {
+  padding: 7px 12px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pitch-toolbar button:hover {
+  background: var(--surface-hover);
+}
+.pitch-toolbar :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#pitch-time {
+  width: 190px;
+  min-width: 0;
+  accent-color: var(--text-muted);
+}
+#pitch-clock {
+  min-width: 75px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+@media (max-width: 600px) {
+  .pitch-toolbar {
+    gap: 2px;
+    flex-wrap: wrap;
+    width: calc(100% - 24px);
+    justify-content: center;
+  }
+  #pitch-time {
+    order: 1;
+    width: calc(100% - 90px);
+  }
+  #pitch-clock {
+    order: 2;
+  }
+  .pitch-legend {
+    font-size: 12px;
+    top: 13%;
+    gap: 20px;
+  }
+  .pitch-signature {
+    bottom: 14%;
+  }
+  .pitch-canvas {
+    padding: 0;
+  }
+}
+@media (max-height: 500px) {
+  .pitch-toolbar {
+    bottom: 6px;
+  }
+  .pitch-signature {
+    bottom: 18%;
+    font-size: 17px;
+  }
+  .pitch-signature svg {
+    width: 25px;
+    height: 25px;
+  }
+  .pitch-legend {
+    top: 4%;
+    font-size: 11px;
+  }
+}
