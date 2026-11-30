@@ -1,5 +1,7 @@
 import "./instrument-lesson.css";
 import "./longitudinal-lesson.css";
+import "./patient-timeline.css";
+import { patientTimeline, setupPatientTimeline } from "./patient-timeline.js";
 import { themeControl } from "./theme.js";
 import {
   lessonNavigation,
@@ -26,6 +28,8 @@ document.querySelector("#app").innerHTML = `
           <button data-stage="1" aria-pressed="false">2. Treatment responds to health</button>
           <button data-stage="2" aria-pressed="false">3. Weight each decision</button>
         </div>
+        ${patientTimeline()}
+        <details><summary>Connect the patient history to the causal graph</summary>
         <svg class="graph" viewBox="0 0 580 210" role="img" id="history-graph">
           <defs><marker id="history-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="var(--causal-path)"/></marker></defs>
           <path d="M81 95H188" marker-end="url(#history-arrow)"/>
@@ -40,6 +44,7 @@ document.querySelector("#app").innerHTML = `
           <g class="graph-time"><text x="51" y="193" text-anchor="middle">Visit 1</text><text x="218" y="193" text-anchor="middle">Between visits</text><text x="385" y="193" text-anchor="middle">Visit 2</text><text x="545" y="193" text-anchor="middle">Outcome</text></g>
         </svg>
         <p class="small">A₁ and A₂: treatment at each visit · L: updated severity (low or high) · Y: final symptom score. Arrows are assumptions of this simulation.</p>
+        </details>
         <p id="stage-explanation" class="note" aria-live="polite"></p>
         <div class="longitudinal-workspace">
           <div>
@@ -103,9 +108,14 @@ const state = { seed: 4217, stage: 0 };
 let sample;
 let runId = 0;
 const fmt = (x) => (Number.isFinite(x) ? x.toFixed(3) : "Unavailable");
+const timeline = setupPatientTimeline((i) => {
+  el("person").value = i + 1;
+  renderPerson();
+});
 
 function renderPerson() {
   const i = Number(el("person").value) - 1;
+  timeline.update(sample, state.stage, i);
   const d = sample.data[i];
   const w = sample.weights[i];
   el("person-number").textContent = i + 1;
@@ -193,6 +203,7 @@ el("redraw").addEventListener("click", () => {
   render();
 });
 el("restart").addEventListener("click", () => {
+  timeline.reset();
   state.seed = 4217;
   state.stage = 0;
   el("adjust-severity").checked = false;

@@ -57,6 +57,36 @@ These are population limits, not guaranteed rankings in each finite sample.
 
 ## Interaction and validation
 
+The patient timeline follows 48 fixed records from the lesson's 2,400-person
+sample. Selecting any patient brings their record into the display and links it
+to the existing weight calculation. Discrete stops show first treatment, updated
+severity, second treatment, and final score. Projected depth separates treatment
+lanes; it does not encode another patient characteristic. A flat view removes the
+depth offset. On phones only the current visit is shown. No continuous health
+trajectory is implied, and playback starts only on request.
+
+The endpoint view groups histories into both visits, neither, and mixed. Its
+means always use the full sample, with separate normalization within each matching
+strategy. Mixed histories remain visible but contribute to neither outcome mean.
+Stage 3 opens this view with sequential weighting; a local toggle compares raw
+and weighted means without changing the recorded outcomes or the lesson's fits.
+Ring area represents each patient's normalized contribution to their own group's
+mean, on the same area scale across both groups. These are observed outcomes,
+not individual causal effects or counterfactual predictions. The raw contrast can
+be confounded; only the weighted contrast is labelled sequential IPW.
+
+The score axis covers either second decision, so switching the assignment rule
+cannot rescale it. Redraw generates new people; selection and display controls
+preserve the sample. Restart restores the first stop. Reduced motion removes
+transitions; playback pauses on tab hiding and page exit.
+
+`src/patient-timeline.test.js` verifies means independently, denominator handling,
+unsupported histories, identity preservation, and reconciliation with the existing
+estimators. `tests/patient-timeline-browser.mjs` checks stationary outcomes under
+weighting, changing mean markers, keyboard/touch selection, mobile framing, themes,
+playback, reduced motion, and restart. A learner walkthrough remains necessary to
+assess whether the individual-to-average connection is clear.
+
 Stage selection preserves the sample seed and adjustment choice and clears any
 repeated-study comparison. Redraw changes the current sample only. The person
 slider explains the actual observed history and its calculated weight. Details,

@@ -1,0 +1,201 @@
+.patient-timeline {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.timeline-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.timeline-heading .eyebrow {
+  margin-top: 0;
+}
+.timeline-heading h2 {
+  margin: 0;
+}
+.timeline-heading button {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.timeline-stops {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 22px 0 16px;
+}
+.timeline-stops button {
+  font-size: 12px;
+  padding: 10px 4px;
+}
+.timeline-stops span {
+  display: block;
+  font-size: 10px;
+  opacity: 0.8;
+  margin-bottom: 3px;
+}
+.timeline-explanation {
+  font-size: 14px;
+  min-height: 44px;
+}
+.timeline-plot {
+  border-block: 1px solid var(--border);
+  background: var(--surface-subtle);
+  border-radius: 8px;
+}
+#timeline-svg {
+  display: block;
+  width: 100%;
+  height: 340px;
+  overflow: visible;
+}
+#timeline-svg text {
+  font:
+    12px system-ui,
+    sans-serif;
+  fill: var(--text-secondary);
+}
+.timeline-plane {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.timeline-grid {
+  fill: none;
+  stroke: var(--grid);
+}
+#timeline-trail {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  fill: none;
+}
+.timeline-patient,
+#timeline-means > g {
+  transition: transform 850ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.timeline-patient {
+  cursor: pointer;
+  outline: none;
+}
+.patient-hit {
+  fill: transparent;
+}
+.patient-ball {
+  stroke: var(--arm-0);
+  stroke-width: 0.5;
+}
+#timeline-svg .patient-symbol {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--on-accent);
+  pointer-events: none;
+}
+.patient-selection {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  visibility: hidden;
+}
+.timeline-patient[aria-pressed="true"] .patient-selection,
+.timeline-patient:focus-visible .patient-selection {
+  visibility: visible;
+}
+.patient-share {
+  fill: var(--accent);
+  fill-opacity: 0.08;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition: r 850ms ease;
+  pointer-events: none;
+}
+#timeline-means {
+  pointer-events: none;
+}
+#timeline-means path {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+#timeline-means text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--surface-subtle);
+  stroke-width: 4;
+}
+.timeline-tools {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.patient-timeline input {
+  accent-color: var(--accent);
+}
+.timeline-average {
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 18px;
+}
+.timeline-average span,
+.timeline-average label {
+  font-size: 13px;
+}
+.timeline-average p {
+  font-variant-numeric: tabular-nums;
+}
+.timeline-person {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 14px;
+}
+.timeline-person label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.timeline-person input {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+}
+.timeline-person p {
+  font-size: 13px;
+}
+.patient-timeline [hidden] {
+  display: none;
+}
+@media (max-width: 650px) {
+  .patient-timeline {
+    padding: 12px;
+  }
+  .timeline-heading {
+    align-items: start;
+  }
+  .timeline-heading h2 {
+    font-size: 16px;
+  }
+  .timeline-heading button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .timeline-stops {
+    grid-template-columns: 1fr 1fr;
+  }
+  .timeline-explanation {
+    min-height: 88px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-patient,
+  #timeline-means > g,
+  .patient-share {
+    transition: none;
+  }
+}

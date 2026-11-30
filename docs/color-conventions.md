@@ -118,6 +118,13 @@ presentation changes.
 
 ## Lesson result cards
 
+The two-visit patient timeline uses shaded spheres with the existing treatment-arm
+palette, plus explicit + (treated) and − (untreated) symbols. At the health stop,
+these identify the first decision; from the second visit onward they identify the
+second decision. All spheres represent observed records. A neutral outline selects
+a patient, while translucent rings encode normalized contribution to a group mean.
+Neither styling indicates counterfactual observability or estimation error.
+
 The true total effect uses the constant Outcome Y fill (`--node-Y`). Estimates
 blend from neutral `--page` at zero absolute error to muted red `--error-surface` at an
 absolute error of 2 outcome units, saturating beyond 2. This fixed scale applies
