@@ -1,5 +1,7 @@
 # Causal Sandbox
 
+[![Guided lesson: confounding moves the unadjusted estimate away from truth; IPW brings it back close](docs/demo.gif)](https://kirilklein.github.io/causal-sandbox/?lesson=confounding)
+
 **Learn causal inference by changing the world.**
 
 Change a setting and compare your estimate with the known causal effect. Start with guided lessons, then explore the full sandbox. Runs entirely in your browser.
@@ -10,15 +12,13 @@ Change a setting and compare your estimate with the known causal effect. Start w
 
 Start with randomization and introduce one concept at a time: confounding, adjustment, causal roles, and model assumptions. Change a setting and compare the estimate with the known effect.
 
-[![First lesson: treatment and outcome, an effect slider, and estimates beside the truth](docs/lessons.png)](https://kirilklein.github.io/causal-sandbox/?lesson=randomization)
-
 ## Full sandbox
 
 **[Explore the full sandbox →](https://kirilklein.github.io/causal-sandbox/?sandbox)**
 
 Choose a scenario, then customize its world and analysis in separate tabs. Each scenario restores a complete starting setup with two baseline covariates. “Guided lessons” in the header returns to the tutorial.
 
-[![Full sandbox: scenario selection, analysis controls, and estimates compared with truth](docs/screenshot.png)](https://kirilklein.github.io/causal-sandbox/?sandbox)
+[![Full sandbox: increasing confounding, then adjusting for C to recover estimates close to truth](docs/sandbox-demo.gif)](https://kirilklein.github.io/causal-sandbox/?sandbox&scenario=observed)
 
 - **Edit the causal world.** Sliders set every arrow strength in a DAG with treatment A, outcome Y, observed covariates C (C₁, C₂), hidden confounder U, mediator M, and collider K.
 - **Play analyst.** Choose adjustment variables beside the estimates and configure the outcome and propensity models in the Analysis tab. Graph display controls only fade nodes and arrows; they never change adjustment or estimates.
@@ -50,6 +50,14 @@ npm run dev
 | `npm run test:browser` | Playwright smoke test against a running dev server |
 
 Pushes to `main` deploy to GitHub Pages.
+
+### Record the README demos
+
+With the local server running, run `npm run record:demo` (requires ffmpeg and local Google Chrome). Use `APP_URL` for another server, or `CI=1` for Playwright’s bundled Chromium.
+
+The script captures real Playwright browser frames at 1280×800 in light mode, with fixed zoom and a tight, fixed crop around the graph, controls, and estimates. The lesson crop excludes Contents and the surrounding page margins; the sandbox keeps both experiment columns. Each 12-second loop shows one mechanism: randomized treatment, increasing confounding, then adjustment. The lesson moves into IPW; the sandbox adjusts for C. Estimates return close to truth, with finite-sample error remaining.
+
+Two-pass palette conversion produces 800-pixel-wide GIFs at 12 fps, checked to stay under 5 MB each: `docs/demo.gif` and `docs/sandbox-demo.gif`. Set `KEEP_DEMO_FRAMES=1` to retain frames for inspection. Keep `docs/screenshot.png` as the static social-preview asset.
 
 ### Browser checks
 
