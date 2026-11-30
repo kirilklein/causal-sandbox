@@ -22,6 +22,17 @@ import "./tmle-lesson.css";
 
 const lessons = [
   {
+    prediction: {
+      question: "Will the outcome difference equal the true effect?",
+      choices: [
+        "Exactly",
+        "Approximately, with chance variation",
+        "No connection",
+      ],
+      correctChoice: 1,
+      explanation:
+        "Randomization makes the groups comparable in the population. Chance differences remain in a finite sample; redraw to see the estimate vary.",
+    },
     question:
       "If treatment is assigned at random, will the outcome difference equal the true effect?",
     transition:
@@ -339,10 +350,10 @@ function enter(level, focus = true, callback = false) {
           ? leavingTheSandbox()
           : `
       <p class="lesson-transition">${lesson.transition}</p>
-      <section class="experiment panel" aria-labelledby="question"><h2 id="question">${lesson.question}</h2>
+      <section class="experiment panel" aria-labelledby="question"><h2 id="question">${lesson.prediction?.question || lesson.question}</h2>
         ${previousGraph ? graphComparison(level, revisiting) : ""}
         <div id="lesson-graph"></div>
-        <p>${lesson.instruction}</p>
+        <p class="lesson-instruction">${lesson.instruction}</p>
         ${level === 11 ? "" : `<div class="lesson-controls">${controls(level)}</div>`}
         <div class="lesson-results" aria-live="polite" aria-atomic="true"><div class="lesson-result truth-result"><span>True total effect</span><strong id="known-effect"></strong></div>${level <= 4 ? '<div class="lesson-result"><span>Unadjusted difference</span><strong id="unadjusted"></strong></div>' : ""}<div id="ipw-result" class="lesson-result" tabindex="-1" hidden><span>IPW estimate</span><strong id="ipw"></strong></div>${level >= 4 ? '<div id="regression-result" class="lesson-result" hidden><span>Outcome regression</span><strong id="regression"></strong></div>' : ""}${showsAipw(level) ? '<div id="aipw-result" class="lesson-result" hidden><span>AIPW estimate</span><strong id="aipw"></strong></div>' : ""}${level === 11 ? '<div class="lesson-result"><span id="tmle-estimate-label">Current prediction contrast</span><strong id="tmle"></strong></div>' : ""}</div>
         <p class="sample-note">Stronger red means farther from truth in this sample.</p>
@@ -484,7 +495,54 @@ function enter(level, focus = true, callback = false) {
       renderLessonGraph();
     });
   if (!recap) update();
+  if (lesson.prediction) setupPrediction(lesson.prediction);
   if (focus) document.querySelector("h1").focus();
+}
+
+function setupPrediction(prediction) {
+  const withheld = [
+    ...document.querySelectorAll(
+      ".lesson-instruction, .lesson-controls, .sample-actions, .sampling-variation, .lesson-explanation, .lesson-next",
+    ),
+  ];
+  withheld.push(document.querySelector("#unadjusted").parentElement);
+  withheld.push(document.querySelector(".lesson-results + .sample-note"));
+  withheld.forEach((element) => {
+    element.hidden = true;
+  });
+  const checkpoint = document.createElement("div");
+  checkpoint.className = "lesson-prediction";
+  checkpoint.innerHTML = `
+    <fieldset class="model-choices" aria-describedby="prediction-hint">
+      <legend>Your prediction</legend>
+      ${prediction.choices.map((choice, index) => `<label class="lesson-switch"><input type="radio" name="prediction" value="${index}">${choice}</label>`).join("")}
+    </fieldset>
+    <p id="prediction-hint" class="sample-note">Choose a prediction to try the experiment. Any choice lets you continue.</p>
+    <button id="try-prediction" disabled>Try it</button>`;
+  document.querySelector("#lesson-graph").after(checkpoint);
+  const button = checkpoint.querySelector("button");
+  checkpoint.addEventListener("change", () => {
+    button.disabled = false;
+  });
+  button.addEventListener("click", () => {
+    const selected = checkpoint.querySelector("input:checked");
+    if (!selected) return;
+    const result = lessonResult(state, noise);
+    const observed = `First sample: outcome difference ${result.unadjusted.toFixed(2)}; true effect ${result.totalEffect.toFixed(2)}.`;
+    withheld.forEach((element) => {
+      element.hidden = false;
+    });
+    const encouragement =
+      Number(selected.value) === prediction.correctChoice
+        ? "Good prediction!"
+        : "Not quite.";
+    checkpoint.innerHTML = `<p><strong>${encouragement}</strong></p><p class="sample-note">Your prediction: ${prediction.choices[Number(selected.value)]}</p><p>${observed}</p><p>${prediction.explanation}</p>`;
+    checkpoint.setAttribute("tabindex", "-1");
+    checkpoint.setAttribute("role", "region");
+    checkpoint.setAttribute("aria-label", "Prediction explained");
+    document.querySelector(".lesson-results").after(checkpoint);
+    checkpoint.focus();
+  });
 }
 
 function leavingTheSandbox() {

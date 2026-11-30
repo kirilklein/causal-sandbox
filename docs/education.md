@@ -141,7 +141,7 @@ future work.
    their interaction. Lesson settings are not transferred into this world.
 
 Only implemented lessons appear in contents. Levels 1–12 now form a continuous
-sequence; “Level N of 13” includes the final sandbox. No scores, completion gates, accounts or stored
+sequence; “Level N of 13” includes the final sandbox. No scores, lesson-completion gates, accounts or stored
 progress. Later chapters and confidence intervals are separate changes.
 
 ## Sampling variation (IV prerequisite, PR A)
@@ -509,3 +509,12 @@ regression estimate. There is no separate model-details disclosure.
 
 Browser checks cover explanation state, redraw/reset, keyboard/touch, and phone
 layouts. New-learner comprehension and screen-reader listening remain untested.
+
+## Randomization prediction
+
+Randomization asks for a prediction before revealing its first estimate. Any
+choice enables Try it; navigation remains available. Correct predictions receive
+“Good prediction!” and other choices receive “Not quite.”, followed by the sample
+result and explanation. Controls and further explanations then become available.
+Feedback records the first sample and stays fixed during exploration. Restart and
+lesson re-entry reset the checkpoint; nothing is stored across visits.
