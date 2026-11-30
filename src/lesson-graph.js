@@ -4,8 +4,7 @@ export function lessonGraph(
   state,
   { aligned = false, markerId = "lesson-arrow" } = {},
 ) {
-  if (state.level === 7 || state.level === 8)
-    return roleGraph(state, aligned, markerId);
+  if (state.level === 7 || state.level === 8) return roleGraph(state, markerId);
   if (state.level === 9) {
     const strength = state.hiddenStrength;
     return `
@@ -30,63 +29,33 @@ export function lessonGraph(
   return `<svg viewBox="0 0 540 ${aligned ? 300 : commonCause ? 190 : 95}" role="img" aria-label="${description}"><defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="var(--causal-path)"/></marker></defs><g fill="none" stroke="var(--causal-path)" stroke-width="2" marker-end="url(#${markerId})"><path d="M155 ${commonCause || aligned ? 145 : 45}H380" ${state.level === 1 ? arrowStrength(state.effect, 4) : ""}/>${commonCause ? `<path d="M320 65L400 123"/><path d="M220 65L130 123" ${[2, 10].includes(state.level) ? arrowStrength(state.selection, state.level === 2 ? 1.2 : 5) : ""}/>` : ""}</g>${commonCause ? '<rect x="170" y="15" width="200" height="50" rx="16" fill="var(--node-C)"/><text x="270" y="46">Risk score<tspan class="graph-symbol"> (C)</tspan></text>' : ""}<rect x="15" y="${commonCause || aligned ? 125 : 25}" width="140" height="42" rx="16" fill="var(--node-A)"/><text x="85" y="${commonCause || aligned ? 152 : 52}">Treatment<tspan class="graph-symbol"> (A)</tspan></text><rect x="385" y="${commonCause || aligned ? 125 : 25}" width="140" height="42" rx="16" fill="var(--node-Y)"/><text x="455" y="${commonCause || aligned ? 152 : 52}">Outcome<tspan class="graph-symbol"> (Y)</tspan></text></svg>${[1, 2, 10].includes(state.level) ? '<p class="sample-note">Darker arrows show stronger influence; faint arrows at zero are inactive. Shading shows magnitude, not sign.</p>' : ""}${state.level >= 3 ? `<p class="sample-note">${state.level === 3 ? "IPW uses C." : "Treatment and outcome models: adjusting for C."}</p>` : ""}`;
 }
 
-function roleGraph(state, aligned, markerId) {
+function roleGraph(state, markerId) {
   const mediator = state.level === 7;
   const role = mediator ? "Intermediate response" : "Follow-up score";
   const symbol = mediator ? "M" : "K";
   const description = `The risk score causes treatment and outcome. Treatment causes outcome. ${mediator ? "Treatment causes the intermediate response, which causes outcome." : "Treatment and outcome cause the follow-up score; the score causes neither."} We adjust for C${state.postAdjusted ? ` and ${role.toLowerCase()}` : " only"}.`;
-  const nodes = aligned
-    ? [
-        ["C", 170, 15, 200, 50, "Risk score", "var(--node-C)"],
-        ["A", 15, 125, 140, 42, "Treatment", "var(--node-A)"],
-        ["Y", 385, 125, 140, 42, "Outcome", "var(--node-Y)"],
-        [
-          symbol,
-          170,
-          230,
-          200,
-          64,
-          mediator ? "Intermediate|response" : "Follow-up|score",
-          `var(--node-${symbol})`,
-        ],
-      ]
-    : mediator
-      ? [
-          ["C", 170, 16, 200, 48, "Risk score", "var(--node-C)"],
-          ["A", 10, 158, 130, 48, "Treatment", "var(--node-A)"],
-          ["Y", 400, 158, 130, 48, "Outcome", "var(--node-Y)"],
-          ["M", 195, 150, 150, 64, "Intermediate|response", "var(--node-M)"],
-        ]
-      : [
-          ["C", 70, 16, 200, 48, "Risk score", "var(--node-C)"],
-          ["A", 10, 158, 130, 48, "Treatment", "var(--node-A)"],
-          ["Y", 205, 158, 130, 48, "Outcome", "var(--node-Y)"],
-          ["K", 390, 150, 140, 64, "Follow-up|score", "var(--node-K)"],
-        ];
-  const paths = aligned
-    ? [
-        "M220 65L130 117",
-        "M320 65L400 117",
-        "M155 145H377",
-        "M85 167L215 226",
-        mediator ? "M320 230L445 173" : "M455 167L325 226",
-      ]
-    : mediator
-      ? [
-          "M220 64C220 100 75 100 75 136V150",
-          "M320 64C320 100 465 100 465 136V150",
-          "M140 182H187",
-          "M345 182H392",
-          "M75 206V228C75 282 465 282 465 228V214",
-        ]
-      : [
-          "M120 64C120 100 75 100 75 136V150",
-          "M220 64C220 100 270 100 270 136V150",
-          "M140 182H197",
-          "M335 182H382",
-          "M75 206V228C75 282 460 282 460 236V222",
-        ];
-  return `<svg class="role-graph" viewBox="0 0 540 ${aligned ? 300 : 290}" role="img" aria-label="${description}">
+  const nodes = [
+    ["C", 170, 15, 200, 50, "Risk score", "var(--node-C)"],
+    ["A", 15, 125, 140, 42, "Treatment", "var(--node-A)"],
+    ["Y", 385, 125, 140, 42, "Outcome", "var(--node-Y)"],
+    [
+      symbol,
+      170,
+      220,
+      200,
+      64,
+      mediator ? "Intermediate|response" : "Follow-up|score",
+      `var(--node-${symbol})`,
+    ],
+  ];
+  const paths = [
+    "M220 65L130 117",
+    "M320 65L400 117",
+    "M155 145H377",
+    "M85 167L215 216",
+    mediator ? "M320 220L445 173" : "M455 167L325 216",
+  ];
+  return `<svg class="role-graph" viewBox="0 0 540 300" role="img" aria-label="${description}">
       <defs><marker id="${markerId}" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M1 1L9 5L1 9Z" fill="var(--causal-path)"/></marker></defs>
       <g fill="none" stroke="var(--causal-path)" stroke-width="1.8" stroke-linecap="butt" marker-end="url(#${markerId})">
         ${paths.map((d) => `<path d="${d}"/>`).join("")}
