@@ -583,3 +583,28 @@ on titles, aliases, keywords, and summaries, with up to eight results displayed.
 entries. When adding a lesson, include its search description and keywords.
 `tests/search-browser.mjs` checks destinations, glossary anchors, keyboard focus,
 themes, and mobile layouts.
+
+## Confounding landscape
+
+The optional `?lesson=confounding-landscape` chapter follows A common cause and
+returns to IPW. Six reversible steps introduce one pair of potential outcomes,
+severity as a slider, the unfolded severity axis, treatment selection, pooled
+observed groups, and equal-slice standardization. The selected severity slice
+stays highlighted on unfolding. Only observed marks survive pooling; their
+outcomes stay fixed while their horizontal positions change.
+
+This separate constructed population has ten people at each of five severity
+levels C = 0,…,4. Y(0) = 2 + 2qC and Y(1) = Y(0) − 2, where q defaults to 1.
+Lower symptom burden is better. Treatment counts are round(5 + 2s(C − 2)),
+where selection strength s defaults to 1. Both arms remain represented in every
+slice for all supported controls. No sampling noise or estimated probabilities
+are implied. Default pooled means are 5.6 treated versus 4.4 untreated; equal
+20% slice weights give 4 versus 6. Removing either pathway makes the pooled
+difference −2. The fixed effect is defined by the model, not learned from data.
+
+The SVG uses the shared arm palette, circles for untreated and triangles for
+treated, with locally explained dashed counterfactual outlines. It has no time
+axis: this chapter teaches baseline confounding. Reduced motion removes
+transitions. Model tests cover all control settings; focused browser checks cover
+steps, counts, reversal, keyboard controls, restart, navigation, and phone layout.
+Learner comprehension has not yet been tested.

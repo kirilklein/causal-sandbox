@@ -30,6 +30,15 @@ export const coreGroups = [
 
 export const optionalChapters = [
   {
+    id: "confounding-landscape",
+    menuTitle: "Confounding landscape",
+    after: 2,
+    title: "How can a helpful treatment look harmful?",
+    href: "?lesson=confounding-landscape",
+    description:
+      "Unfold severity into an axis, then pool the same patients to see how different group compositions reverse the comparison.",
+  },
+  {
     id: "propensity-score",
     menuTitle: "Propensity scores",
     after: 3,

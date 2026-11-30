@@ -2,6 +2,10 @@ import { coreLessons, lessonHref, optionalChapters } from "./lesson-catalog.js";
 import { glossary } from "./glossary.js";
 
 const lessonDetails = {
+  "confounding-landscape": [
+    "Unfold severity and compare within slices to explain a reversed treatment comparison.",
+    "confounding indication Simpson paradox severity landscape potential outcomes standardization",
+  ],
   randomization: [
     "Compare treatment groups when treatment is assigned at random.",
     "randomized experiment RCT",

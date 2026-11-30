@@ -1,0 +1,285 @@
+.landscape-page main {
+  max-width: 1040px;
+}
+.landscape {
+  overflow: hidden;
+}
+.landscape-progress,
+.landscape-actions,
+.landscape-legend,
+.landscape-range-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.landscape-progress {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+.landscape-progress > div {
+  display: flex;
+  gap: 6px;
+  margin-right: auto;
+}
+.landscape-progress [data-progress] {
+  width: 22px;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+}
+.landscape-progress .active {
+  background: var(--accent);
+}
+.landscape-progress button {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.landscape-narrative {
+  min-height: 106px;
+  max-width: 760px;
+}
+.landscape-narrative h2 {
+  font-size: 23px;
+  letter-spacing: -0.5px;
+}
+.landscape-legend {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin: 16px 0 10px;
+}
+#landscape-observability {
+  color: var(--text-secondary);
+  margin-left: auto;
+}
+.landscape-arm0 {
+  color: var(--arm-0);
+}
+.landscape-arm1 {
+  color: var(--arm-1);
+}
+.landscape-figure {
+  background: var(--page);
+  border-radius: 12px;
+  padding: 8px;
+}
+#landscape-chart {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+#landscape-chart text {
+  fill: var(--text-secondary);
+  font:
+    12px system-ui,
+    sans-serif;
+}
+#landscape-chart .landscape-axis-title {
+  fill: var(--text);
+}
+.landscape-grid {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 0.6;
+}
+#landscape-slice {
+  fill: var(--node-C);
+  opacity: 0.7;
+}
+.landscape-patient {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+.landscape-patient.counterfactual {
+  fill: var(--page);
+  stroke-dasharray: 2 2;
+}
+.landscape-patient,
+#landscape-slice,
+.landscape-mean {
+  transition:
+    transform 900ms ease,
+    opacity 500ms ease;
+}
+#landscape-severity-axis,
+#landscape-single-axis,
+#landscape-pooled-axis,
+#landscape-means {
+  transition: opacity 450ms ease;
+}
+.landscape-mean path {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+#landscape-chart .landscape-mean text {
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  font-weight: 650;
+}
+.landscape-control {
+  max-width: 540px;
+  margin: 18px auto;
+}
+.landscape-control label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.landscape-control output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.landscape-control input {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 12px 0 3px;
+}
+.landscape-range-labels {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.landscape-reading {
+  font-size: 14px;
+  min-height: 44px;
+}
+.landscape-counts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  font-size: 12px;
+  text-align: center;
+  margin: 14px 0;
+}
+.landscape-counts > div {
+  display: grid;
+  gap: 3px;
+  padding: 9px 3px;
+  border-bottom: 2px solid transparent;
+}
+.landscape-counts .selected {
+  border-color: var(--accent);
+  background: var(--page);
+}
+.landscape-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 20px 0;
+}
+.landscape-result > div {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 170px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.landscape-result strong {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+.landscape-actions {
+  margin-top: 20px;
+}
+.landscape-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.landscape [hidden] {
+  display: none !important;
+}
+#landscape-advanced {
+  margin-top: 22px;
+}
+@media (max-width: 600px) {
+  .landscape-page main {
+    padding: 16px;
+  }
+  .landscape-page .panel {
+    padding: 16px 12px;
+  }
+  .landscape-narrative {
+    min-height: 166px;
+  }
+  .landscape-narrative h2 {
+    font-size: 21px;
+  }
+  .landscape-figure {
+    padding: 4px 0;
+  }
+  #landscape-chart {
+    min-height: 260px;
+  }
+  #landscape-observability {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .landscape-counts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .landscape-actions {
+    align-items: stretch;
+  }
+  .landscape-actions button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .landscape-actions button.primary {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landscape-patient,
+  #landscape-slice,
+  .landscape-mean,
+  #landscape-severity-axis,
+  #landscape-single-axis,
+  #landscape-pooled-axis,
+  #landscape-means {
+    transition: none;
+  }
+}
+
+/* Shared sliders need an explicit fill value; enlarge their touch target. */
+.landscape-control input {
+  height: 6px;
+  margin-block: 16px 12px;
+}
+.landscape-control input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+}
+.landscape-control input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+}
+.landscape-figure {
+  max-width: 740px;
+  margin-inline: auto;
+}
+@media (max-width: 600px) {
+  #landscape-chart text {
+    font-size: 23px;
+  }
+  #landscape-chart .landscape-axis-title {
+    font-size: 23px;
+  }
+  .landscape-counts {
+    grid-template-columns: repeat(5, 1fr);
+    font-size: 11px;
+  }
+  .landscape-counts strong {
+    font-weight: 600;
+  }
+  .landscape-counts > div {
+    padding-inline: 0;
+  }
+}
