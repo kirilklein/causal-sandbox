@@ -137,7 +137,14 @@ export function lessonResult(state, noise) {
       : {}),
     clipped: result.clipped,
     ...(state.level === 3
-      ? { calculation: ipwCalculation(data, result.weights) }
+      ? {
+          calculation: ipwCalculation(data, result.weights),
+          ipwPatients: data.map((person, i) => ({
+            ...person,
+            weight: result.weights[i],
+            propensity: result.propensities[i],
+          })),
+        }
       : {}),
     ...(state.level === 10
       ? {

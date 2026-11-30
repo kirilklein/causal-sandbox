@@ -194,6 +194,22 @@ to zero restores random assignment, and entry/restart restores zero and the init
 Level 3 starts with selection 1.2 and shows truth and the unadjusted difference.
 One “Try IPW” action fits treatment probabilities using the risk score (C) and
 reveals the adjusted estimate alongside before/after balance for the same sample.
+The patient view connects individual contributions to those outcome averages.
+It shows 12 observed patients per arm, selected across the risk-score range;
+its means use all 2,400 records. Horizontal positions and within-row spacing stay
+fixed when IPW is applied. Circle area encodes normalized contribution to each
+arm's mean, using the estimator's actual clipped weights. Selected-patient text
+reports the observed outcome, fitted probability of the received assignment, and
+share of the mean. A small before/weighted comparison changes only this view;
+the IPW result and balance table remain available. These are selected examples,
+not a population-density plot. Row offsets only separate circles.
+
+Keyboard arrows select patients. Reduced motion removes the size and mean-marker
+transitions. Redraw replaces the examples; restart and re-entry restore the
+unweighted view. `tests/ipw-patients-browser.mjs` checks these interactions and
+fixed outcome positions, exact means, mobile framing, and both themes. A learner
+walkthrough is still needed to assess understanding.
+
 There is no adjustment checkbox or intermediate unadjusted IPW result. Redraw
 updates both estimates; restart restores the initial view. Weighted balance uses
 the estimator’s exact weights, including its [0.02, 0.98] clipping policy.

@@ -2,6 +2,8 @@ import { arrowStrength } from "./arrow-strength.js";
 import { themeControl } from "./theme.js";
 import { filmPreview, setupFilmPreview } from "./film-preview.js";
 import { renderIpwCalculation } from "./ipw-calculation.js";
+import { ipwPatientPanel, setupIpwPatients } from "./ipw-patients.js";
+import "./ipw-patients.css";
 import icon from "./brand.svg?raw";
 import "./lessons.css";
 import { effectComparison } from "./effect-comparison.js";
@@ -169,7 +171,8 @@ let state,
   noise,
   studies = [],
   revealed = false,
-  revisiting = false;
+  revisiting = false,
+  ipwPatients;
 const app = document.querySelector("#app");
 
 function enterFromUrl(focus = true) {
@@ -216,7 +219,10 @@ function controls(level) {
   if (level === 2)
     return '<label for="selection">Risk score’s influence on treatment <output id="selection-output">0.0</output></label><input id="selection" type="range" min="0" max="1.2" step="0.1" value="0" aria-describedby="selection-help"><p id="selection-help" class="sample-note">0: random assignment · 1.2: selection used in the next lesson. Its influence on the outcome stays fixed.</p>';
   if (level === 3)
-    return '<p>Imagine people at greater risk receive treatment more often. To balance risk scores across groups, give more weight to lower-risk people who received treatment and higher-risk people who did not.</p><button id="reveal-ipw">Try IPW</button>';
+    return (
+      "<p>Imagine people at greater risk receive treatment more often. To balance risk scores across groups, give more weight to lower-risk people who received treatment and higher-risk people who did not.</p>" +
+      ipwPatientPanel()
+    );
   if (level === 4)
     return '<p id="regression-explanation">For each person, we observe the outcome under the treatment they received. What would have happened under the alternative is their counterfactual outcome. The model predicts outcomes under both treatment options at fixed risk score, and we average the predicted differences to estimate the average treatment effect.</p>';
   if (level === 5)
@@ -262,6 +268,8 @@ app.addEventListener("click", (event) => {
 enterFromUrl(false);
 
 function enterIntroduction(focus = true, animate = false) {
+  ipwPatients?.destroy();
+  ipwPatients = undefined;
   document.querySelector("#intro-film video")?.pause();
   app.innerHTML = `
     <header class="lesson-header"><a class="brand" href="./" data-introduction>${icon}<span>Causal Sandbox</span></a>${themeControl()}</header>
@@ -303,6 +311,8 @@ function enterIntroduction(focus = true, animate = false) {
 }
 
 function enter(level, focus = true, callback = false) {
+  ipwPatients?.destroy();
+  ipwPatients = undefined;
   document.querySelector("#intro-film video")?.pause();
   revisiting = callback;
   const recap = level === 12;
@@ -414,6 +424,7 @@ function enter(level, focus = true, callback = false) {
       state.selection.toFixed(1);
     update();
   });
+  if (level === 3) ipwPatients = setupIpwPatients();
   document.querySelector("#reveal-ipw")?.addEventListener("click", (e) => {
     if (revealed) return;
     revealed = true;
@@ -550,6 +561,8 @@ function updateEstimate(id, estimate, truth) {
 
 function update() {
   const result = lessonResult(state, noise);
+  if (state.level === 3)
+    ipwPatients.update(result.ipwPatients, revealed, state.seed);
   if (state.level === 4)
     document.querySelector("#outcome-arithmetic").innerHTML =
       outcomeCalculation(result.outcomePredictions);

@@ -118,6 +118,12 @@ presentation changes.
 
 ## Lesson result cards
 
+The IPW patient view uses circles in separate, directly labelled treatment-arm
+rows. Circle area represents a person's normalized contribution to that arm's
+mean; position represents their observed outcome. The arm palette stays fixed.
+A dotted selection ring links a patient to the numeric explanation. Neutral
+diamonds and vertical ticks mark group means, with no uncertainty intervals.
+
 The true total effect uses the constant Outcome Y fill (`--node-Y`). Estimates
 blend from neutral `--page` at zero absolute error to muted red `--error-surface` at an
 absolute error of 2 outcome units, saturating beyond 2. This fixed scale applies
