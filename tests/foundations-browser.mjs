@@ -20,7 +20,9 @@ try {
     const finalChapter = page.locator('[data-chapter="3"]');
     await expect(finalChapter).toBeDisabled();
     await page
-      .getByRole("button", { name: "We need their health without treatment" })
+      .getByRole("button", {
+        name: "We need to see what would happen without treatment.",
+      })
       .click();
     await expect(page.locator('[data-chapter="1"]')).toHaveAttribute(
       "aria-current",

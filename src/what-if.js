@@ -97,10 +97,11 @@ document.querySelector("#app").innerHTML =
     </section>
     ${
       courseOpening
-        ? `<section id="opening-prediction" class="opening-trial" aria-labelledby="prediction-question"><h2 id="prediction-question">Does declining health after treatment show that treatment harmed this patient?</h2>
-      <button type="button" value="harm">Yes, their health declined</button>
-      <button type="button" value="unknown">We need their health without treatment</button>
-      <button type="button" value="unsure">I’m unsure</button></section><section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
+        ? `<section id="opening-prediction" aria-labelledby="prediction-question"><h2 id="prediction-question">Does the decline show that treatment harmed this patient?</h2>
+      <p>Choose a prediction to reveal the other future.</p>
+      <button type="button" value="harm">Yes, the decline shows harm.<span aria-hidden="true">→</span></button>
+      <button type="button" value="unknown">We need to see what would happen without treatment.<span aria-hidden="true">→</span></button>
+      <button type="button" value="unsure">I’m unsure.<span aria-hidden="true">→</span></button></section><section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
       <p>Give each of the 100 patients an independent coin flip for treatment. Predict how close the treated and untreated group difference will be to +12 points.</p>
       <button id="run-trial">Randomly assign treatment</button><p role="status" id="trial-result"></p><p id="trial-history" hidden></p>
       <fieldset id="target-answer"><legend>Which effect does this trial estimate?</legend>
@@ -126,7 +127,7 @@ const renderer = createTrajectoryRenderer($("trajectory-canvas"));
 
 function draw() {
   if (step >= 2) return;
-  renderer.draw(view);
+  renderer.draw(step === 1 ? { ...view, observedDay: 12 } : view);
   $("trajectory-frame-label").textContent =
     `DAY ${Math.floor(view.day)} / 12 · PATIENT 08`;
 }
@@ -137,10 +138,8 @@ function tick(now) {
   view.day =
     step === 0
       ? mix(0, 12, ease(0, 1, t))
-      : t < 0.25
-        ? mix(12, 4, ease(0, 0.25, t))
-        : mix(4, 12, ease(0.25, 1, t));
-  view.twins = step === 1 ? ease(0.2, 0.38, t) : 0;
+      : mix(4, 12, ease(300 / animation.duration, 1, t));
+  view.twins = step === 1 ? 1 : 0;
   draw();
   if (t < 1) frame = requestAnimationFrame(tick);
   else {
@@ -158,7 +157,7 @@ function replay() {
   $("trajectory-pause").hidden = motion.matches || step >= 2;
   view = { ...view, step, day: 12, twins: Number(step === 1) };
   if (step >= 2 || motion.matches) return draw();
-  animation = { start: performance.now(), duration: step === 0 ? 2200 : 1600 };
+  animation = { start: performance.now(), duration: step === 0 ? 3200 : 2600 };
   frame = requestAnimationFrame(tick);
 }
 
@@ -263,6 +262,11 @@ function enter(next, focus = true) {
     else button.removeAttribute("aria-current");
   });
   renderer.resize();
+  if (courseOpening && step === 1 && focus)
+    $("trajectory-canvas").scrollIntoView({
+      block: "center",
+      behavior: "instant",
+    });
   replay();
   if (focus) $("trajectory-heading").focus({ preventScroll: true });
   if (origins) moveEndpoints(origins);
@@ -334,7 +338,6 @@ if (courseOpening) {
       firstOpeningPrediction: readPilot().firstOpeningPrediction || prediction,
     });
     enter(1);
-    $("trajectory-heading").scrollIntoView({ block: "start" });
   });
   const { randomizedPatients, observedComparison } =
     await import("./foundations-study.js");
