@@ -31,6 +31,8 @@
   display: block;
   width: 100%;
   min-height: 44px;
+  background: linear-gradient(var(--text-muted), var(--text-muted)) center /
+    100% 4px no-repeat;
   margin: 0;
 }
 .patient-pilot select {
