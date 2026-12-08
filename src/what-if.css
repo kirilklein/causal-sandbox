@@ -197,6 +197,9 @@
   font: inherit;
   text-decoration: none;
 }
+.what-if-experience a.opening-next {
+  color: var(--film-background);
+}
 .opening-next:disabled {
   background: var(--surface);
   color: var(--trajectory-muted);
