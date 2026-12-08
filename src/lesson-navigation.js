@@ -83,7 +83,6 @@ export function lessonNavigation({
             .join("")}</ol></section>`,
       )
       .join("")}
-    <a class="sandbox-nav-link" href="${import.meta.env.BASE_URL}?lesson=observed-difference">Foundations patient study</a>
     <a class="sandbox-nav-link" href="${import.meta.env.BASE_URL}?lesson=final-quiz" ${learningPage === "final-quiz" ? 'aria-current="step"' : ""}>Final quiz</a>
     <section class="concept-menu optional-menu" aria-label="Refreshers and advanced lessons"><h2>Refreshers & advanced lessons</h2><p class="menu-note">Optional detours that go deeper.</p>
       ${optionalChapters

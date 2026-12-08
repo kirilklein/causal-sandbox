@@ -13,7 +13,7 @@ All six planned modules are implemented on the branch. A simulated walkthrough r
 | 3. Choose what to adjust for | Select an adjustment set on three graphs and explain how conditioning on a mediator or collider changes the comparison. | 40 min |
 | 4. Estimate the effect | Compare within severity, standardize for a different clinic, calculate a weight, average model predictions and interpret an estimate. | 50 min |
 | 5. Decide when to trust the result | Inspect sparse and empty comparison groups, reveal a hidden common cause, and compare fitted and observed outcomes in a separate misspecified-model exercise. | 45 min |
-| 6. Solve a new study | Analyze a job-training offer, justify adjustment, calculate an employment difference and write a conclusion with a limitation. The report retains first submissions. Written reasoning is self-reviewed. | 35 min |
+| 6. Solve a new study | Analyze a job-training offer, justify adjustment, check support, calculate an employment difference and qualify the conclusion. Decisions are saved without feedback, then graded on commit alongside simulator truth. | 35 min |
 
 The course reuses the patient trajectory model with 100 patients, ten severities and a +12-point benefit. This supplies the sign reversal and within-group comparisons proposed in the original two-severity example. The final study introduces a different population, treatment and outcome. The extended final quiz remains an optional resource. [Module catalog](../src/foundations-catalog.js) · [Patient experiments](../src/foundations-study.js) · [Later activities and capstone](../src/foundations-activities.js)
 
