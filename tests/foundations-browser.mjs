@@ -23,6 +23,12 @@ try {
       if (width < 500) await next.tap();
       else await next.click();
     }
+    await page.goto(new URL("?lesson=what-if", home).href);
+    await page.getByRole("link", { name: "Return to my course" }).click();
+    await expect(page.locator("#patient-prediction")).toHaveValue("unknown");
+    await expect(
+      page.getByRole("link", { name: "Return to my course" }),
+    ).toHaveCount(0);
     await page
       .getByRole("button", { name: "Randomly assign treatment" })
       .click();

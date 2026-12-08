@@ -170,8 +170,10 @@ if (
   (lesson || params.has("sandbox") || page)
 ) {
   const resumeHref = pilotDestination(courseBookmark);
+  const destination = new URLSearchParams(resumeHref.slice(1));
   const isCurrent =
-    new URLSearchParams(resumeHref.slice(1)).get("lesson") === lesson;
+    destination.get("lesson") === lesson &&
+    destination.get("course") === params.get("course");
   if (!isCurrent) {
     const returnLink = document.createElement("a");
     returnLink.href = import.meta.env.BASE_URL + resumeHref;
