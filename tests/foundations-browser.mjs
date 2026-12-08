@@ -84,6 +84,8 @@ try {
     }
     await expect(page.locator("#comparison")).toContainText("+12.00");
     await page.locator("#severity").selectOption("9");
+    await page.goto(new URL("?lesson=foundations-capstone", home).href);
+    await expect(page.locator("#course-activity h2")).toBeVisible();
     await page.close();
     page = await context.newPage();
     await page.goto(home);

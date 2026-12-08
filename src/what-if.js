@@ -214,7 +214,7 @@ function enter(next, focus = true) {
   step = next;
   if (courseOpening) {
     $("opening-trial").hidden = step !== 3;
-    if (!savePilot({ current: "opening", openingStep: step })) {
+    if (focus && !savePilot({ current: "opening", openingStep: step })) {
       $("opening-save").textContent =
         "Progress is available for this visit. Browser storage is unavailable.";
     }
@@ -317,6 +317,7 @@ if (courseOpening) {
   $("patient-prediction").addEventListener("change", (event) => {
     prediction = event.target.value;
     savePilot({
+      current: "opening",
       openingPrediction: prediction,
       firstOpeningPrediction: readPilot().firstOpeningPrediction || prediction,
     });
@@ -359,6 +360,7 @@ if (courseOpening) {
   $("target-answer").addEventListener("change", (event) => {
     targetAnswer = event.target.value;
     savePilot({
+      current: "opening",
       targetAnswer,
       firstTargetAnswer: readPilot().firstTargetAnswer || targetAnswer,
     });
@@ -387,7 +389,7 @@ if (courseOpening) {
   $("run-trial").addEventListener("click", () => {
     trialNumber++;
     showTrial();
-    savePilot({ trialNumber });
+    savePilot({ current: "opening", trialNumber });
     updateTarget();
   });
   $("opening-next").addEventListener("click", () => {
