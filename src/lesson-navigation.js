@@ -103,6 +103,7 @@ export function lessonNavigation({
         )
         .join("")}
     </section>
+    </details>
     <section class="concept-menu" aria-label="Concept guides"><h2>Concept guides</h2><p class="menu-note">Standalone reference pages.</p>
       <a href="glossary/">Glossary</a>
       <a href="confounding/">Confounding</a>
@@ -113,7 +114,7 @@ export function lessonNavigation({
       <a href="mediator-adjustment/">Mediator adjustment</a>
       <a href="tmle/">TMLE</a>
     </section>
-    </details><section class="concept-menu" aria-label="Tools"><h2>Tools</h2><p class="menu-note">Open-ended: change a world or draw your own graph.</p>
+    <section class="concept-menu" aria-label="Tools"><h2>Tools</h2><p class="menu-note">Open-ended: change a world or draw your own graph.</p>
       <a href="?sandbox">Explore scenarios ↗</a>
       <a href="?sandbox=graph-lab">Build a graph ↗</a>
     </section></div>

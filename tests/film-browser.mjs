@@ -147,6 +147,7 @@ try {
       .getAttribute("aria-current"),
     "step",
   );
+  await page.locator(".lesson-nav .topic-menu summary").click();
   await page
     .getByRole("link", { name: "A randomized experiment", exact: true })
     .click();

@@ -61,7 +61,9 @@ try {
     await expect(before).toBeChecked();
     await checkRecent();
     await page.getByRole("radio", { name: /Mean day-12 health/ }).check();
-    await expect(page.locator("#target-feedback")).toContainText("Module 1 complete");
+    await expect(page.locator("#target-feedback")).toContainText(
+      "Module 1 complete",
+    );
     await expect(page.locator("#opening-next")).toBeVisible();
     await expect(page.locator("#trial-result")).toContainText("Day-12 means");
     if (width === 390) {

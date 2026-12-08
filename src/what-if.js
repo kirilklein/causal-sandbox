@@ -335,16 +335,22 @@ if (courseOpening) {
       if (count) count.textContent = completedModules().length;
     }
     const feedback = {
-      before: "Try again. A before-and-after change includes what would have happened over time anyway. Which answer compares two treatment choices on day 12?",
-      individual: "Try again. Each patient has only one observed outcome. Which answer compares average health across the whole group?",
-      total: "Yes. The difference between the randomized groups estimates how much treating everyone would change average day-12 health.",
+      before:
+        "Try again. A before-and-after change includes what would have happened over time anyway. Which answer compares two treatment choices on day 12?",
+      individual:
+        "Try again. Each patient has only one observed outcome. Which answer compares average health across the whole group?",
+      total:
+        "Yes. The difference between the randomized groups estimates how much treating everyone would change average day-12 health.",
     };
     const instruction = trialNumber ? "" : "Run the randomized trial.";
     $("target-feedback").textContent = [
-      feedback[targetAnswer] || "Choose the effect that the two group means estimate.",
+      feedback[targetAnswer] ||
+        "Choose the effect that the two group means estimate.",
       instruction,
       openingComplete ? "Module 1 complete." : "",
-    ].filter(Boolean).join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
     $("opening-next-locked").hidden = openingComplete;
     $("opening-next").hidden = !openingComplete;
   };
