@@ -62,10 +62,11 @@ try {
       }),
     ),
   );
-  assert.equal(await page.locator(".intro-path").count(), 3);
+  await expect(page.locator(".intro-path")).toHaveCount(3);
   await page.getByRole("link", { name: "Learn", exact: true }).click();
+  await expect(page).toHaveURL(new URL("?lesson=learn", url).href);
   await expect(page.locator("h1")).toHaveText("Causal Inference Foundations");
-  assert.equal(await page.locator(".learning-choice").count(), 3);
+  await expect(page.locator(".learning-choice")).toHaveCount(3);
   await page.screenshot({
     path: "/tmp/adaptive-learning-desktop.png",
     fullPage: true,
