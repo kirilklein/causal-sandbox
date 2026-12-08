@@ -17,7 +17,10 @@ try {
       .getByRole("link", { name: "Start the course →", exact: true })
       .click();
     await expect(page.locator("#trajectory-next")).toBeDisabled();
+    const finalChapter = page.locator('[data-chapter="3"]');
+    await expect(finalChapter).toBeDisabled();
     await page.locator("#patient-prediction").selectOption("unknown");
+    await expect(finalChapter).toBeEnabled();
     for (let scene = 0; scene < 3; scene++) {
       const next = page.locator("#trajectory-next");
       if (width < 500) await next.tap();

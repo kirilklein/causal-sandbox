@@ -199,7 +199,15 @@ function moveEndpoints(origins) {
   }
 }
 
+function syncPredictionControls() {
+  const locked = !prediction;
+  $("trajectory-next").disabled = locked;
+  for (const button of document.querySelectorAll("[data-chapter]"))
+    button.disabled = locked && button.dataset.chapter !== "0";
+}
+
 function enter(next, focus = true) {
+  if (courseOpening && !prediction) next = 0;
   finishPopulationTransition();
   let origins;
   if (step === 1 && next === 2 && !motion.matches) {
@@ -232,7 +240,7 @@ function enter(next, focus = true) {
   if (!courseOpening) $("what-if-continue").hidden = step !== 3;
   if (courseOpening) {
     $("opening-prediction").hidden = step !== 0;
-    $("trajectory-next").disabled = step === 0 && !prediction;
+    syncPredictionControls();
   }
   $("trajectory-untreated").hidden = step === 0;
   $("what-if-ghost").hidden = step === 0 || step === 3;
@@ -314,6 +322,7 @@ window.addEventListener("pageshow", (event) => {
 });
 if (courseOpening) {
   $("patient-prediction").value = prediction;
+  syncPredictionControls();
   $("patient-prediction").addEventListener("change", (event) => {
     prediction = event.target.value;
     savePilot({
@@ -323,7 +332,7 @@ if (courseOpening) {
     $("prediction-feedback").textContent = prediction
       ? "Reveal the patient’s other possible future to check your reasoning."
       : "";
-    $("trajectory-next").disabled = !prediction;
+    syncPredictionControls();
   });
   const { randomizedPatients, observedComparison } =
     await import("./foundations-study.js");
