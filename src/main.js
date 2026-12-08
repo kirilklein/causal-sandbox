@@ -178,7 +178,10 @@ if (
     const returnLink = document.createElement("a");
     returnLink.href = import.meta.env.BASE_URL + resumeHref;
     returnLink.textContent = "Return to my course";
-    footer.querySelector(".site-footer-links").prepend(returnLink);
+    const links =
+      document.querySelector(".trajectory-footnote") ||
+      footer.querySelector(".site-footer-links");
+    links.prepend(returnLink);
   }
 }
 document.body.append(footer);
