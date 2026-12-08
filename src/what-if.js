@@ -97,8 +97,10 @@ document.querySelector("#app").innerHTML =
     </section>
     ${
       courseOpening
-        ? `<div id="opening-prediction" class="opening-trial"><label for="patient-prediction">Does declining health after treatment show that treatment harmed this patient?</label>
-      <select id="patient-prediction"><option value="">Make a prediction</option><option value="harm">Yes, their health declined</option><option value="unknown">We need their health without treatment</option><option value="unsure">I’m unsure</option></select><p id="prediction-feedback" role="status"></p></div><section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
+        ? `<section id="opening-prediction" class="opening-trial" aria-labelledby="prediction-question"><h2 id="prediction-question">Does declining health after treatment show that treatment harmed this patient?</h2>
+      <button type="button" value="harm">Yes, their health declined</button>
+      <button type="button" value="unknown">We need their health without treatment</button>
+      <button type="button" value="unsure">I’m unsure</button></section><section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
       <p>Give each of the 100 patients an independent coin flip for treatment. Predict how close the treated and untreated group difference will be to +12 points.</p>
       <button id="run-trial">Randomly assign treatment</button><p role="status" id="trial-result"></p><p id="trial-history" hidden></p>
       <fieldset id="target-answer"><legend>Which effect does this trial estimate?</legend>
@@ -156,7 +158,7 @@ function replay() {
   $("trajectory-pause").hidden = motion.matches || step >= 2;
   view = { ...view, step, day: 12, twins: Number(step === 1) };
   if (step >= 2 || motion.matches) return draw();
-  animation = { start: performance.now(), duration: step === 0 ? 4500 : 3500 };
+  animation = { start: performance.now(), duration: step === 0 ? 2200 : 1600 };
   frame = requestAnimationFrame(tick);
 }
 
@@ -235,7 +237,7 @@ function enter(next, focus = true) {
       : scene.copy;
   $("trajectory-reading").textContent = scene.reading;
   $("trajectory-back").disabled = step === 0;
-  $("trajectory-next").hidden = step === 3;
+  $("trajectory-next").hidden = step === 3 || (courseOpening && step === 0);
   $("trajectory-next").textContent = `${scene.action || ""} →`;
   if (!courseOpening) $("what-if-continue").hidden = step !== 3;
   if (courseOpening) {
@@ -320,19 +322,19 @@ window.addEventListener("pageshow", (event) => {
     replay();
   }
 });
+const bookmark = openingSaved.openingStep;
+enter(Number.isInteger(bookmark) && scenes[bookmark] ? bookmark : 0, false);
 if (courseOpening) {
-  $("patient-prediction").value = prediction;
-  syncPredictionControls();
-  $("patient-prediction").addEventListener("change", (event) => {
-    prediction = event.target.value;
+  $("opening-prediction").addEventListener("click", (event) => {
+    const answer = event.target.closest("button");
+    if (!answer) return;
+    prediction = answer.value;
     savePilot({
       openingPrediction: prediction,
       firstOpeningPrediction: readPilot().firstOpeningPrediction || prediction,
     });
-    $("prediction-feedback").textContent = prediction
-      ? "Reveal the patient’s other possible future to check your reasoning."
-      : "";
-    syncPredictionControls();
+    enter(1);
+    $("trajectory-heading").scrollIntoView({ block: "start" });
   });
   const { randomizedPatients, observedComparison } =
     await import("./foundations-study.js");
@@ -406,5 +408,3 @@ if (courseOpening) {
 $("what-if-population").addEventListener("click", (event) => {
   event.target.closest(".what-if-person")?.focus();
 });
-const bookmark = openingSaved.openingStep;
-enter(Number.isInteger(bookmark) && scenes[bookmark] ? bookmark : 0, false);

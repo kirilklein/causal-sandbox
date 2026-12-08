@@ -19,9 +19,15 @@ try {
     await expect(page.locator("#trajectory-next")).toBeDisabled();
     const finalChapter = page.locator('[data-chapter="3"]');
     await expect(finalChapter).toBeDisabled();
-    await page.locator("#patient-prediction").selectOption("unknown");
+    await page
+      .getByRole("button", { name: "We need their health without treatment" })
+      .click();
+    await expect(page.locator('[data-chapter="1"]')).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
     await expect(finalChapter).toBeEnabled();
-    for (let scene = 0; scene < 3; scene++) {
+    for (let scene = 1; scene < 3; scene++) {
       const next = page.locator("#trajectory-next");
       if (width < 500) await next.tap();
       else await next.click();
