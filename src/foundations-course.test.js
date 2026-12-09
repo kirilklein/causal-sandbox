@@ -52,7 +52,9 @@ test("three failure experiments isolate their intended mechanisms", () => {
   close(flexible.effect, 12);
 });
 test("graph decisions and the job training estimate grade the intended contrasts", () => {
-  const [common, mediator, collider] = activities.adjustment;
+  const [common, mediator, collider] = activities.adjustment.filter(
+    (step) => step.graph,
+  );
   for (const q of [common, mediator, activities.capstone[1]])
     assert.ok(gradeAdjustment(q.graph, "set:C").correct);
   assert.ok(!gradeAdjustment(mediator.graph, "set:C,M").correct);

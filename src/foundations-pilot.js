@@ -1,3 +1,4 @@
+import { verdict } from "./foundations-verdict.js";
 import { learningFrame, learningUrl } from "./learning.js";
 import {
   observedPatients,
@@ -60,8 +61,8 @@ const questions = {
       "The rule changes which severities contribute to each arm’s mean.",
     ],
     replies: [
-      "Try again. The assignment control leaves each patient’s two possible outcomes fixed. Look at the shapes of the two groups.",
-      "Yes. More severely ill patients have lower day-12 scores and receive treatment more often.",
+      "The assignment control leaves each patient’s two possible outcomes fixed. Look at the shapes of the two groups.",
+      "More severely ill patients have lower day-12 scores and receive treatment more often.",
     ],
     correct: 1,
   },
@@ -73,9 +74,9 @@ const questions = {
       "The estimates clustered more tightly, and their center stayed away from +12.",
     ],
     replies: [
-      "Try again. Compare each plot’s mean with the +12 truth line.",
-      "Try again. Compare the range under each plot.",
-      "Yes. More patients reduce variation between samples. The severity imbalance remains, so the bias does too.",
+      "Compare each plot’s mean with the +12 truth line.",
+      "Compare the range under each plot.",
+      "More patients reduce variation between samples. The severity imbalance remains, so the bias does too.",
     ],
     correct: 2,
   },
@@ -88,9 +89,9 @@ const questions = {
       "The gap is chance in a small school. Ten times as many pupils would make it disappear.",
     ],
     replies: [
-      "Try again. Within each starting-score group, tutored pupils improve more.",
-      "Yes. To estimate the effect, compare pupils with the same starting score, then average over one shared mix of starting scores.",
-      "Try again. A larger sample reduces chance variation. It leaves the difference in starting scores between the groups.",
+      "Within each starting-score group, tutored pupils improve more.",
+      "To estimate the effect, compare pupils with the same starting score, then average over one shared mix of starting scores.",
+      "A larger sample reduces chance variation. It leaves the difference in starting scores between the groups.",
     ],
     correct: 1,
   },
@@ -134,6 +135,11 @@ function means({ arms }, previous) {
     <div><span>Difference</span><strong>${signed(difference)}</strong></div>
   </div>${change}`;
 }
+function answerFeedback(question, choice) {
+  const reply = question.replies[choice];
+  if (!reply || question.correct === undefined) return reply || "";
+  return `${verdict(choice === question.correct)}. ${reply}`;
+}
 function ask(id, action) {
   const question = questions[id];
   const selected = state[id];
@@ -147,7 +153,7 @@ function ask(id, action) {
     )
     .join("");
   return `<fieldset><legend>${question.prompt}</legend>${choices}</fieldset>
-    <p role="status" id="answer-feedback">${question.replies[selected] || ""}</p>
+    <p role="status" id="answer-feedback">${answerFeedback(question, selected)}</p>
     <button class="primary" data-next ${canContinue ? "" : "disabled"}>${action}</button>`;
 }
 function distribution(result, selected) {
@@ -295,7 +301,10 @@ panel.addEventListener("change", (event) => {
       q = questions[id];
     state[id] = choice;
     state[id + "First"] ??= choice;
-    document.querySelector("#answer-feedback").textContent = q.replies[choice];
+    document.querySelector("#answer-feedback").innerHTML = answerFeedback(
+      q,
+      choice,
+    );
     panel.querySelector("[data-next]").disabled =
       q.correct !== undefined && choice !== q.correct;
     persist();
