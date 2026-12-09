@@ -229,8 +229,21 @@ export const activities = {
       title: "Positivity and overlap",
       experiment: "support",
       explanation: {
-        summary: "Why does the estimate disappear?",
-        text: "Severity affects both treatment and health in this study. Overlap means that either treatment is possible across the range of severity we want to study. Exact patient pairs are unnecessary. Sparse groups give fragile comparisons. If a treatment is absent in part of the range, estimating an effect there requires extrapolation. Here we divide severity into ten groups (0 is mildest, 9 is sickest) and average their treatment differences. Each dot repeats the assignment rule on the same patients and averages the ten within-group differences. Scarce comparisons make that estimate more sensitive to who receives treatment. The curves smooth each arm’s propensity scores for display. The overlap percentage uses the exact scores.",
+        summary: "How do I read these plots?",
+        sections: [
+          {
+            title: "Where do the groups overlap?",
+            text: "The curves show how likely treated and untreated patients were to receive treatment. The overlap percentage uses those probabilities before smoothing.",
+          },
+          {
+            title: "Why do the dots spread out?",
+            text: "Each dot averages the treated–untreated differences across ten severity groups. When a group has only a few untreated patients, which patients end up untreated matters more.",
+          },
+          {
+            title: "Why does the estimate disappear?",
+            text: "If everyone in a severity group gets the same treatment, its comparison is missing. To estimate the effect for everyone, we’d have to assume what would happen under the missing treatment.",
+          },
+        ],
       },
     },
     {

@@ -151,8 +151,9 @@ function render(focus = true) {
     return;
   }
   const r = (records[step.id] ||= {});
-  const explanation = step.explanation
-    ? `<details class="adjustment-explanation"><summary>${step.explanation.summary}</summary><p>${step.explanation.text}</p></details>`
+  const note = step.explanation;
+  const explanation = note
+    ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}</details>`
     : "";
   const overlap = step.experiment === "support";
   if (overlap || (module.id === "adjustment" && step.graph)) {
