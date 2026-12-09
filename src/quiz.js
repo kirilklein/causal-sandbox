@@ -379,6 +379,7 @@ function renderResults() {
     const update = estimatePreview(
       question,
       root.querySelector(".practice-estimate"),
+      { showDistance: true },
     );
     const selection = bindAdjustment(root, initial, (choice) =>
       selection.highlight(update(choice)),
