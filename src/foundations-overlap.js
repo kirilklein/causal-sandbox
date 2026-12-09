@@ -10,6 +10,60 @@ const cohorts = Array.from({ length: 10 }, (_, severity) => {
   );
 });
 
+const treatedAt = (severity, highCount) =>
+  Math.round(50 + (highCount - 50) * ((2 * severity) / 9 - 1));
+
+// Each repeat reassigns the same patients within severity. Reuse its random
+// order along the slider so only the number of treatment places changes.
+let repeatSeries;
+function repeatedEstimates() {
+  if (repeatSeries) return repeatSeries;
+  const draw = random(8729);
+  const values = Array.from({ length: 50 }, () => []);
+  for (let repeat = 0; repeat < 80; repeat++) {
+    const totals = Array(50).fill(0);
+    for (const [severity, patients] of cohorts.entries()) {
+      const scores = [...patients];
+      for (let i = scores.length - 1; i > 0; i--) {
+        const j = Math.floor(draw() * (i + 1));
+        [scores[i], scores[j]] = [scores[j], scores[i]];
+      }
+      const prefix = [0];
+      for (const score of scores) prefix.push(prefix.at(-1) + score);
+      for (let setting = 0; setting < 50; setting++) {
+        const n = treatedAt(severity, 50 + setting);
+        const gap =
+          BENEFIT + prefix[n] / n - (prefix[100] - prefix[n]) / (100 - n);
+        totals[setting] += gap / cohorts.length;
+      }
+    }
+    totals.forEach((value, i) => values[i].push(value));
+  }
+  const radius = Math.ceil(
+    Math.max(
+      ...values.flat().map((v) => Math.abs(v - BENEFIT)),
+      ...values.map((_, i) => Math.abs(study(i + 50).standardized - BENEFIT)),
+    ),
+  );
+  return (repeatSeries = { values, radius });
+}
+
+function spreadPlot(count, estimate, supported) {
+  if (estimate === null)
+    return `<section class="support-estimates"><h3>Adjusted effect unavailable</h3><p>Only ${supported} of 10 severity groups have both treatments. The full-population comparison is missing.</p></section>`;
+  const { values, radius } = repeatedEstimates();
+  const draws = values[count - 50];
+  const x = (value) => 18 + (284 * (value - BENEFIT + radius)) / (2 * radius);
+  const sorted = [...draws].sort((a, b) => a - b);
+  return `<figure class="support-estimates"><figcaption>Adjusted effect across 80 assignments</figcaption>
+    <svg class="support-spread" viewBox="0 0 320 80" role="img" aria-label="80 estimates range from ${sorted[0].toFixed(1)} to ${sorted.at(-1).toFixed(1)} health points. This assignment gives ${estimate.toFixed(1)}. True effect +12.">
+    <path class="spread-axis" d="M18 53H302"/><path class="spread-truth" d="M160 12V55"/>
+    ${draws.map((v, i) => `<circle class="spread-draw" cx="${x(v)}" cy="${20 + (i % 6) * 5}" r="2.5"/>`).join("")}
+    <path class="spread-current" d="M${x(estimate) - 4} 53l4 -6 4 6Z"/>
+    <text x="18" y="71">+${BENEFIT - radius}</text><text x="160" y="71" text-anchor="middle">+${BENEFIT} truth</text><text x="302" y="71" text-anchor="end">+${BENEFIT + radius}</text>
+    </svg><small>Each dot reassigns treatment to the same patients.<br>▲ This assignment <strong>+${estimate.toFixed(1)}</strong></small></figure>`;
+}
+
 function study(highCount) {
   const mass = new Map();
   let sumOfGaps = 0;
@@ -17,9 +71,7 @@ function study(highCount) {
   const strata = cohorts.map((scores, severity) => {
     // Random allocation of this exact number of treatment places defines the
     // individual propensity before assignment. Keep one ordering for replay.
-    const treated = Math.round(
-      50 + (highCount - 50) * ((2 * severity) / 9 - 1),
-    );
+    const treated = treatedAt(severity, highCount);
     const remaining = scores.length - treated;
     const bin = mass.get(treated) || [0, 0];
     bin[0] += remaining;
@@ -116,10 +168,7 @@ export function overlapResult(count, patientsOpen = false) {
     (value < 0 ? "−" : "+") + Math.abs(value).toFixed(1);
   // Individual untreated scores span 24 points, bounding the gap to truth ±24.
   const gapPosition = gap === null ? null : 50 + ((gap - BENEFIT) / 24) * 50;
-  return `<div class="support-comparison">${scorePlot(mass, count)}<section class="support-estimates"><h3>Treatment effect (health points)</h3>
-    <div class="support-standardized"><span>Adjusted estimate</span><strong>${standardized === null ? "Unavailable" : signed(standardized)}</strong></div>
-    <div class="support-truth"><span>True effect</span><strong>+${BENEFIT}</strong></div>
-    <small>Both treatments represented in ${supported} of 10 severity groups.</small></section></div>
+  return `<div class="support-comparison">${scorePlot(mass, count)}${spreadPlot(count, standardized, supported)}</div>
     <details class="support-patient-detail" ${patientsOpen ? "open" : ""}><summary>Inspect the sickest group</summary>
     <figure class="overlap-cohort"><figcaption>The 100 sickest patients · one dot per patient</figcaption>
     <div class="overlap-people">${dots}</div>

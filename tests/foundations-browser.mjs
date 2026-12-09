@@ -227,9 +227,14 @@ try {
           const gap = result.locator(".overlap-gap strong").first();
           await expect(untreated).toHaveCount(50);
           await expect(result.locator(".density-line")).toHaveCount(2);
-          await expect(result).toContainText(
-            "Both treatments represented in 10 of 10",
-          );
+          const repeats = result.locator(".spread-draw");
+          await expect(repeats).toHaveCount(80);
+          const spread = () =>
+            repeats.evaluateAll((dots) => {
+              const xs = dots.map((dot) => Number(dot.getAttribute("cx")));
+              return Math.max(...xs) - Math.min(...xs);
+            });
+          const baselineSpread = await spread();
           await expect(result.locator(".ps-overlap strong")).toHaveText("100%");
           await expect(result.locator(".overlap-people")).toBeHidden();
           await result.locator(".support-patient-detail summary").click();
@@ -239,15 +244,14 @@ try {
           await page.keyboard.press("ArrowLeft");
           await expect(untreated).toHaveCount(1);
           await expect(result.locator(".overlap-people")).toBeVisible();
+          expect(await spread()).toBeGreaterThan(baselineSpread);
           const lastGap = await gap.innerText();
           expect(lastGap).not.toBe(initial);
           await page.keyboard.press("ArrowRight");
           await expect(result.locator(".density-line")).toHaveCount(2);
-          await expect(result).toContainText(
-            "Both treatments represented in 8 of 10",
-          );
-          await expect(result.locator(".support-standardized")).toContainText(
-            "Unavailable",
+          await expect(result).toContainText("8 of 10 severity groups");
+          await expect(result.locator(".support-estimates h3")).toContainText(
+            "unavailable",
           );
           await expect(result.locator(".ps-overlap strong")).toHaveText("44%");
           await expect(untreated).toHaveCount(0);

@@ -230,7 +230,7 @@ export const activities = {
       experiment: "support",
       explanation: {
         summary: "Why does the estimate disappear?",
-        text: "Severity affects both treatment and health in this study. Overlap means that either treatment is possible across the range of severity we want to study. Exact patient pairs are unnecessary. Sparse groups give fragile comparisons. If a treatment is absent in part of the range, estimating an effect there requires extrapolation. Here we divide severity into ten groups (0 is mildest, 9 is sickest) and average their treatment differences. The curves smooth each arm’s propensity scores for display. The overlap percentage uses the exact scores.",
+        text: "Severity affects both treatment and health in this study. Overlap means that either treatment is possible across the range of severity we want to study. Exact patient pairs are unnecessary. Sparse groups give fragile comparisons. If a treatment is absent in part of the range, estimating an effect there requires extrapolation. Here we divide severity into ten groups (0 is mildest, 9 is sickest) and average their treatment differences. Each dot repeats the assignment rule on the same patients and averages the ten within-group differences. Scarce comparisons make that estimate more sensitive to who receives treatment. The curves smooth each arm’s propensity scores for display. The overlap percentage uses the exact scores.",
       },
     },
     {

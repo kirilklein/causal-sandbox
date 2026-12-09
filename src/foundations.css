@@ -664,3 +664,30 @@
     border: 0;
   }
 }
+.patient-pilot .support-estimates {
+  align-self: start;
+  margin: 0;
+}
+.support-spread {
+  display: block;
+  width: 100%;
+  margin: 0.3rem 0;
+}
+.support-spread text {
+  font: 12px system-ui;
+  fill: var(--text-secondary);
+}
+.spread-axis {
+  stroke: var(--border-strong);
+}
+.spread-truth {
+  stroke: var(--truth);
+  stroke-width: 2;
+}
+.spread-current {
+  fill: var(--text);
+}
+.spread-draw {
+  fill: var(--arm-1);
+  opacity: 0.6;
+}
