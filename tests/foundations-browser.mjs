@@ -110,6 +110,9 @@ try {
       "+12.00",
     );
     await page.getByRole("button", { name: /^Severity 9,/ }).click();
+    await expect(page.locator(".pilot-effect-row.within")).toContainText(
+      "Selected 10 of 100 · severity 9",
+    );
     await page.goto(new URL("?lesson=foundations-capstone", home).href);
     await expect(page.locator("#course-activity h2")).toBeVisible();
     await page.close();
@@ -139,7 +142,7 @@ try {
     expect(
       await marker.evaluate((el) => parseFloat(el.style.left)),
     ).toBeGreaterThan(severePosition);
-    await page.getByRole("button", { name: "Compare all patients" }).click();
+    await page.getByRole("button", { name: "Clear subset selection" }).click();
     await expect(page.locator(".pilot-effect-row.observed")).toContainText(
       "−2.93",
     );

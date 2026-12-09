@@ -95,15 +95,15 @@ function experiment() {
       `<button type="button" class="patient-column" data-severity="${severity}" aria-pressed="false"></button>`,
   ).join("");
   return `<p>Treatment adds 12 health points for every patient. Can you recover those 12 points by changing who gets treated?</p>
-    <label for="assignment">Treatment assignment</label>
+    <label for="assignment">Change who receives treatment among these 100 patients</label>
     <input id="assignment" type="range" min="0" max="100" step="25" value="${state.assignment}">
-    <div class="pilot-axis"><span>Equal shares</span><span>Favor sicker patients</span></div>
-    <figure class="patient-sample"><figcaption>100 patients · one dot per patient</figcaption>
+    <div class="pilot-axis"><span>Half treated at each severity</span><span>Favor sicker patients</span></div>
+    <figure class="patient-sample"><figcaption>100 patients grouped by severity before treatment</figcaption>
+    <p>Each dot is one patient. Each column holds 10 patients with the same starting severity. Select a column to compare treated and untreated patients within those 10.</p>
     <p class="sample-key"><span>● Treated</span> <span>○ Untreated</span></p>
     <div class="sample-columns" role="group" aria-label="Compare patients at one severity">${columns}</div>
     <div class="pilot-axis"><span>Milder</span><span>More severe</span></div></figure>
-    <p>Choose a column to compare patients with the same severity.</p>
-    <button id="whole-sample" type="button">Compare all patients</button>
+    <button id="whole-sample" type="button">Clear subset selection</button>
     <div id="comparison" aria-live="polite"></div>
     <button class="primary" data-next>Test a larger sample →</button>`;
 }
@@ -117,7 +117,7 @@ function outcomeRow(label, arms, kind) {
       <i class="outcome-marker untreated" style="left:${untreated}%"></i>
       <i class="outcome-marker treated" style="left:${treated}%"></i>
     </div>
-    <small>○ Untreated ${format(untreated)} · ● Treated ${format(treated)}</small>
+    <small>○ ${arms[0].count} untreated · mean ${format(untreated)}<br>● ${arms[1].count} treated · mean ${format(treated)}</small>
   </div>`;
 }
 function updateComparison() {
@@ -128,7 +128,7 @@ function updateComparison() {
     const treated = members.filter((p) => p.treatment).length;
     column.setAttribute(
       "aria-label",
-      `Severity ${severity}, ${treated} treated and ${members.length - treated} untreated`,
+      `Severity ${severity}, 10 of 100 patients, ${treated} treated and ${members.length - treated} untreated`,
     );
     column.setAttribute("aria-pressed", String(severity === state.severity));
     column.innerHTML =
@@ -138,11 +138,11 @@ function updateComparison() {
   }
   const all = state.severity === null;
   const { arms, strata } = observedComparison(patients);
-  panel.querySelector("#whole-sample").disabled = all;
+  panel.querySelector("#whole-sample").hidden = all;
   panel.querySelector("#comparison").innerHTML =
     `<figure class="pilot-effects"><figcaption>Mean day-12 health · higher is better</figcaption>
       ${outcomeRow("All 100 patients", arms, "observed")}
-      ${all ? "" : outcomeRow("Severity " + state.severity, strata[state.severity], "within")}
+      ${all ? "" : outcomeRow(`Selected 10 of 100 · severity ${state.severity}`, strata[state.severity], "within")}
       <div class="pilot-effect-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
     </figure>
     <p class="pilot-truth">True treatment effect: +${BENEFIT} points at every severity.</p>
