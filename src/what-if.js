@@ -112,10 +112,11 @@ document.querySelector("#app").innerHTML =
       <p id="target-feedback" role="status"></p>
       <button id="opening-next-locked" class="opening-next" disabled>Continue to module 2 →</button>
       <a id="opening-next" class="opening-next" href="${campaignHref(pilotUrl)}" hidden>Continue to module 2 →</a></section>
-      <p id="opening-save" role="status"></p><details class="opening-trial"><summary>Optional reading and practice</summary><p><a href="?lesson=randomization">Repeat a randomized experiment</a> · <a href="https://ctml.berkeley.edu/introduction-causal-inference">Berkeley Roadmap steps 0–2 and Lab 1B</a> · <a href="https://miguelhernan.org/whatifbook">What If, chapters 1–2</a></p></details>`
+      <p id="opening-save" role="status"></p>`
         : ""
     }
     <div class="trajectory-story"><p id="trajectory-reading"></p><nav class="trajectory-navigation" aria-label="Continue learning"><button id="trajectory-back" aria-label="Previous scene">←</button><button id="trajectory-next"></button>${courseOpening ? "" : `<a id="what-if-continue" href="${campaignHref("?lesson=randomization")}" hidden>Start with a randomized experiment →</a>`}</nav></div>
+    ${courseOpening ? `<details class="opening-trial"><summary>Optional reading and practice</summary><p><a href="?lesson=randomization">Repeat a randomized experiment</a> · <a href="https://ctml.berkeley.edu/introduction-causal-inference">Berkeley Roadmap steps 0–2 and Lab 1B</a> · <a href="https://miguelhernan.org/whatifbook">What If, chapters 1–2</a></p></details>` : ""}
     <footer class="trajectory-footnote"><span>FICTIONAL PATIENTS · COUNTERFACTUALS ARE KNOWN ONLY INSIDE THIS MODEL</span>
       <details><summary>What assumptions make this possible?</summary><p>We need well-defined treatment choices and outcomes that match those choices (consistency), both choices to be possible for the people we compare (positivity), and comparable groups with respect to their potential outcomes (exchangeability, possibly after adjustment). Here we also assume that treating one person does not change another person’s outcome.</p><p>Randomization supports comparability. In observational studies, we must justify which variables to adjust for and whether important common causes remain unmeasured. Averaging alone does not establish these conditions.</p><p>Under these conditions, population-average potential outcomes can be identified from observed data. Finite-sample estimates still have uncertainty. Predicting a person’s outcome does not recover their individual counterfactual.</p><a href="?lesson=assumptions">Explore these assumptions later →</a></details>
       <details><summary>About this fictional world</summary><p>The curves illustrate a health score over twelve days; they are not clinical predictions. Treatment begins on day 4 and adds 12 points by day 12. The ten people have different baseline severities, with fixed illustrative treatment assignments. Their individual effects are equal here only to keep the first comparison simple.</p><p>Both population plots retain the same ten people in the same order and use identical health scales. Hollow marks reveal simulator-known counterfactuals. Hiding them removes both their positions and values. The average effect shown is simulator truth, not an estimate fitted from observed data.</p></details>
@@ -223,7 +224,7 @@ function enter(next, focus = true) {
   step = next;
   if (courseOpening) {
     $("opening-trial").hidden = step !== 3;
-    if (!savePilot({ current: "opening", openingStep: step })) {
+    if (focus && !savePilot({ current: "opening", openingStep: step })) {
       $("opening-save").textContent =
         "Progress is available for this visit. Browser storage is unavailable.";
     }
@@ -334,6 +335,7 @@ if (courseOpening) {
     if (!answer) return;
     prediction = answer.value;
     savePilot({
+      current: "opening",
       openingPrediction: prediction,
       firstOpeningPrediction: readPilot().firstOpeningPrediction || prediction,
     });
@@ -373,6 +375,7 @@ if (courseOpening) {
   $("target-answer").addEventListener("change", (event) => {
     targetAnswer = event.target.value;
     savePilot({
+      current: "opening",
       targetAnswer,
       firstTargetAnswer: readPilot().firstTargetAnswer || targetAnswer,
     });
@@ -401,7 +404,7 @@ if (courseOpening) {
   $("run-trial").addEventListener("click", () => {
     trialNumber++;
     showTrial();
-    savePilot({ trialNumber });
+    savePilot({ current: "opening", trialNumber });
     updateTarget();
   });
   $("opening-next").addEventListener("click", () => {
