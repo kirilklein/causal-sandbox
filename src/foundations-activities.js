@@ -30,11 +30,11 @@ const mediator = graph(
 const collider = graph(
   "course-collider",
   [
-    ["A", "Treatment", 55, 205],
-    ["Y", "Health", 445, 205],
-    ["U", "Referral tendency", 125, 45],
-    ["V", "Underlying prognosis", 375, 45],
-    ["K", "Entered the specialist registry", 250, 180],
+    ["A", "Treatment", 55, 230],
+    ["Y", "Health", 445, 230],
+    ["U", "Referral tendency", 125, 75],
+    ["V", "Underlying prognosis", 375, 75],
+    ["K", "Registry entry", 250, 153],
   ],
   [
     ["U", "A"],
@@ -60,7 +60,11 @@ export const activities = {
   adjustment: [
     {
       id: "common",
-      title: "Trace a common cause",
+      title: "Confounding by baseline severity",
+      explanation: {
+        summary: "Why can severity distort the estimate?",
+        text: "Severity affects both the treatment decision and later health. Comparing all treated patients with all untreated patients mixes the treatment effect with differences in how sick the groups were to begin with. Comparing within severity groups and averaging over the same severity mix recovers the effect here.",
+      },
       text: "An arrow points from a proposed cause to its consequence. Severity is a common cause: it influences the treatment decision and later health. Without treatment causing anything, that fork can still associate treatment with health. Select an adjustment set for the total effect of treatment.",
       graph: graph("course-common", clinical, common),
       prompt: "Why use this comparison?",
@@ -75,7 +79,11 @@ export const activities = {
     },
     {
       id: "sleep",
-      title: "Exercise → Sleep → Mood",
+      title: "Mediation through sleep",
+      explanation: {
+        summary: "What makes sleep a mediator?",
+        text: "Exercise changes sleep, and sleep in turn affects mood. Sleep carries part of the effect along the path from exercise to mood. The total effect includes that path.",
+      },
       text: "Suppose exercise improves sleep, and better sleep improves mood.",
       prompt:
         "To estimate the total effect of exercise on mood, should we adjust for sleep?",
@@ -90,7 +98,11 @@ export const activities = {
     },
     {
       id: "mediator",
-      title: "Keep recovery in the effect",
+      title: "Overadjustment for a mediator",
+      explanation: {
+        summary: "Why does adjusting for recovery lower the estimate?",
+        text: "Early recovery happens after treatment and carries some of its benefit to later health. After accounting for severity, holding recovery fixed removes that part of the benefit. The estimate falls from +12 to +6. This is overadjustment when the question asks for the total effect.",
+      },
       text: "Back in the patient study, severity affects who receives treatment and how healthy they are later. Treatment can also improve early recovery. Select what to adjust for to estimate the total effect of treatment.",
       graph: mediator,
       graphHint:
@@ -107,7 +119,11 @@ export const activities = {
     },
     {
       id: "collider",
-      title: "Decide whether to restrict the sample",
+      title: "Collider bias from registry selection",
+      explanation: {
+        summary: "Why does selecting registry patients create bias?",
+        text: "Registry entry (K) is a collider: two arrows meet there, one from referral tendency and one from prognosis. In this simulation, either factor qualifies a patient for entry. A registered patient with low referral tendency must therefore have favorable prognosis. Selecting those 75 patients links referral tendency to prognosis, so the treatment groups differ in expected health even before counting the treatment benefit.",
+      },
       text: "In this variant, referral tendency influences treatment. Referral tendency and prognosis both influence registry entry. Two arrows meet at this shared consequence, called a collider. All patients are available. Decide whether to condition on registry entry.",
       graph: collider,
       prompt: "What would restricting to registry patients do?",
