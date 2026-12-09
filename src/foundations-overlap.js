@@ -91,11 +91,11 @@ function scorePlot(mass, highCount) {
     <text x="5" y="12">Density</text>
     ${[0, ymax].map((v) => `<path class="ps-grid" d="M28 ${115 - (86 * v) / ymax}H308"/><text x="21" y="${118 - (86 * v) / ymax}" text-anchor="end">${v}</text>`).join("")}
     ${curvesSvg.reverse().join("")}${[0, 0.25, 0.5, 0.75, 1].map((p) => `<text x="${28 + 280 * p}" y="132" text-anchor="middle">${p}</text>`).join("")}</svg>
-    <small>Chance of treatment given starting severity</small><p class="ps-overlap">Exact score overlap <strong>${(sharedMass * 100).toFixed(0)}%</strong></p></figure>`;
+    <small>Chance of treatment</small><p class="ps-overlap">Exact score overlap <strong>${(sharedMass * 100).toFixed(0)}%</strong></p></figure>`;
 }
 export function overlapScene(count) {
   return `<label for="support-count">Treated at severity 9 <strong id="support-count-label">${count} of 100</strong></label>
-    <p id="support-hint">Move right to favor treating sicker patients. Each step treats one more patient at severity 9 and one fewer at severity 0.</p>
+    <p id="support-hint">Each step right treats one more of the sickest patients and one fewer of the mildest.</p>
     <input id="support-count" type="range" min="50" max="100" step="1" value="${count}" aria-describedby="support-hint" aria-valuetext="${count} of 100 treated">
     <div class="pilot-axis"><span>Same chance at every severity</span><span>Strongest selection</span></div>
     <div class="overlap-result" aria-live="polite">${overlapResult(count)}</div>`;
@@ -115,17 +115,17 @@ export function overlapResult(count, patientsOpen = false) {
     (value < 0 ? "−" : "+") + Math.abs(value).toFixed(1);
   // Individual untreated scores span 24 points, bounding the gap to truth ±24.
   const gapPosition = gap === null ? null : 50 + ((gap - BENEFIT) / 24) * 50;
-  return `<div class="support-comparison">${scorePlot(mass, count)}<section class="support-estimates"><h3>Effect across all 1,000 patients</h3>
+  return `<div class="support-comparison">${scorePlot(mass, count)}<section class="support-estimates"><h3>Treatment effect (health points)</h3>
     <div class="support-standardized"><span>Adjusted estimate</span><strong>${standardized === null ? "Unavailable" : signed(standardized)}</strong></div>
     <div class="support-truth"><span>True effect</span><strong>+${BENEFIT}</strong></div>
-    <small>Day-12 health points · both groups present at ${supported} of 10 severities.</small></section></div>
-    <details class="support-patient-detail" ${patientsOpen ? "open" : ""}><summary>Inspect the 100 patients at severity 9</summary>
+    <small>Both groups present at ${supported} of 10 severities.</small></section></div>
+    <details class="support-patient-detail" ${patientsOpen ? "open" : ""}><summary>Inspect patients at severity 9</summary>
     <figure class="overlap-cohort"><figcaption>One dot per patient</figcaption>
     <div class="overlap-people">${dots}</div>
     <div class="overlap-key"><span>● ${count} treated</span><span>○ ${remaining} untreated</span></div></figure>
     <div class="overlap-gap"><span>Observed gap <strong>${gap === null ? "Unavailable" : signed(gap)}</strong></span><span>True effect <strong>+${BENEFIT}</strong></span></div>
     <div class="overlap-gap-track" aria-hidden="true">${gapPosition === null ? "" : `<i style="left:${gapPosition}%"></i>`}</div>
-    <div class="overlap-means"><h3>Severity 9 · mean day-12 health</h3>${[
+    <div class="overlap-means"><h3>Average health score</h3>${[
       ["Treated", treatedMean, 1],
       ["Untreated", untreatedMean, 0],
     ]
@@ -134,5 +134,5 @@ export function overlapResult(count, patientsOpen = false) {
           `<div class="overlap-arm"><span>${label}</span>${v === null ? '<strong class="overlap-missing">No untreated patients</strong>' : `<div class="overlap-bar arm-${a}" aria-hidden="true"><i style="width:${v}%"></i></div><strong>${v.toFixed(1)}</strong>`}</div>`,
       )
       .join("")}</div>
-    <p>${remaining === 0 ? "Without an untreated outcome, there is no observed gap to calculate." : remaining === 1 ? "One patient now supplies the entire untreated mean." : "Patients differ in health even at the same severity. Treatment adds 12 points for each one."}</p></details>`;
+    <p>${remaining === 0 ? "No untreated group to compare." : remaining === 1 ? "One patient supplies the untreated mean." : "Patients at the same severity can have different health scores."}</p></details>`;
 }

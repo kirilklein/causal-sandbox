@@ -227,7 +227,7 @@ try {
           const gap = result.locator(".overlap-gap strong").first();
           await expect(untreated).toHaveCount(50);
           await expect(result.locator(".density-line")).toHaveCount(2);
-          await expect(result).toContainText("both groups present at 10 of 10");
+          await expect(result).toContainText("Both groups present at 10 of 10");
           await expect(result.locator(".ps-overlap strong")).toHaveText("100%");
           await expect(result.locator(".overlap-people")).toBeHidden();
           await result.locator(".support-patient-detail summary").click();
@@ -241,7 +241,7 @@ try {
           expect(lastGap).not.toBe(initial);
           await page.keyboard.press("ArrowRight");
           await expect(result.locator(".density-line")).toHaveCount(2);
-          await expect(result).toContainText("both groups present at 8 of 10");
+          await expect(result).toContainText("Both groups present at 8 of 10");
           await expect(result.locator(".support-standardized")).toContainText(
             "Unavailable",
           );
