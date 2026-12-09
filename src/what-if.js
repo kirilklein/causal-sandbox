@@ -23,22 +23,22 @@ const scenes = [
   {
     label: "What happened?",
     title: "Did treatment <em>help this patient?</em>",
-    copy: "Treatment starts on day 4. We observe what happens afterward. But improvement—or deterioration—alone cannot tell us whether treatment helped.",
-    action: "Reveal the other future",
+    copy: "Treatment starts on day 4. The solid line shows the health score we observe for this patient.",
+    action: "Show this patient without treatment",
     reading: "Patient 08 · one observed course · higher health is better",
   },
   {
     label: "What if?",
     title: "One patient.<em>Two possible futures.</em>",
-    copy: "What would have happened without treatment? The dashed path is this patient’s simulated counterfactual. Compare the two outcomes at day 12: treatment helps by 12 points, even though health declines.",
-    action: "Ask about a population",
+    copy: "The dashed line shows what would have happened to this patient without treatment. On day 12, their health score is 52.7 with treatment and 40.7 without it. The 12-point gap is their individual treatment effect.",
+    action: "Show the same comparison for ten patients",
     reading:
-      "We can reveal both futures because we built this fictional world. Real data give us only one.",
+      "The simulation can show both outcomes. In a real study, we observe only the outcome under the treatment the patient received.",
   },
   {
     label: "The average effect",
     title: "The same people.<em>Two treatment choices.</em>",
-    copy: "For each person, the effect is the gap between their two day-12 outcomes. The average treatment effect averages these individual gaps. Equivalently, compare average health for the same people if everyone received treatment versus if nobody did.",
+    copy: "Follow Patient 08’s two endpoints into the group. Each patient now has a pair of dots, one in each plot. Average the ten day-12 gaps to get the average treatment effect.",
     action: "Show only what we observe",
     reading:
       "This example gives everyone a +12 benefit. In reality, treatment effects can differ between people.",
@@ -48,7 +48,7 @@ const scenes = [
     title: "One outcome each.<em>Half the comparison is missing.</em>",
     copy: "We cannot observe both futures for anyone. In a new study, random assignment lets the treated group estimate the population’s average outcome with treatment, and the untreated group estimate its average without treatment.",
     reading:
-      "Randomization does not reveal individual counterfactuals or guarantee an exact answer. How close will the comparison be in one study?",
+      "How close will the randomized group comparison come to the average treatment effect in one study?",
   },
 ];
 const $ = (id) => document.getElementById(id);
@@ -61,7 +61,6 @@ let trialNumber =
     : 0;
 let targetAnswer = openingSaved.targetAnswer || "";
 let openingComplete = completedModules(openingSaved).includes("opening");
-let prediction = openingSaved.openingPrediction || "";
 let step = 0;
 let frame = 0;
 let animation = null;
@@ -98,11 +97,7 @@ document.querySelector("#app").innerHTML =
     </section>
     ${
       courseOpening
-        ? `<section id="opening-prediction" aria-labelledby="prediction-question"><h2 id="prediction-question">Does the decline show that treatment harmed this patient?</h2>
-      <p>Choose a prediction to reveal the other future.</p>
-      <button type="button" value="harm">Yes, the decline shows harm.<span aria-hidden="true">→</span></button>
-      <button type="button" value="unknown">We need to see what would happen without treatment.<span aria-hidden="true">→</span></button>
-      <button type="button" value="unsure">I’m unsure.<span aria-hidden="true">→</span></button></section><section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
+        ? `<section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
       <p>Give each of the 100 patients an independent coin flip for treatment. Predict how close the treated and untreated group difference will be to +12 points.</p>
       <button id="run-trial">Randomly assign treatment</button><p role="status" id="trial-result"></p><p id="trial-history" hidden></p>
       <fieldset id="target-answer"><legend>Which effect does this trial estimate?</legend>
@@ -129,7 +124,15 @@ const renderer = createTrajectoryRenderer($("trajectory-canvas"));
 
 function draw() {
   if (step >= 2) return;
-  renderer.draw(step === 1 ? { ...view, observedDay: 12 } : view);
+  renderer.draw(
+    step === 1
+      ? {
+          ...view,
+          observedDay: 12,
+          effectLabel: "Individual treatment effect +12",
+        }
+      : view,
+  );
   $("trajectory-frame-label").textContent =
     `DAY ${Math.floor(view.day)} / 12 · PATIENT 08`;
 }
@@ -202,15 +205,7 @@ function moveEndpoints(origins) {
   }
 }
 
-function syncPredictionControls() {
-  const locked = !prediction;
-  $("trajectory-next").disabled = locked;
-  for (const button of document.querySelectorAll("[data-chapter]"))
-    button.disabled = locked && button.dataset.chapter !== "0";
-}
-
 function enter(next, focus = true) {
-  if (courseOpening && !prediction) next = 0;
   finishPopulationTransition();
   let origins;
   if (step === 1 && next === 2 && !motion.matches) {
@@ -232,19 +227,12 @@ function enter(next, focus = true) {
   }
   const scene = scenes[step];
   $("trajectory-heading").innerHTML = scene.title;
-  $("trajectory-description").textContent =
-    courseOpening && step === 0
-      ? "Treatment begins on day 4. Follow the observed health score through day 12, then make a prediction."
-      : scene.copy;
+  $("trajectory-description").textContent = scene.copy;
   $("trajectory-reading").textContent = scene.reading;
   $("trajectory-back").disabled = step === 0;
-  $("trajectory-next").hidden = step === 3 || (courseOpening && step === 0);
+  $("trajectory-next").hidden = step === 3;
   $("trajectory-next").textContent = `${scene.action || ""} →`;
   if (!courseOpening) $("what-if-continue").hidden = step !== 3;
-  if (courseOpening) {
-    $("opening-prediction").hidden = step !== 0;
-    syncPredictionControls();
-  }
   $("trajectory-untreated").hidden = step === 0;
   $("what-if-ghost").hidden = step === 0 || step === 3;
   $("trajectory-canvas").hidden = step >= 2;
@@ -256,7 +244,7 @@ function enter(next, focus = true) {
     "aria-label",
     step === 0
       ? "Patient 08 receives treatment on day 4. Their observed health declines to 52.7 on day 12. This course alone cannot tell us the treatment effect."
-      : "Patient 08 has health 52.7 with treatment and 40.7 without treatment on day 12. The simulated counterfactual is dashed. The same-time difference is +12.",
+      : "Patient 08 has health 52.7 with treatment and 40.7 without treatment on day 12. The simulated counterfactual is dashed. The individual treatment effect is +12 points.",
   );
   document.querySelectorAll("[data-chapter]").forEach((button) => {
     if (Number(button.dataset.chapter) === step)
@@ -331,17 +319,6 @@ window.addEventListener("pageshow", (event) => {
 const bookmark = openingSaved.openingStep;
 enter(Number.isInteger(bookmark) && scenes[bookmark] ? bookmark : 0, false);
 if (courseOpening) {
-  $("opening-prediction").addEventListener("click", (event) => {
-    const answer = event.target.closest("button");
-    if (!answer) return;
-    prediction = answer.value;
-    savePilot({
-      current: "opening",
-      openingPrediction: prediction,
-      firstOpeningPrediction: readPilot().firstOpeningPrediction || prediction,
-    });
-    enter(1);
-  });
   const { randomizedPatients, observedComparison } =
     await import("./foundations-study.js");
   const updateTarget = () => {
