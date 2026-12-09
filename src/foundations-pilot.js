@@ -179,7 +179,7 @@ function experiment() {
     <input id="assignment" type="range" min="0" max="100" step="25" value="${state.assignment}">
     <div class="pilot-axis"><span>Equal shares</span><span>Favor more severe</span></div>
     <div id="comparison" aria-live="polite"></div>
-    <label for="severity">Inspect baseline severity (or tap a bar column)</label><select id="severity">${options}</select>
+    <div class="pilot-severity"><label for="severity">Inspect baseline severity (or tap a bar column)</label><select id="severity">${options}</select></div>
     <p id="cell" role="status"></p><button class="primary" data-next>Explain the difference</button>`;
 }
 function updateComparison() {
