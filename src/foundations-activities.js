@@ -13,8 +13,8 @@ function graph(id, nodes, edges, unmeasured = []) {
   };
 }
 const clinical = [
-  ["A", "Day-4 treatment", 65, 165],
-  ["Y", "Day-12 health", 435, 165],
+  ["A", "Treatment", 65, 165],
+  ["Y", "Later health", 435, 165],
   ["C", "Baseline severity", 250, 40],
 ];
 const common = [
@@ -24,7 +24,7 @@ const common = [
 ];
 const mediator = graph(
   "course-mediator",
-  [...clinical, ["M", "Recovery on day 7", 250, 250]],
+  [...clinical, ["M", "Early recovery", 250, 250]],
   [...common, ["A", "M"], ["M", "Y"]],
 );
 const collider = graph(
@@ -74,11 +74,26 @@ export const activities = {
         "Comparing within C closes A ← C → Y. Each severity group still needs both treatment options.",
     },
     {
+      id: "sleep",
+      title: "Exercise → Sleep → Mood",
+      text: "Suppose exercise improves sleep, and better sleep improves mood.",
+      prompt:
+        "To estimate the total effect of exercise on mood, should we adjust for sleep?",
+      choices: [
+        "Yes, compare people who sleep equally well.",
+        "No, let sleep change with exercise.",
+      ],
+      correct: 1,
+      hint: "If both groups had the same sleep, what would happen to the benefit that comes through better sleep?",
+      feedback:
+        "Sleep is a mediator. Holding sleep fixed would leave out the benefit of exercise that comes through better sleep.",
+    },
+    {
       id: "mediator",
       title: "Keep recovery in the effect",
-      text: "Now treatment can improve early recovery, which affects day-12 health. A variable carrying part of the effect is a mediator. Select a set for the total effect, including that route.",
+      text: "Back in the patient study, severity affects who receives treatment and how healthy they are later. Treatment can also improve early recovery. Select what to adjust for to estimate the total effect of treatment.",
       graph: mediator,
-      prompt: "Why leave the intermediate response free to vary?",
+      prompt: "Why leave early recovery out of the adjustment set?",
       choices: [
         "Treatment can improve health through early recovery.",
         "Anything measured after treatment is a common cause.",

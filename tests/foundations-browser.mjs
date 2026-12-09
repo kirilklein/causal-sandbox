@@ -182,6 +182,7 @@ try {
         "adjustment",
         [
           { graph: "C", choice: 1 },
+          { choice: 1 },
           { graph: "C", choice: 0 },
           { graph: "none", choice: 2 },
         ],
