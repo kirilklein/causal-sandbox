@@ -96,9 +96,11 @@ are tracked too; other capture outputs stay ignored. See [launch music](launch-m
 for export details.
 Capture regenerates the poster from the same renderer at 960×540.
 
-The homepage offers a secondary watch link via `src/film-preview.js`. Its native
+Run `node film/capture-short.mjs` to generate the ten-second homepage cut and preview still using Chrome and ffmpeg. It opens near treatment and holds the final paired comparison.
+
+The homepage offers a clickable film thumbnail via `src/film-preview.js`. Its native
 video player opens in a dialog on request. No video source is attached until the
 user opens it; playback pauses on close or navigation into a lesson.
-The regular site build bundles the poster and MP4 with hashed URLs. It does not
+The regular site build bundles the short-cut poster and MP4 with hashed URLs. It does not
 bundle or run the animation renderer. The original standalone preview is still
 available through the command above.
