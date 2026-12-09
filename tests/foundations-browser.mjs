@@ -95,9 +95,7 @@ try {
     }
     await expect(page).toHaveURL(/lesson=observed-difference/);
     await expect(page.locator(".sample-dot")).toHaveCount(100);
-    await expect(page.locator(".pilot-effect-row.truth")).toContainText(
-      "+12.00",
-    );
+    await expect(page.locator(".pilot-truth")).toContainText("+12 points");
     await expect(page.locator(".pilot-effect-row.observed")).toContainText(
       "−2.93",
     );
@@ -128,8 +126,19 @@ try {
     await page.keyboard.press("End");
     await expect(page.locator('[data-severity="9"] .arm-1')).toHaveCount(9);
     await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "−2.93",
+    );
+    await expect(page.locator(".pilot-effect-row.within")).toContainText(
       "+12.00",
     );
+    const marker = page.locator(".within .outcome-marker.treated");
+    const severePosition = await marker.evaluate((el) =>
+      parseFloat(el.style.left),
+    );
+    await page.getByRole("button", { name: /^Severity 2,/ }).click();
+    expect(
+      await marker.evaluate((el) => parseFloat(el.style.left)),
+    ).toBeGreaterThan(severePosition);
     await page.getByRole("button", { name: "Compare all patients" }).click();
     await expect(page.locator(".pilot-effect-row.observed")).toContainText(
       "−2.93",

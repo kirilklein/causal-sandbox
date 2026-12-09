@@ -107,23 +107,18 @@ function experiment() {
     <div id="comparison" aria-live="polite"></div>
     <button class="primary" data-next>Test a larger sample →</button>`;
 }
-function effectBars(gap) {
-  // All assignment settings share a fixed, symmetric scale in health points.
-  const extent = 16;
-  const rows = [
-    ["Observed difference", gap, "observed"],
-    ["True effect", BENEFIT, "truth"],
-  ];
-  return `<figure class="pilot-effects"><figcaption>Effect on day-12 health (points)</figcaption>
-    ${rows
-      .map(
-        ([label, value, kind]) => `<div class="pilot-effect-row ${kind}">
-      <div class="pilot-effect-label"><span>${label}</span><strong>${signed(value)}</strong></div>
-      <div class="pilot-effect-track" aria-hidden="true"><i style="left:${50 + (Math.min(0, value) / extent) * 50}%;width:${(Math.abs(value) / extent) * 50}%"></i></div>
-    </div>`,
-      )
-      .join("")}
-    <div class="pilot-effect-axis" aria-hidden="true"><span>−16</span><span>0</span><span>+16</span></div></figure>`;
+function outcomeRow(label, arms, kind) {
+  const [untreated, treated] = arms.map((arm) => arm.mean);
+  const gap = treated - untreated;
+  return `<div class="pilot-effect-row ${kind}">
+    <div class="pilot-effect-label"><strong>${label}</strong><span>Gap ${signed(gap)}</span></div>
+    <div class="pilot-outcome-track" aria-hidden="true">
+      <i class="outcome-gap" style="left:${Math.min(untreated, treated)}%;width:${Math.abs(gap)}%"></i>
+      <i class="outcome-marker untreated" style="left:${untreated}%"></i>
+      <i class="outcome-marker treated" style="left:${treated}%"></i>
+    </div>
+    <small>○ Untreated ${format(untreated)} · ● Treated ${format(treated)}</small>
+  </div>`;
 }
 function updateComparison() {
   const patients = observedPatients(state.assignment / 100);
@@ -142,17 +137,16 @@ function updateComparison() {
         .join("") + `<b>${severity}</b>`;
   }
   const all = state.severity === null;
-  const rows = all
-    ? patients
-    : patients.filter((p) => p.severity === state.severity);
-  const { arms } = observedComparison(rows);
-  const gap = arms[1].mean - arms[0].mean;
+  const { arms, strata } = observedComparison(patients);
   panel.querySelector("#whole-sample").disabled = all;
   panel.querySelector("#comparison").innerHTML =
-    `<h3>${all ? "All 100 patients" : "10 patients at severity " + state.severity} · day-12 health</h3>
-    ${effectBars(gap)}
-    <small>Observed means · Treated ${format(arms[1].mean)} · Untreated ${format(arms[0].mean)}</small>
-    <p>${!all ? "At this severity, the gap matches the 12-point treatment effect." : state.assignment === 0 ? "Both groups have the same severity mix. Their mean difference matches the treatment effect." : "More of the filled dots are on the sicker side. Those patients would score lower even without treatment."}</p>`;
+    `<figure class="pilot-effects"><figcaption>Mean day-12 health · higher is better</figcaption>
+      ${outcomeRow("All 100 patients", arms, "observed")}
+      ${all ? "" : outcomeRow("Severity " + state.severity, strata[state.severity], "within")}
+      <div class="pilot-effect-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+    </figure>
+    <p class="pilot-truth">True treatment effect: +${BENEFIT} points at every severity.</p>
+    <p>${state.assignment === 0 ? "Both groups contain the same mix of mild and severe cases." : all ? "Sicker patients receive treatment more often. Select a severity to compare like with like." : "Try a milder or sicker column. Both health scores move together. The gap within a column stays at +12."}</p>`;
 }
 function repeatFigure(size) {
   const values = repeatedDifferences(size);
