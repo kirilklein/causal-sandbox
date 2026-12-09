@@ -14,7 +14,7 @@ try {
     const home = getAppUrl();
     await page.goto(home);
     await page
-      .getByRole("link", { name: "Start the course →", exact: true })
+      .getByRole("link", { name: "Start lesson 1 →", exact: true })
       .click();
     await expect(page.locator("#trajectory-next")).toBeDisabled();
     const finalChapter = page.locator('[data-chapter="3"]');
