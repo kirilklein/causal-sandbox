@@ -94,8 +94,8 @@ try {
       await page.getByRole("link", { name: /Continue to module 2/ }).click();
     }
     await expect(page).toHaveURL(/lesson=observed-difference/);
-    await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Change assignment" }).click();
+    await expect(page.locator(".sample-dot")).toHaveCount(100);
+    await expect(page.locator("#comparison")).toContainText("−2.93");
     const slider = page.locator("#assignment");
     if (width < 500) {
       await slider.tap({ position: { x: 8, y: 22 } });
@@ -104,7 +104,7 @@ try {
       await page.keyboard.press("Home");
     }
     await expect(page.locator("#comparison")).toContainText("+12.00");
-    await page.locator("#severity").selectOption("9");
+    await page.getByRole("button", { name: /^Severity 9,/ }).click();
     await page.goto(new URL("?lesson=foundations-capstone", home).href);
     await expect(page.locator("#course-activity h2")).toBeVisible();
     await page.close();
@@ -113,55 +113,28 @@ try {
     await expect(page.locator(".intro-opening")).toHaveText("Continue →");
     await page.locator(".intro-opening").click();
     await expect(page.locator("#assignment")).toHaveValue("0");
-    await expect(page.locator("#severity")).toHaveValue("9");
+    await expect(page.locator('[data-severity="9"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await page.locator("#assignment").focus();
     await page.keyboard.press("End");
+    await expect(page.locator('[data-severity="9"] .arm-1')).toHaveCount(9);
+    await expect(page.locator("#comparison")).toContainText("+12.00");
+    await page.getByRole("button", { name: "Compare all patients" }).click();
     await expect(page.locator("#comparison")).toContainText("−2.93");
-    await expect(page.locator("#cell")).toContainText("Treated: 9 of 10");
-    const column = page.locator('#comparison [data-severity="3"]').first();
-    if (width < 500) await column.tap();
-    else await column.click();
-    await expect(page.locator("#severity")).toHaveValue("3");
-    await expect(page.locator("#cell")).toContainText("Severity 3");
-    await expect(page.locator("#cell")).toContainText(
-      "Treated minus untreated: +12.00",
-    );
-    await expect(page.locator('#comparison [data-severity="3"]')).toHaveClass([
-      "selected",
-      "selected",
-    ]);
     const overflows = () =>
       page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(await overflows()).toBe(false);
-    const controlBox = await page.locator("#assignment").boundingBox();
-    const resultBox = await page.locator(".pilot-means").boundingBox();
-    expect(resultBox.y + resultBox.height - controlBox.y).toBeLessThan(300);
-    await page.getByRole("button", { name: "Explain the difference" }).click();
-    await expect(page.locator("#patient-pilot")).toContainText("−2.93");
-    await expect(page.locator("#patient-pilot")).toContainText("+12.00");
-    await page.getByRole("radio").first().check();
-    await expect(page.locator("#answer-feedback")).toContainText("✗ Incorrect");
-    await expect(
-      page.getByRole("button", { name: "Compare with simulator truth" }),
-    ).toBeDisabled();
-    await page.getByRole("radio").nth(1).check();
-    await page
-      .getByRole("button", { name: "Compare with simulator truth" })
-      .click();
-    await page.getByRole("button", { name: "Test a larger study" }).click();
+    await page.getByRole("button", { name: /Test a larger sample/ }).click();
     await page.getByRole("button", { name: /Run 60/ }).click();
     await page.getByRole("button", { name: /Increase to/ }).click();
     await expect(page.locator(".pilot-repeats")).toHaveCount(2);
-    await expect(page.locator("#patient-pilot")).not.toContainText(
-      "cluster more tightly around",
+    await expect(page.locator("#patient-pilot")).toContainText(
+      "Increasing the sample leaves the assignment rule in place.",
     );
     expect(await overflows()).toBe(false);
     const newExample = page.getByRole("button", { name: "Try a new example" });
-    await page.getByRole("radio").first().check();
-    await expect(page.locator("#answer-feedback")).toContainText("✗ Incorrect");
-    await expect(newExample).toBeDisabled();
-    await page.getByRole("radio").nth(2).check();
-    await expect(page.locator("#answer-feedback")).toContainText("✓ Correct");
     await newExample.click();
     await expect(page.locator("#patient-pilot")).toContainText(
       "Yet their average final score is lower",

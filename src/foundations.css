@@ -268,3 +268,45 @@
 #course-feedback strong {
   display: block;
 }
+
+.patient-pilot .patient-sample {
+  margin-top: 1.2rem;
+}
+.sample-key {
+  display: flex;
+  gap: 1rem;
+  margin: 0.25rem 0;
+}
+.sample-key span:first-child {
+  color: var(--arm-1);
+}
+.sample-columns {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+.patient-pilot .patient-column {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  border-radius: 4px;
+}
+.patient-column[aria-pressed="true"],
+.patient-column:hover {
+  outline: 1px solid var(--accent);
+  background: var(--accent-surface);
+}
+.sample-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--arm-0);
+  box-sizing: border-box;
+}
+.sample-dot.arm-1 {
+  background: var(--arm-1);
+  border-color: var(--arm-1);
+}

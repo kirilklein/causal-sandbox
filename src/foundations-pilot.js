@@ -13,15 +13,7 @@ import {
 import { BENEFIT, SEVERITIES } from "./trajectory-model.js";
 import "./foundations.css";
 
-const stages = [
-  "predict",
-  "assign",
-  "explain",
-  "reveal",
-  "repeat",
-  "school",
-  "done",
-];
+const stages = ["assign", "repeat", "school", "done"];
 const saved = readPilot();
 const state = {
   stage:
@@ -29,57 +21,14 @@ const state = {
       ? "school"
       : stages.includes(saved.stage)
         ? saved.stage
-        : "predict",
+        : "assign",
   assignment: [0, 25, 50, 75, 100].includes(saved.assignment)
     ? saved.assignment
     : 100,
-  previousAssignment: [0, 25, 50, 75, 100].includes(saved.previousAssignment)
-    ? saved.previousAssignment
-    : null,
-  severity: SEVERITIES.includes(saved.severity) ? saved.severity : 7,
+  severity: SEVERITIES.includes(saved.severity) ? saved.severity : null,
   sampleSize: [100, 1600].includes(saved.sampleSize) ? saved.sampleSize : 0,
 };
 const questions = {
-  predict: {
-    prompt: "Does the lower treated mean show that treatment caused harm?",
-    choices: [
-      "Yes, treated patients scored lower.",
-      "No, the groups may have differed before treatment.",
-      "I’m unsure.",
-    ],
-    replies: [
-      "The means describe two different groups. Check how sick each group was before treatment.",
-      "Exactly. Inspect how baseline severity differs between the groups.",
-      "Start by comparing how sick the two groups were before treatment.",
-    ],
-  },
-  explain: {
-    prompt:
-      "Why can changing the assignment rule reverse the observed difference?",
-    choices: [
-      "Treatment changes each patient’s health by a different amount under the new rule.",
-      "The rule changes which severities contribute to each arm’s mean.",
-    ],
-    replies: [
-      "The assignment control leaves each patient’s two possible outcomes fixed. Look at the shapes of the two groups.",
-      "More severely ill patients have lower day-12 scores and receive treatment more often.",
-    ],
-    correct: 1,
-  },
-  repeat: {
-    prompt: "What changed when each study grew from 100 to 1,600 patients?",
-    choices: [
-      "The estimates moved closer to +12.",
-      "The estimates spread out more widely.",
-      "The estimates clustered more tightly, and their center stayed away from +12.",
-    ],
-    replies: [
-      "Compare each plot’s mean with the +12 truth line.",
-      "Compare the range under each plot.",
-      "More patients reduce variation between samples. The severity imbalance remains, so the bias does too.",
-    ],
-    correct: 2,
-  },
   school: {
     prompt:
       "How can that happen, and what would ten times as many pupils under the same rule change?",
@@ -119,22 +68,6 @@ function persist() {
 }
 const format = (v) => v.toFixed(2);
 const signed = (v) => (v >= 0 ? "+" : "−") + format(Math.abs(v));
-function comparison() {
-  return observedComparison(observedPatients(state.assignment / 100));
-}
-function means({ arms }, previous) {
-  const difference = arms[1].mean - arms[0].mean;
-  let change = "";
-  if (previous) {
-    const previousGap = previous.arms[1].mean - previous.arms[0].mean;
-    change = `<p class="pilot-change">Change from previous setting: ${signed(difference - previousGap)} points.</p>`;
-  }
-  return `<div class="pilot-means">
-    <div><span>Treated</span><strong>${format(arms[1].mean)}</strong></div>
-    <div><span>Untreated</span><strong>${format(arms[0].mean)}</strong></div>
-    <div><span>Difference</span><strong>${signed(difference)}</strong></div>
-  </div>${change}`;
-}
 function answerFeedback(question, choice) {
   const reply = question.replies[choice];
   if (!reply || question.correct === undefined) return reply || "";
@@ -156,48 +89,51 @@ function ask(id, action) {
     <p role="status" id="answer-feedback">${answerFeedback(question, selected)}</p>
     <button class="primary" data-next ${canContinue ? "" : "disabled"}>${action}</button>`;
 }
-function distribution(result, selected) {
-  const strips = [1, 0].map((arm) => {
-    const bars = result.strata
-      .map((cell, s) => {
-        const bar = `<i class="arm-${arm}" style="height:${cell[arm].count * 10}%"></i>`;
-        return selected === undefined
-          ? bar
-          : `<span data-severity="${s}"${s === selected ? ' class="selected"' : ""}>${bar}</span>`;
-      })
-      .join("");
-    return `<div class="pilot-strip"><span>${arm ? "Treated" : "Untreated"}</span>
-      <div class="pilot-bars" aria-hidden="true">${bars}</div></div>`;
-  });
-  return `${strips.join("")}<div class="pilot-axis"><span>Milder</span><span>More severe</span></div>`;
-}
-function cellText(result) {
-  const [untreated, treated] = result.strata[state.severity];
-  if (!treated.count || !untreated.count)
-    return `Severity ${state.severity} · Treated: ${treated.count} of 10. Untreated: ${untreated.count} of 10. No within-group comparison: one arm is empty.`;
-  return `Severity ${state.severity} · Treated: ${treated.count} of 10, mean ${format(treated.mean)}. Untreated: ${untreated.count} of 10, mean ${format(untreated.mean)} points. Treated minus untreated: ${signed(treated.mean - untreated.mean)} points.`;
-}
 function experiment() {
-  const options = SEVERITIES.map(
-    (s) => `<option ${state.severity === s ? "selected" : ""}>${s}</option>`,
+  const columns = SEVERITIES.map(
+    (severity) =>
+      `<button type="button" class="patient-column" data-severity="${severity}" aria-pressed="false"></button>`,
   ).join("");
-  return `<label for="assignment">How strongly should severity influence assignment?</label>
+  return `<p>Treatment adds 12 health points for every patient. Can you recover those 12 points by changing who gets treated?</p>
+    <label for="assignment">Treatment assignment</label>
     <input id="assignment" type="range" min="0" max="100" step="25" value="${state.assignment}">
-    <div class="pilot-axis"><span>Equal shares</span><span>Favor more severe</span></div>
+    <div class="pilot-axis"><span>Equal shares</span><span>Favor sicker patients</span></div>
+    <figure class="patient-sample"><figcaption>100 patients · one dot per patient</figcaption>
+    <p class="sample-key"><span>● Treated</span> <span>○ Untreated</span></p>
+    <div class="sample-columns" role="group" aria-label="Compare patients at one severity">${columns}</div>
+    <div class="pilot-axis"><span>Milder</span><span>More severe</span></div></figure>
+    <p>Choose a column to compare patients with the same severity.</p>
+    <button id="whole-sample" type="button">Compare all patients</button>
     <div id="comparison" aria-live="polite"></div>
-    <div class="pilot-severity"><label for="severity">Inspect baseline severity (or tap a bar column)</label><select id="severity">${options}</select></div>
-    <p id="cell" role="status"></p><button class="primary" data-next>Explain the difference</button>`;
+    <button class="primary" data-next>Test a larger sample →</button>`;
 }
 function updateComparison() {
-  const result = comparison();
-  const previous =
-    state.previousAssignment === null
-      ? null
-      : observedComparison(observedPatients(state.previousAssignment / 100));
-  document.querySelector("#comparison").innerHTML =
-    means(result, previous) + distribution(result, state.severity);
-  panel.querySelector("[data-next]").disabled = previous === null;
-  document.querySelector("#cell").textContent = cellText(result);
+  const patients = observedPatients(state.assignment / 100);
+  for (const column of panel.querySelectorAll("[data-severity]")) {
+    const severity = Number(column.dataset.severity);
+    const members = patients.filter((p) => p.severity === severity);
+    const treated = members.filter((p) => p.treatment).length;
+    column.setAttribute(
+      "aria-label",
+      `Severity ${severity}, ${treated} treated and ${members.length - treated} untreated`,
+    );
+    column.setAttribute("aria-pressed", String(severity === state.severity));
+    column.innerHTML =
+      members
+        .map((p) => `<i class="sample-dot arm-${p.treatment}"></i>`)
+        .join("") + `<b>${severity}</b>`;
+  }
+  const all = state.severity === null;
+  const rows = all
+    ? patients
+    : patients.filter((p) => p.severity === state.severity);
+  const { arms } = observedComparison(rows);
+  const gap = arms[1].mean - arms[0].mean;
+  panel.querySelector("#whole-sample").disabled = all;
+  panel.querySelector("#comparison").innerHTML =
+    `<h3>${all ? "All 100 patients" : "10 patients at severity " + state.severity} · day-12 health</h3>
+    <div class="pilot-means"><div><span>Treated mean</span><strong>${format(arms[1].mean)}</strong></div><div><span>Untreated mean</span><strong>${format(arms[0].mean)}</strong></div><div><span>Difference</span><strong>${signed(gap)}</strong></div></div>
+    <p>${!all ? "At this severity, the gap matches the 12-point treatment effect." : state.assignment === 0 ? "Both groups have the same severity mix. Their mean difference matches the treatment effect." : "More of the filled dots are on the sicker side. Those patients would score lower even without treatment."}</p>`;
 }
 function repeatFigure(size) {
   const values = repeatedDifferences(size);
@@ -221,40 +157,15 @@ function repeats() {
   if (state.sampleSize === 100)
     action =
       '<button class="primary" id="repeat">Increase to 1,600 patients per study</button>';
-  if (state.sampleSize === 1600) action = ask("repeat", "Try a new example");
-  return `<p>Return to the rule that favors treating sicker patients. Predict where repeated crude differences will cluster. Each dot represents a new sample from the same patient population.</p>${figures}${action}`;
+  if (state.sampleSize === 1600)
+    action = `<p>The larger studies cluster more tightly around the same biased difference. Increasing the sample leaves the assignment rule in place.</p><button class="primary" data-next>Try a new example →</button>`;
+  return `<p>Keep treating sicker patients more often. What happens to the observed difference as studies get larger? Each dot shows the treated minus untreated mean in one sample.</p>${figures}${action}`;
 }
 function render(focus = true) {
   let body;
-  const result = comparison();
   switch (state.stage) {
-    case "predict":
-      body =
-        "<p>The opening followed ten patients. Here are all 100 from the same study. Sicker patients received treatment more often. Compare observed day-12 health in points (higher is better).</p>" +
-        means(observedComparison(observedPatients(1))) +
-        ask("predict", "Change assignment");
-      break;
     case "assign":
-      body =
-        "<p>Predict which way the difference will move if both groups have the same severity mix. Slide toward equal shares to test it. Each bar counts patients at one severity.</p>" +
-        experiment();
-      break;
-    case "explain":
-      body =
-        [1, 0]
-          .map((rule) => {
-            const ruled = observedComparison(observedPatients(rule));
-            return `<figure><figcaption>${rule ? "Favor more severe" : "Equal shares"}</figcaption>${means(ruled)}${distribution(ruled)}</figure>`;
-          })
-          .join("") + ask("explain", "Compare with simulator truth");
-      break;
-    case "reveal":
-      body =
-        "<p>Averaging the observed within-severity differences over all ten groups gives <strong>" +
-        signed(result.standardized) +
-        " points</strong>. Both treatments occur at every severity.</p><p>In this simulation we can also compare each patient’s two day-12 outcomes. Treatment adds <strong>+" +
-        BENEFIT +
-        ' points</strong> for every patient, even when the pooled treated group looks sicker.</p><button class="primary" data-next>Test a larger study</button>';
+      body = experiment();
       break;
     case "repeat":
       body = repeats();
@@ -274,10 +185,7 @@ function render(focus = true) {
       break;
   }
   const titles = [
-    "Read the observed comparison",
     "Change who gets treated",
-    "Explain the reversal",
-    "Compare with the two possible futures",
     "Repeat the study",
     "Explain a new case",
     "Study complete",
@@ -308,15 +216,10 @@ panel.addEventListener("change", (event) => {
     panel.querySelector("[data-next]").disabled =
       q.correct !== undefined && choice !== q.correct;
     persist();
-  } else if (event.target.id === "severity") {
-    state.severity = Number(event.target.value);
-    updateComparison();
-    persist();
   }
 });
 panel.addEventListener("input", (event) => {
   if (event.target.id === "assignment") {
-    state.previousAssignment = state.assignment;
     state.assignment = Number(event.target.value);
     updateComparison();
     persist();
@@ -325,9 +228,8 @@ panel.addEventListener("input", (event) => {
 panel.addEventListener("click", (event) => {
   const index = stages.indexOf(state.stage);
   const column = event.target.closest("[data-severity]");
-  if (column) {
-    state.severity = Number(column.dataset.severity);
-    panel.querySelector("#severity").value = state.severity;
+  if (column || event.target.id === "whole-sample") {
+    state.severity = column ? Number(column.dataset.severity) : null;
     updateComparison();
     persist();
     return;
