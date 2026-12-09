@@ -224,6 +224,33 @@ try {
       await expect(page).toHaveURL(new RegExp("lesson=foundations-" + module));
       for (const [index, task] of steps.entries()) {
         const panel = page.locator("#course-activity");
+        if (module === "adjustment" && task.graph) {
+          const output = panel.locator(".adjustment-bar strong").first();
+          const toggle = (id) =>
+            panel.locator(`[data-adjust-node="${id}"]`).click();
+          if (index === 3) {
+            await expect(output).toHaveText("+12.00");
+            await toggle("K");
+            await expect(panel.locator(".adjustment-summary")).toContainText(
+              "75 of 100",
+            );
+            await expect(output).not.toHaveText("+12.00");
+            await toggle("K");
+          } else {
+            await expect(output).toHaveText("−2.93");
+            await toggle("C");
+            await expect(output).toHaveText("+12.00");
+            if (index === 2) {
+              await toggle("M");
+              await expect(output).toHaveText("+6.00");
+              await page.reload();
+              await expect(output).toHaveText("+6.00");
+            }
+          }
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
         if (task.estimates)
           await expect(panel.locator(".course-estimates strong")).toHaveText(
             task.estimates,
@@ -267,27 +294,7 @@ try {
           expect(await overflows()).toBe(false);
           continue;
         }
-        if (module === "adjustment" && index === 2) {
-          await panel
-            .getByLabel("No adjustment needed", { exact: true })
-            .check();
-          await expect(
-            panel.getByRole("button", { name: "Next activity" }),
-          ).toBeDisabled();
-        }
         await panel.getByRole("button", { name: "Check my decision" }).click();
-        if (module === "adjustment" && index === 2) {
-          await expect(panel.locator("#course-feedback")).toContainText(
-            "✗ Adjustment set incorrect",
-          );
-          await expect(panel.locator("#course-feedback")).toContainText(
-            "✓ Explanation correct",
-          );
-          await page.reload();
-          await expect(
-            panel.getByRole("button", { name: "Try again" }),
-          ).toBeVisible();
-        }
         await expect(panel.locator("#course-feedback")).not.toBeEmpty();
         expect(await overflows()).toBe(false);
         await panel

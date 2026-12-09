@@ -34,7 +34,7 @@ const collider = graph(
     ["Y", "Health", 445, 205],
     ["U", "Referral tendency", 125, 45],
     ["V", "Underlying prognosis", 375, 45],
-    ["K", "Entered the specialist registry", 250, 180],
+    ["K", "Registry entry", 250, 180],
   ],
   [
     ["U", "A"],
