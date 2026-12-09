@@ -480,12 +480,13 @@ export function createTrajectoryRenderer(canvas) {
           0.55,
         );
         label(
-          "+12",
+          view.effectLabel || "+12",
           { x: a.x - 19, y: (a.y + b.y) / 2 + 4 },
           1,
           "right",
           colors.ink,
           13,
+          Boolean(view.effectLabel),
         );
       }
     }

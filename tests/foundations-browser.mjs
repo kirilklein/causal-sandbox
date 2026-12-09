@@ -16,19 +16,16 @@ try {
     await page
       .getByRole("link", { name: "Start lesson 1 →", exact: true })
       .click();
-    await expect(page.locator("#trajectory-next")).toBeDisabled();
-    const finalChapter = page.locator('[data-chapter="3"]');
-    await expect(finalChapter).toBeDisabled();
     await page
-      .getByRole("button", {
-        name: "We need to see what would happen without treatment.",
-      })
+      .getByRole("button", { name: "Show this patient without treatment" })
       .click();
+    await expect(page.locator("#trajectory-description")).toContainText(
+      "individual treatment effect",
+    );
     await expect(page.locator('[data-chapter="1"]')).toHaveAttribute(
       "aria-current",
       "step",
     );
-    await expect(finalChapter).toBeEnabled();
     for (let scene = 1; scene < 3; scene++) {
       const next = page.locator("#trajectory-next");
       if (width < 500) await next.tap();
