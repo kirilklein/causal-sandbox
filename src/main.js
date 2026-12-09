@@ -177,7 +177,7 @@ if (
   if (!isCurrent) {
     const returnLink = document.createElement("a");
     returnLink.href = import.meta.env.BASE_URL + resumeHref;
-    returnLink.textContent = "Return to my course";
+    returnLink.textContent = "Resume Foundations";
     const links =
       document.querySelector(".trajectory-footnote") ||
       footer.querySelector(".site-footer-links");
