@@ -164,9 +164,9 @@ function render(focus = true) {
     position === steps.length - 1 ? "Finish module" : "Next activity";
   panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}${deferred() ? " · Feedback appears after you commit your study." : ""}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>
  ${control}<div id="course-result" aria-live="polite">${experimentResult(step.experiment, r.setting || 0, r.severity)}</div>
- <form>${step.graph ? adjustmentMarkup(step.graph) : ""} <fieldset><legend>${step.prompt}</legend>${options ?? `<label><input type="number" name="number" step="any" required value="${escapeText(r.answer)}"> ${step.unit}</label>`}</fieldset>
- <div id="course-feedback" role="status"></div><div class="course-actions"><button class="primary" type="submit">${deferred() ? "Save decision" : "Check my decision"}</button>${deferred() ? "" : `<button type="button" data-next-activity>${nextLabel} →</button>`}</div></form>
- ${position ? '<button data-back class="pilot-back text-button">← Previous activity</button>' : ""}`;
+ <form${step.graph ? ' class="course-graph-form"' : ""}>${step.graph ? adjustmentMarkup(step.graph) : ""}<div class="course-decision"><fieldset><legend>${step.prompt}</legend>${options ?? `<label><input type="number" name="number" step="any" required value="${escapeText(r.answer)}"> ${step.unit}</label>`}</fieldset>
+ <div id="course-feedback" role="status"></div><div class="course-actions"><button class="primary" type="submit">${deferred() ? "Save decision" : "Check my decision"}</button>${deferred() ? "" : `<button type="button" data-next-activity>${nextLabel} →</button>`}
+ ${position ? '<button type="button" data-back class="text-button">← Previous activity</button>' : ""}</div></div></form>`;
   const form = panel.querySelector("form"),
     feedback = panel.querySelector("#course-feedback");
   const check = form.querySelector("button[type=submit]");
@@ -218,7 +218,7 @@ function render(focus = true) {
           : form.querySelector("[name=reason]:checked, [name=number]");
         target?.focus();
       });
-      feedback.after(retry);
+      next.before(retry);
     }
   }
   next?.addEventListener("click", () => {

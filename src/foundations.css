@@ -233,10 +233,25 @@
   margin: 0.25rem 0 0.75rem;
 }
 
+@media (min-width: 56rem) {
+  .course-activity:has(.course-graph-form) {
+    max-width: none;
+  }
+  .course-graph-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  .course-graph-form .course-decision > fieldset {
+    margin-top: 0;
+  }
+}
 .course-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 12px;
+  margin-top: 1rem;
 }
 .course-actions button[hidden] {
   display: none;
