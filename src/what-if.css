@@ -212,12 +212,25 @@
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
-  padding: 0.25rem 0;
+  padding: 0.55rem 0.5rem;
+  border-top: 1px solid var(--border);
   cursor: pointer;
 }
+#target-answer legend {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+#target-answer label:last-child {
+  border-bottom: 1px solid var(--border);
+}
+#target-answer label:is(:hover, :focus-within, :has(:checked)) {
+  background: var(--accent-surface);
+}
 #target-answer input {
+  accent-color: var(--accent);
   flex: none;
 }
+#run-trial,
 .opening-next {
   display: inline-flex;
   align-items: center;
@@ -230,7 +243,15 @@
   font: inherit;
   text-decoration: none;
 }
+.what-if-experience a.opening-next {
+  color: var(--film-background);
+}
+#run-trial:hover,
+.opening-next[href]:hover {
+  text-decoration: underline;
+}
 .opening-next:disabled {
+  cursor: default;
   background: var(--surface);
   color: var(--trajectory-muted);
 }
