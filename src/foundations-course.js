@@ -169,6 +169,7 @@ function render(focus = true) {
           `${r.treatedCount} of 100`;
         panel.querySelector(".overlap-result").innerHTML = overlapResult(
           r.treatedCount,
+          panel.querySelector(".support-patient-detail").open,
         );
         save();
       });

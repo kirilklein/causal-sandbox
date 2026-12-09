@@ -581,20 +581,23 @@
 .ps-grid {
   stroke: var(--border-strong);
 }
-.ps-cursor {
-  stroke: var(--text);
-  stroke-dasharray: 3 3;
+.ps-density {
+  color: var(--arm-0);
 }
-.ps-mark {
-  stroke: var(--arm-0);
-  fill: var(--arm-0);
+.ps-density.arm-1 {
+  color: var(--arm-1);
 }
-.ps-mark.arm-1 {
-  stroke: var(--arm-1);
-  fill: var(--arm-1);
+.density-fill {
+  fill: currentColor;
+  fill-opacity: 0.13;
 }
-.ps-mark path {
-  stroke-width: 3;
+.density-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.ps-density.arm-0 .density-line {
+  stroke-dasharray: 5 3;
 }
 .support-estimates h3 {
   margin-top: 0;
@@ -619,4 +622,38 @@
   justify-content: space-between;
   gap: 0.45rem;
   margin-bottom: 0;
+}
+
+.support-truth {
+  display: flex;
+  justify-content: space-between;
+  color: var(--truth);
+  margin-bottom: 0.5rem;
+}
+.support-patient-detail summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.support-patient-detail[open] summary {
+  margin-bottom: 0.6rem;
+}
+@media (max-width: 40rem) {
+  .support-comparison {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .support-distribution svg text {
+    font-size: 12px;
+  }
+  .support-estimates {
+    border-top: 1px solid var(--border-strong);
+  }
+  .support-estimates h3 {
+    margin-bottom: 0.3rem;
+  }
+  .support-standardized {
+    margin-top: 0;
+    padding-top: 0;
+    border: 0;
+  }
 }
