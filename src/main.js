@@ -170,13 +170,18 @@ if (
   (lesson || params.has("sandbox") || page)
 ) {
   const resumeHref = pilotDestination(courseBookmark);
+  const destination = new URLSearchParams(resumeHref.slice(1));
   const isCurrent =
-    new URLSearchParams(resumeHref.slice(1)).get("lesson") === lesson;
+    destination.get("lesson") === lesson &&
+    destination.get("course") === params.get("course");
   if (!isCurrent) {
     const returnLink = document.createElement("a");
     returnLink.href = import.meta.env.BASE_URL + resumeHref;
-    returnLink.textContent = "Return to my course";
-    footer.querySelector(".site-footer-links").prepend(returnLink);
+    returnLink.textContent = "Resume Foundations";
+    const links =
+      document.querySelector(".trajectory-footnote") ||
+      footer.querySelector(".site-footer-links");
+    links.prepend(returnLink);
   }
 }
 document.body.append(footer);
