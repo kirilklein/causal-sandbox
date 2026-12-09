@@ -17,12 +17,32 @@ try {
       .getByRole("link", { name: "Start the course →", exact: true })
       .click();
     await expect(page.locator("#trajectory-next")).toBeDisabled();
-    await page.locator("#patient-prediction").selectOption("unknown");
-    for (let scene = 0; scene < 3; scene++) {
+    const finalChapter = page.locator('[data-chapter="3"]');
+    await expect(finalChapter).toBeDisabled();
+    await page
+      .getByRole("button", {
+        name: "We need to see what would happen without treatment.",
+      })
+      .click();
+    await expect(page.locator('[data-chapter="1"]')).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    await expect(finalChapter).toBeEnabled();
+    for (let scene = 1; scene < 3; scene++) {
       const next = page.locator("#trajectory-next");
       if (width < 500) await next.tap();
       else await next.click();
     }
+    await page.goto(new URL("?lesson=what-if", home).href);
+    await page.getByRole("link", { name: "Resume Foundations" }).click();
+    await expect(page.locator('[data-chapter="3"]')).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    await expect(
+      page.getByRole("link", { name: "Resume Foundations" }),
+    ).toHaveCount(0);
     await page
       .getByRole("button", { name: "Randomly assign treatment" })
       .click();
@@ -84,6 +104,8 @@ try {
     }
     await expect(page.locator("#comparison")).toContainText("+12.00");
     await page.locator("#severity").selectOption("9");
+    await page.goto(new URL("?lesson=foundations-capstone", home).href);
+    await expect(page.locator("#course-activity h2")).toBeVisible();
     await page.close();
     page = await context.newPage();
     await page.goto(home);
