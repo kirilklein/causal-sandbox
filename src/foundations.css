@@ -556,3 +556,67 @@
 .overlap-gap span:last-child {
   color: var(--truth);
 }
+.support-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.8rem;
+  margin-block: 0.8rem;
+}
+.patient-pilot .support-distribution,
+.support-estimates {
+  margin: 0;
+  padding: 0.85rem;
+  background: var(--surface-subtle);
+  min-width: 0;
+}
+.support-distribution svg {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.support-distribution svg text {
+  font: 10px system-ui;
+  fill: var(--text-secondary);
+}
+.ps-grid {
+  stroke: var(--border-strong);
+}
+.ps-cursor {
+  stroke: var(--text);
+  stroke-dasharray: 3 3;
+}
+.ps-mark {
+  stroke: var(--arm-0);
+  fill: var(--arm-0);
+}
+.ps-mark.arm-1 {
+  stroke: var(--arm-1);
+  fill: var(--arm-1);
+}
+.ps-mark path {
+  stroke-width: 3;
+}
+.support-estimates h3 {
+  margin-top: 0;
+}
+.support-estimates .overlap-gap-track {
+  background: var(--surface);
+}
+.support-standardized {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border-top: 1px solid var(--border-strong);
+  padding-top: 0.65rem;
+  margin-bottom: 0.3rem;
+}
+
+.course-activity:has(.support-comparison) {
+  max-width: none;
+}
+.ps-overlap {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0;
+}

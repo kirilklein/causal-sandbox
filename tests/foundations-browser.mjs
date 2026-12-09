@@ -226,6 +226,9 @@ try {
           const untreated = result.locator(".overlap-person.arm-0");
           const gap = result.locator(".overlap-gap strong").first();
           await expect(untreated).toHaveCount(50);
+          await expect(result.locator(".ps-mark.arm-1")).toHaveCount(1);
+          await expect(result).toContainText("Both groups present at 10 of 10");
+          await expect(result.locator(".ps-overlap strong")).toHaveText("100%");
           const initial = await gap.innerText();
           await slider.focus();
           await page.keyboard.press("End");
@@ -234,6 +237,12 @@ try {
           const lastGap = await gap.innerText();
           expect(lastGap).not.toBe(initial);
           await page.keyboard.press("ArrowRight");
+          await expect(result.locator(".ps-mark.arm-1")).toHaveCount(9);
+          await expect(result).toContainText("Both groups present at 8 of 10");
+          await expect(result.locator(".support-standardized")).toContainText(
+            "Unavailable",
+          );
+          await expect(result.locator(".ps-overlap strong")).toHaveText("44%");
           await expect(untreated).toHaveCount(0);
           await expect(gap).toHaveText("Unavailable");
           await expect(result).toContainText("No untreated patients");

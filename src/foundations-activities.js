@@ -230,7 +230,7 @@ export const activities = {
       experiment: "support",
       explanation: {
         summary: "Why does the estimate disappear?",
-        text: "Positivity means that each treatment option is possible at every severity in the target population. With one untreated patient, the comparison rests on that one outcome. In the last setting the rule treats everyone at severity 9. Predicting how those patients would do without treatment then requires extrapolating from other severities. The simulator still knows both potential outcomes.",
+        text: "The propensity score is the chance of treatment at a given severity. The plot shows the known assignment probabilities for ten equally sized severity groups. Each stem is the share of its treatment group at that score. The overlap percentage sums the smaller of the two shares at each score: 100% means identical distributions. The adjusted estimate averages the ten within-severity gaps. Positivity requires both options to be possible at each severity. With one untreated patient, the comparison rests on that one outcome. In the last setting the rule treats everyone at severity 9. Predicting how those patients would do without treatment then requires extrapolating from other severities. The simulator still knows both potential outcomes.",
       },
     },
     {
