@@ -172,10 +172,12 @@ try {
     page.locator('.quiz-experiment a[href*="preset=entry-challenge"]'),
   ).toBeVisible();
   await page.locator("#quiz-toggle-G").click();
-  await page
-    .locator("#quiz-review-G")
-    .getByText("Try this question again for practice", { exact: true })
-    .click();
+  const review = page.locator("#quiz-review-G");
+  await review.locator('input[value="none"]').check();
+  const estimate = review.locator(".practice-estimate strong").first();
+  const crude = await estimate.innerText();
+  await review.locator('[data-adjust-node="C"]').click();
+  await expect(estimate).not.toHaveText(crude);
   await expect(page.locator("#quiz-review-G svg")).toBeVisible();
   await expect(page.locator("#quiz-review-G .quiz-facts")).toBeVisible();
   await expect(

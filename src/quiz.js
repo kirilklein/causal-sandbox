@@ -1,3 +1,4 @@
+import { estimatePreview } from "./adjustment-estimate.js";
 import { modules, moduleForTopic } from "./foundations-catalog.js";
 import { adjustmentMarkup, bindAdjustment } from "./adjustment-input.js";
 import {
@@ -272,9 +273,9 @@ function reviewMarkup(answer, index) {
     <p class="quiz-evidence">${answerStatus(answer)}</p>
     <p><strong>Your answer:</strong> ${selected}</p>${isCorrect(answer) ? "" : `<p><strong>Best answer:</strong> ${correct}</p>`}<p>${question.explanation}</p>${question.adjustment ? experimentLink(question, answer.choice) : ""}
     <details class="quiz-source"><summary>Sources and question attribution</summary><p>${question.provenance}</p><ul>${question.sources.map(({ citation, url, section }) => `<li><a href="${url}" target="_blank" rel="noopener">${citation}</a> — ${section}.</li>`).join("")}</ul></details>
-    <details><summary>Try this question again for practice</summary><p>This practice answer won’t change your suggested lessons.</p>
+    <details ${question.adjustment ? "open" : ""}><summary>Try this question again for practice</summary><p>This practice answer won’t change your suggested lessons.</p>
       ${questionSetup(question)}
-      <form class="quiz-practice" data-question="${question.id}"><fieldset class="quiz-choices"><legend>${question.prompt}</legend>${choiceMarkup(question, null, `practice-${question.id}`)}</fieldset><button>Check practice answer</button><p class="quiz-practice-feedback" role="status" hidden></p></form></details>
+      <form class="quiz-practice" data-question="${question.id}"><fieldset class="quiz-choices"><legend>${question.prompt}</legend>${choiceMarkup(question, null, `practice-${question.id}`)}</fieldset>${question.adjustment ? '<div class="practice-estimate" aria-live="polite"></div>' : ""}<button>Check practice answer</button><p class="quiz-practice-feedback" role="status" hidden></p></form></details>
   </article>`;
 }
 
@@ -369,7 +370,21 @@ function renderResults() {
     );
   document.querySelectorAll(".quiz-practice").forEach((form) => {
     const question = questionById(form.dataset.question);
-    const selection = question.adjustment ? bindAdjustment(form) : null;
+    let selection;
+    if (question.adjustment) {
+      const firstChoice = state.answers.find(
+        (a) => a.question === question.id,
+      ).choice;
+      const update = estimatePreview(
+        question,
+        form.querySelector(".practice-estimate"),
+      );
+      selection = bindAdjustment(form, firstChoice, (choice) => {
+        selection.highlight(update(choice));
+        form.querySelector(".quiz-practice-feedback").hidden = true;
+      });
+      selection.highlight(update(firstChoice));
+    }
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const choice = selection
