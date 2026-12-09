@@ -31,7 +31,7 @@ export function estimatePreview(question, output) {
         return `<div class="adjustment-estimate-row"><span>${label}</span><strong>${v.toFixed(2)}</strong><div aria-hidden="true"><i style="left:${50 + Math.min(0, pos)}%;width:${Math.abs(pos)}%"></i></div></div>`;
       })
       .join("");
-    output.innerHTML = `<figure class="adjustment-estimate"><figcaption>Same simulated sample · effect on outcome</figcaption>${bars}<div class="adjustment-estimate-axis"><span>−4</span><span>0</span><span>+4</span></div></figure><p>${assessment.message}</p>`;
+    output.innerHTML = `<figure class="adjustment-estimate"><figcaption>Same simulated sample · effect on outcome</figcaption>${bars}<div class="adjustment-estimate-axis"><span>−4</span><span>0</span><span>+4</span></div></figure><p>${Number.isFinite(estimate) ? `Distance from truth: <strong>${Math.abs(estimate - truth).toFixed(2)}</strong> outcome units.` : "Estimate unavailable."}</p><p>${assessment.message}</p>`;
     return assessment.path;
   };
 }

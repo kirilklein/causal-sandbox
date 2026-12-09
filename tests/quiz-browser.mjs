@@ -173,7 +173,8 @@ try {
   ).toBeVisible();
   await page.locator("#quiz-toggle-G").click();
   const review = page.locator("#quiz-review-G");
-  await review.locator('input[value="none"]').check();
+  await expect(review.locator("form, input[type=radio]")).toHaveCount(0);
+  await expect(review).toContainText("Distance from truth");
   const estimate = review.locator(".practice-estimate strong").first();
   const crude = await estimate.innerText();
   await review.locator('[data-adjust-node="C"]').click();
@@ -425,7 +426,7 @@ try {
     "true",
   );
   await expect(page.locator("#quiz-review-G h3")).toHaveText(
-    "Question 2 · Which differences should we account for?",
+    "Insulation and heating bill",
   );
   await page.screenshot({
     path: "/tmp/quiz-review-desktop.png",
