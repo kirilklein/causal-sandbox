@@ -268,3 +268,182 @@
 #course-feedback strong {
   display: block;
 }
+
+.patient-pilot .patient-sample {
+  margin-top: 1.2rem;
+}
+.sample-key {
+  display: flex;
+  gap: 1rem;
+  margin: 0.25rem 0;
+}
+.sample-key span:first-child {
+  color: var(--arm-1);
+}
+.sample-columns {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+.patient-pilot .patient-column {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  border-radius: 4px;
+}
+.patient-column[aria-pressed="true"],
+.patient-column:hover {
+  outline: 1px solid var(--accent);
+  background: var(--accent-surface);
+}
+.sample-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--arm-0);
+  box-sizing: border-box;
+}
+.sample-dot.arm-1 {
+  background: var(--arm-1);
+  border-color: var(--arm-1);
+}
+
+.patient-pilot .pilot-effects {
+  margin: 0 0 0.45rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface-subtle);
+}
+.pilot-effect-row {
+  padding-top: 0.6rem;
+}
+.pilot-effect-label,
+.pilot-effect-axis {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.pilot-outcome-track {
+  position: relative;
+  height: 1.35rem;
+  margin: 0.25rem 0;
+  background: linear-gradient(var(--border-strong), var(--border-strong))
+    center / 100% 1px no-repeat;
+}
+.outcome-gap,
+.outcome-marker {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.outcome-gap {
+  height: 3px;
+  background: var(--text-secondary);
+}
+.outcome-marker {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+}
+.outcome-marker.treated {
+  background: var(--arm-1);
+}
+.outcome-marker.untreated {
+  border: 2px solid var(--arm-0);
+  background: var(--surface-subtle);
+}
+.pilot-truth {
+  color: var(--truth);
+  font-weight: 650;
+}
+.pilot-effect-axis {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.pilot-effect-axis span:nth-child(2) {
+  text-align: center;
+}
+.pilot-effect-axis span:last-child {
+  text-align: right;
+}
+
+.adjustment-scene .quiz-figure {
+  margin: 0 auto;
+  max-width: 31rem;
+}
+.adjustment-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.adjustment-scene svg .node-caption {
+  font: 13px system-ui;
+  fill: var(--text);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.adjustment-readout figure {
+  padding: 0.75rem 1rem;
+  background: var(--surface-subtle);
+}
+.adjustment-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.adjustment-bar div {
+  position: relative;
+  grid-column: 1/-1;
+  background: var(--surface);
+  height: 0.65rem;
+}
+.adjustment-bar div::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 1px solid var(--text-secondary);
+}
+.adjustment-bar i {
+  position: absolute;
+  height: 100%;
+  background: var(--estimate);
+}
+.adjustment-bar:nth-last-child(2) i {
+  background: var(--truth);
+}
+.adjustment-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.adjustment-scene path[data-path] {
+  stroke-width: 2.8;
+}
+.adjustment-scene path.held-fixed-path {
+  stroke-dasharray: 6 5;
+  opacity: 0.5;
+}
+.adjustment-scene path.registry-path {
+  stroke: var(--error-mark);
+  stroke-width: 4;
+}
+.adjustment-explanation {
+  margin: 1rem 0;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+.adjustment-explanation summary {
+  cursor: pointer;
+  font-weight: 600;
+}

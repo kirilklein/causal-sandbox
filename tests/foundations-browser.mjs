@@ -91,8 +91,11 @@ try {
       await page.getByRole("link", { name: /Continue to module 2/ }).click();
     }
     await expect(page).toHaveURL(/lesson=observed-difference/);
-    await page.getByRole("radio").first().check();
-    await page.getByRole("button", { name: "Change assignment" }).click();
+    await expect(page.locator(".sample-dot")).toHaveCount(100);
+    await expect(page.locator(".pilot-truth")).toContainText("+12 points");
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "−2.93",
+    );
     const slider = page.locator("#assignment");
     if (width < 500) {
       await slider.tap({ position: { x: 8, y: 22 } });
@@ -100,8 +103,13 @@ try {
       await slider.focus();
       await page.keyboard.press("Home");
     }
-    await expect(page.locator("#comparison")).toContainText("+12.00");
-    await page.locator("#severity").selectOption("9");
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "+12.00",
+    );
+    await page.getByRole("button", { name: /^Severity 9,/ }).click();
+    await expect(page.locator(".pilot-effect-row.within")).toContainText(
+      "Selected 10 of 100 · severity 9",
+    );
     await page.goto(new URL("?lesson=foundations-capstone", home).href);
     await expect(page.locator("#course-activity h2")).toBeVisible();
     await page.close();
@@ -110,55 +118,43 @@ try {
     await expect(page.locator(".intro-opening")).toHaveText("Continue →");
     await page.locator(".intro-opening").click();
     await expect(page.locator("#assignment")).toHaveValue("0");
-    await expect(page.locator("#severity")).toHaveValue("9");
+    await expect(page.locator('[data-severity="9"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await page.locator("#assignment").focus();
     await page.keyboard.press("End");
-    await expect(page.locator("#comparison")).toContainText("−2.93");
-    await expect(page.locator("#cell")).toContainText("Treated: 9 of 10");
-    const column = page.locator('#comparison [data-severity="3"]').first();
-    if (width < 500) await column.tap();
-    else await column.click();
-    await expect(page.locator("#severity")).toHaveValue("3");
-    await expect(page.locator("#cell")).toContainText("Severity 3");
-    await expect(page.locator("#cell")).toContainText(
-      "Treated minus untreated: +12.00",
+    await expect(page.locator('[data-severity="9"] .arm-1')).toHaveCount(9);
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "−2.93",
     );
-    await expect(page.locator('#comparison [data-severity="3"]')).toHaveClass([
-      "selected",
-      "selected",
-    ]);
+    await expect(page.locator(".pilot-effect-row.within")).toContainText(
+      "+12.00",
+    );
+    const marker = page.locator(".within .outcome-marker.treated");
+    const severePosition = await marker.evaluate((el) =>
+      parseFloat(el.style.left),
+    );
+    await page.getByRole("button", { name: /^Severity 2,/ }).click();
+    expect(
+      await marker.evaluate((el) => parseFloat(el.style.left)),
+    ).toBeGreaterThan(severePosition);
+    await page.getByRole("button", { name: "Clear subset selection" }).click();
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "−2.93",
+    );
     const overflows = () =>
       page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(await overflows()).toBe(false);
-    const controlBox = await page.locator("#assignment").boundingBox();
-    const resultBox = await page.locator(".pilot-means").boundingBox();
-    expect(resultBox.y + resultBox.height - controlBox.y).toBeLessThan(300);
-    await page.getByRole("button", { name: "Explain the difference" }).click();
-    await expect(page.locator("#patient-pilot")).toContainText("−2.93");
-    await expect(page.locator("#patient-pilot")).toContainText("+12.00");
-    await page.getByRole("radio").first().check();
-    await expect(page.locator("#answer-feedback")).toContainText("✗ Incorrect");
-    await expect(
-      page.getByRole("button", { name: "Compare with simulator truth" }),
-    ).toBeDisabled();
-    await page.getByRole("radio").nth(1).check();
-    await page
-      .getByRole("button", { name: "Compare with simulator truth" })
-      .click();
-    await page.getByRole("button", { name: "Test a larger study" }).click();
+    await page.getByRole("button", { name: /Test a larger sample/ }).click();
     await page.getByRole("button", { name: /Run 60/ }).click();
     await page.getByRole("button", { name: /Increase to/ }).click();
     await expect(page.locator(".pilot-repeats")).toHaveCount(2);
-    await expect(page.locator("#patient-pilot")).not.toContainText(
-      "cluster more tightly around",
+    await expect(page.locator("#patient-pilot")).toContainText(
+      "Increasing the sample leaves the assignment rule in place.",
     );
     expect(await overflows()).toBe(false);
     const newExample = page.getByRole("button", { name: "Try a new example" });
-    await page.getByRole("radio").first().check();
-    await expect(page.locator("#answer-feedback")).toContainText("✗ Incorrect");
-    await expect(newExample).toBeDisabled();
-    await page.getByRole("radio").nth(2).check();
-    await expect(page.locator("#answer-feedback")).toContainText("✓ Correct");
     await newExample.click();
     await expect(page.locator("#patient-pilot")).toContainText(
       "Yet their average final score is lower",
@@ -224,6 +220,40 @@ try {
       await expect(page).toHaveURL(new RegExp("lesson=foundations-" + module));
       for (const [index, task] of steps.entries()) {
         const panel = page.locator("#course-activity");
+        if (module === "adjustment") {
+          const note = panel.locator(".adjustment-explanation");
+          await expect(note.locator("p")).toBeHidden();
+          await note.locator("summary").focus();
+          await page.keyboard.press("Enter");
+          await expect(note.locator("p")).toBeVisible();
+        }
+        if (module === "adjustment" && task.graph) {
+          const output = panel.locator(".adjustment-bar strong").first();
+          const toggle = (id) =>
+            panel.locator(`[data-adjust-node="${id}"]`).click();
+          if (index === 3) {
+            await expect(output).toHaveText("+12.00");
+            await toggle("K");
+            await expect(panel.locator(".adjustment-summary")).toContainText(
+              "75 of 100",
+            );
+            await expect(output).not.toHaveText("+12.00");
+            await toggle("K");
+          } else {
+            await expect(output).toHaveText("−2.93");
+            await toggle("C");
+            await expect(output).toHaveText("+12.00");
+            if (index === 2) {
+              await toggle("M");
+              await expect(output).toHaveText("+6.00");
+              await page.reload();
+              await expect(output).toHaveText("+6.00");
+            }
+          }
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
         if (task.estimates)
           await expect(panel.locator(".course-estimates strong")).toHaveText(
             task.estimates,
@@ -267,27 +297,7 @@ try {
           expect(await overflows()).toBe(false);
           continue;
         }
-        if (module === "adjustment" && index === 2) {
-          await panel
-            .getByLabel("No adjustment needed", { exact: true })
-            .check();
-          await expect(
-            panel.getByRole("button", { name: "Next activity" }),
-          ).toBeDisabled();
-        }
         await panel.getByRole("button", { name: "Check my decision" }).click();
-        if (module === "adjustment" && index === 2) {
-          await expect(panel.locator("#course-feedback")).toContainText(
-            "✗ Adjustment set incorrect",
-          );
-          await expect(panel.locator("#course-feedback")).toContainText(
-            "✓ Explanation correct",
-          );
-          await page.reload();
-          await expect(
-            panel.getByRole("button", { name: "Try again" }),
-          ).toBeVisible();
-        }
         await expect(panel.locator("#course-feedback")).not.toBeEmpty();
         expect(await overflows()).toBe(false);
         await panel

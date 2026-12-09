@@ -207,14 +207,21 @@ function experimentRecommendation() {
   return `<section class="quiz-experiment"><h3>${missed ? "Explore why this adjustment set failed" : "Test your adjustment choices"}</h3><p>${question.action}</p>${experimentLink(question, attempts.get(question.id).choice)}<p class="sample-note">Opens your selected variables in a new tab, keeping these results here. Explore any of the five graphs from its answer below.</p></section>`;
 }
 function renderWarmup() {
-  content.innerHTML = `<section class="panel quiz-card"><p class="sample-note">Unscored warm-up · Choose your adjustment set</p><h2>${graphWarmup.title}</h2><p>${graphWarmup.context}</p><form><fieldset><legend>${graphWarmup.prompt}</legend>${adjustmentMarkup(graphWarmup)}</fieldset><button id="warmup-check" disabled>Check practice answer</button></form><div id="warmup-feedback" role="status"></div><button id="warmup-start" class="primary">Start the 12 questions →</button></section>`;
+  content.innerHTML = `<section class="panel quiz-card"><p class="sample-note">Unscored warm-up · Choose your adjustment set</p><h2>${graphWarmup.title}</h2><p>${graphWarmup.context}</p><form><fieldset><legend>${graphWarmup.prompt}</legend>${adjustmentMarkup(graphWarmup)}</fieldset><button id="warmup-check" disabled>Check practice answer</button></form><div id="warmup-estimate" aria-live="polite"></div><div id="warmup-feedback" role="status"></div><button id="warmup-start" class="primary">Start the 12 questions →</button></section>`;
+  const update = estimatePreview(
+    graphWarmup,
+    content.querySelector("#warmup-estimate"),
+  );
   const selection = bindAdjustment(
     content.querySelector("form"),
     null,
     (choice) => {
+      selection.highlight(update(choice));
+      content.querySelector("#warmup-feedback").textContent = "";
       content.querySelector("#warmup-check").disabled = !choice;
     },
   );
+  selection.highlight(update(null));
   content.querySelector("form").addEventListener("submit", (event) => {
     event.preventDefault();
     const result = gradeAdjustment(graphWarmup, selection.choice());

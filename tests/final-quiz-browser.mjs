@@ -34,8 +34,11 @@ try {
   await page.locator("#recap-quiz").click();
   await expect(page).toHaveURL(/lesson=final-quiz/);
   await expect(page.locator("#warmup-start")).toBeVisible();
+  const warmEstimate = page.locator("#warmup-estimate strong").first();
+  const crude = await warmEstimate.innerText();
   await page.locator('[data-adjust-node="C"]').focus();
   await page.keyboard.press("Space");
+  await expect(warmEstimate).not.toHaveText(crude);
   await page.locator("#warmup-check").click();
   await expect(page.locator("#warmup-feedback")).toContainText("That’s right");
   await page.locator("#warmup-start").click();
