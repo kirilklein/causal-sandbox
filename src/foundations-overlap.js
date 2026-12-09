@@ -169,6 +169,7 @@ export function overlapResult(count, patientsOpen = false) {
   // Individual untreated scores span 24 points, bounding the gap to truth ±24.
   const gapPosition = gap === null ? null : 50 + ((gap - BENEFIT) / 24) * 50;
   return `<div class="support-comparison">${scorePlot(mass, count)}${spreadPlot(count, standardized, supported)}</div>
+    <p><strong>As overlap shrinks, the estimates spread out.</strong> That wider spread means higher variance.</p>
     <details class="support-patient-detail" ${patientsOpen ? "open" : ""}><summary>Inspect the sickest group</summary>
     <figure class="overlap-cohort"><figcaption>The 100 sickest patients · one dot per patient</figcaption>
     <div class="overlap-people">${dots}</div>
