@@ -268,7 +268,27 @@ try {
           expect(await overflows()).toBe(false);
           continue;
         }
+        if (module === "adjustment" && index === 2) {
+          await panel
+            .getByLabel("No adjustment needed", { exact: true })
+            .check();
+          await expect(
+            panel.getByRole("button", { name: "Next activity" }),
+          ).toBeDisabled();
+        }
         await panel.getByRole("button", { name: "Check my decision" }).click();
+        if (module === "adjustment" && index === 2) {
+          await expect(panel.locator("#course-feedback")).toContainText(
+            "✗ Adjustment set incorrect",
+          );
+          await expect(panel.locator("#course-feedback")).toContainText(
+            "✓ Explanation correct",
+          );
+          await page.reload();
+          await expect(
+            panel.getByRole("button", { name: "Try again" }),
+          ).toBeVisible();
+        }
         await expect(panel.locator("#course-feedback")).not.toBeEmpty();
         expect(await overflows()).toBe(false);
         await panel

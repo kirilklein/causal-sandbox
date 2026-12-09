@@ -232,3 +232,28 @@
 .study-summary dd {
   margin: 0.25rem 0 0.75rem;
 }
+
+.course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.course-actions button[hidden] {
+  display: none;
+}
+.course-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#course-feedback:not(:empty) {
+  margin-block: 1rem;
+}
+#course-feedback strong {
+  display: block;
+}
+.course-correct {
+  color: var(--success);
+}
+.course-incorrect {
+  color: var(--error-mark);
+}

@@ -160,26 +160,80 @@ function render(focus = true) {
         `<label><input type="radio" name="reason" value="${i}" ${r.answer === i ? "checked" : ""} required>${label}</label>`,
     )
     .join("");
-  const label = () =>
-    deferred()
-      ? "Save decision"
-      : r.passed
-        ? position === steps.length - 1
-          ? "Finish module"
-          : "Next activity"
-        : "Check my decision";
+  const nextLabel =
+    position === steps.length - 1 ? "Finish module" : "Next activity";
   panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}${deferred() ? " · Feedback appears after you commit your study." : ""}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>
  ${control}<div id="course-result" aria-live="polite">${experimentResult(step.experiment, r.setting || 0, r.severity)}</div>
  <form>${step.graph ? adjustmentMarkup(step.graph) : ""} <fieldset><legend>${step.prompt}</legend>${options ?? `<label><input type="number" name="number" step="any" required value="${escapeText(r.answer)}"> ${step.unit}</label>`}</fieldset>
- <p id="course-feedback" role="status"></p><button class="primary" type="submit">${label()}</button></form>
+ <div id="course-feedback" role="status"></div><div class="course-actions"><button class="primary" type="submit">${deferred() ? "Save decision" : "Check my decision"}</button>${deferred() ? "" : `<button type="button" data-next-activity>${nextLabel} →</button>`}</div></form>
  ${position ? '<button data-back class="pilot-back text-button">← Previous activity</button>' : ""}`;
   const form = panel.querySelector("form"),
     feedback = panel.querySelector("#course-feedback");
+  const check = form.querySelector("button[type=submit]");
+  const next = form.querySelector("[data-next-activity]");
+  function updateActions() {
+    if (!next) return;
+    next.disabled = !(r.first || r.passed || r.lastFeedback);
+    next.classList.toggle("primary", !next.disabled);
+    check.hidden = Boolean(r.passed || r.lastFeedback);
+  }
+  function showFeedback() {
+    form.querySelector(".course-retry")?.remove();
+    feedback.replaceChildren();
+    if (deferred() || (!r.passed && !r.lastFeedback)) return;
+    const mark = (correct, text) => {
+      const line = document.createElement("strong");
+      line.className = correct ? "course-correct" : "course-incorrect";
+      line.textContent = (correct ? "✓ " : "✗ ") + text;
+      feedback.append(line);
+    };
+    if (step.graph) {
+      const validSet = gradeAdjustment(step.graph, r.graph).correct;
+      mark(
+        validSet,
+        validSet ? "Adjustment set correct" : "Adjustment set incorrect",
+      );
+      const validReason = r.answer === step.correct;
+      mark(
+        validReason,
+        validReason ? "Explanation correct" : "Explanation incorrect",
+      );
+      if (!validSet) feedback.append(step.graphHint || r.lastFeedback);
+      else if (!validReason) feedback.append("Try a different explanation.");
+    } else {
+      mark(r.passed, r.passed ? "Correct" : "Incorrect");
+      feedback.append(r.lastFeedback || step.feedback);
+    }
+    if (step.graph && r.passed) feedback.append(step.feedback);
+    if (!r.passed) {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "text-button course-retry";
+      retry.textContent = "Try again";
+      retry.addEventListener("click", () => {
+        const editGraph =
+          step.graph && !gradeAdjustment(step.graph, r.graph).correct;
+        const target = editGraph
+          ? form.querySelector("[data-adjust-node]")
+          : form.querySelector("[name=reason]:checked, [name=number]");
+        target?.focus();
+      });
+      feedback.after(retry);
+    }
+  }
+  next?.addEventListener("click", () => {
+    position++;
+    if (position === steps.length) completeModule(module.id);
+    save();
+    render();
+  });
   const clearCheck = () => {
     r.passed = false;
     delete r.lastFeedback;
     feedback.textContent = "";
-    form.querySelector("button[type=submit]").textContent = label();
+    form.querySelector(".course-retry")?.remove();
+    graph?.highlight([]);
+    updateActions();
     save();
   };
   const graph = step.graph
@@ -188,11 +242,8 @@ function render(focus = true) {
         clearCheck();
       })
     : null;
-  feedback.textContent = deferred()
-    ? ""
-    : r.passed
-      ? step.feedback
-      : r.lastFeedback || "";
+  showFeedback();
+  updateActions();
   form.addEventListener("input", (event) => {
     if (event.target.name === "reason") r.answer = Number(event.target.value);
     else if (event.target.name === "number") r.answer = event.target.value;
@@ -222,13 +273,6 @@ function render(focus = true) {
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (r.passed && !deferred()) {
-      position++;
-      if (position === steps.length) completeModule(module.id);
-      save();
-      render();
-      return;
-    }
     if (!explored(step.experiment, r.seen)) {
       feedback.textContent =
         step.experiment === "support"
@@ -269,8 +313,8 @@ function render(focus = true) {
     };
     r.attempts = (r.attempts || 0) + 1;
     if (judgment) graph.highlight(judgment.path);
-    feedback.textContent = r.lastFeedback;
-    form.querySelector("button[type=submit]").textContent = label();
+    showFeedback();
+    updateActions();
     save();
   });
   if (focus) panel.querySelector("h2").focus();

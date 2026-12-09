@@ -93,6 +93,8 @@ export const activities = {
       title: "Keep recovery in the effect",
       text: "Back in the patient study, severity affects who receives treatment and how healthy they are later. Treatment can also improve early recovery. Select what to adjust for to estimate the total effect of treatment.",
       graph: mediator,
+      graphHint:
+        "On the graph, select only C (baseline severity). Leave early recovery unselected.",
       prompt: "Why leave early recovery out of the adjustment set?",
       choices: [
         "Treatment can improve health through early recovery.",
