@@ -1,0 +1,6 @@
+.course-correct {
+  color: var(--success);
+}
+.course-incorrect {
+  color: var(--error-mark);
+}

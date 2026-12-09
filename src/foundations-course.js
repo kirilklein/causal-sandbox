@@ -1,3 +1,4 @@
+import { verdict } from "./foundations-verdict.js";
 import { learningFrame, learningUrl } from "./learning.js";
 import { modules } from "./foundations-catalog.js";
 import {
@@ -121,7 +122,7 @@ function reviewItem(step) {
     answer: step.number !== undefined ? +step.number.toFixed(2) : step.correct,
     graph: step.answerSet,
   };
-  return `<dt>${step.title}</dt><dd>${first ? `${first.correct ? "Correct" : "Incorrect"}. Your answer: ${answerText(step, first)}` : "Not attempted."}</dd>${first?.correct ? "" : `<dd>Correct answer: ${answerText(step, correct)}</dd>`}<dd>${step.feedback}</dd>`;
+  return `<dt>${step.title}</dt><dd>${first ? `${verdict(first.correct)}. Your answer: ${answerText(step, first)}` : "Not attempted."}</dd>${first?.correct ? "" : `<dd>Correct answer: ${answerText(step, correct)}</dd>`}<dd>${step.feedback}</dd>`;
 }
 function summary() {
   if (deferred())
@@ -182,10 +183,7 @@ function render(focus = true) {
     feedback.replaceChildren();
     if (deferred() || (!r.passed && !r.lastFeedback)) return;
     const mark = (correct, text) => {
-      const line = document.createElement("strong");
-      line.className = correct ? "course-correct" : "course-incorrect";
-      line.textContent = (correct ? "✓ " : "✗ ") + text;
-      feedback.append(line);
+      feedback.insertAdjacentHTML("beforeend", verdict(correct, text));
     };
     if (step.graph) {
       const validSet = gradeAdjustment(step.graph, r.graph).correct;

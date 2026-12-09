@@ -48,7 +48,8 @@
 .pilot-severity label {
   font-weight: 650;
 }
-.pilot-severity select {
+.pilot-severity select,
+.course-activity select {
   min-width: 4rem;
   margin: 0;
   padding-inline: 0.65rem;
@@ -59,7 +60,8 @@
   font: inherit;
   cursor: pointer;
 }
-.pilot-severity select:focus-visible {
+.pilot-severity select:focus-visible,
+.course-activity select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -265,10 +267,4 @@
 }
 #course-feedback strong {
   display: block;
-}
-.course-correct {
-  color: var(--success);
-}
-.course-incorrect {
-  color: var(--error-mark);
 }

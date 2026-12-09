@@ -74,7 +74,7 @@ try {
     await checkRecent();
     const before = page.getByRole("radio", { name: /Change since day 4/ });
     await before.check();
-    await expect(page.locator("#target-feedback")).toContainText("Try again");
+    await expect(page.locator("#target-feedback")).toContainText("✗ Incorrect");
     await expect(page.locator("#opening-next-locked")).toBeVisible();
     await expect(page.locator("#opening-next-locked")).toBeDisabled();
     await page.reload();
@@ -84,6 +84,7 @@ try {
     await expect(page.locator("#target-feedback")).toContainText(
       "Module 1 complete",
     );
+    await expect(page.locator("#target-feedback")).toContainText("✓ Correct");
     await expect(page.locator("#opening-next")).toBeVisible();
     await expect(page.locator("#trial-result")).toContainText("Day-12 means");
     if (width === 390) {
@@ -139,7 +140,7 @@ try {
     await expect(page.locator("#patient-pilot")).toContainText("−2.93");
     await expect(page.locator("#patient-pilot")).toContainText("+12.00");
     await page.getByRole("radio").first().check();
-    await expect(page.locator("#answer-feedback")).toContainText("Try again");
+    await expect(page.locator("#answer-feedback")).toContainText("✗ Incorrect");
     await expect(
       page.getByRole("button", { name: "Compare with simulator truth" }),
     ).toBeDisabled();
@@ -157,9 +158,10 @@ try {
     expect(await overflows()).toBe(false);
     const newExample = page.getByRole("button", { name: "Try a new example" });
     await page.getByRole("radio").first().check();
-    await expect(page.locator("#answer-feedback")).toContainText("Try again");
+    await expect(page.locator("#answer-feedback")).toContainText("✗ Incorrect");
     await expect(newExample).toBeDisabled();
     await page.getByRole("radio").nth(2).check();
+    await expect(page.locator("#answer-feedback")).toContainText("✓ Correct");
     await newExample.click();
     await expect(page.locator("#patient-pilot")).toContainText(
       "Yet their average final score is lower",
@@ -167,7 +169,7 @@ try {
     await expect(page.locator("#patient-pilot textarea")).toHaveCount(0);
     expect(await overflows()).toBe(false);
     await page.getByRole("radio").first().check();
-    await expect(page.locator("#answer-feedback")).toContainText("Try again");
+    await expect(page.locator("#answer-feedback")).toContainText("✗ Incorrect");
     await expect(
       page.getByRole("button", { name: "Finish this study" }),
     ).toBeDisabled();
