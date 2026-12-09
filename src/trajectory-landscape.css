@@ -43,6 +43,12 @@
   color: var(--trajectory-muted);
   border-bottom: 1px solid var(--trajectory-faint);
 }
+.trajectory-header .trajectory-brand {
+  color: var(--text);
+}
+.trajectory-brand svg > rect {
+  fill: transparent;
+}
 .trajectory-brand {
   display: flex;
   align-items: center;
