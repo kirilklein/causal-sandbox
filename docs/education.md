@@ -9,18 +9,16 @@ learner’s saved activity. The outline at `?lesson=learn` opens every module.
 Placement recommends a starting module and preserves its existing topic-level
 feedback. Returning to a standalone topic keeps the course bookmark.
 
-| Module | Required decision | Design budget |
-| --- | --- | ---: |
-| 1. Define the treatment effect | Predict from the observed trajectory, reveal the missing outcome, run a randomized trial and specify the day-12 population contrast. | 30 min |
-| 2. Explain a misleading difference | Change assignment on the same patients. Inspect severity, compare repeated-study distributions and explain why a precise comparison can be biased. | 40 min |
-| 3. Choose what to adjust for | Select variables on three proposed graphs and justify the set for the total effect. | 40 min |
-| 4. Estimate the effect | Inspect strata, calculate a standardized mean, reconstruct the population by weighting, then average model predictions and interpret the estimate. | 50 min |
-| 5. Decide when to trust the result | Inspect weak and absent support, reveal a hidden common cause and compare two outcome fits. Write the investigation you would request. | 45 min |
-| 6. Solve a new study | Define the job-training offer effect, defend a set, calculate a standardized employment difference and write a conclusion. | 35 min |
+| Module | Required decision |
+| --- | --- |
+| 1. Define the treatment effect | Predict from the observed trajectory, reveal the missing outcome, run a randomized trial and specify the day-12 population contrast. |
+| 2. Explain a misleading difference | Change assignment on the same patients. Inspect severity, compare repeated-study distributions and explain why a precise comparison can be biased. |
+| 3. Choose what to adjust for | Select variables on three proposed graphs and justify the set for the total effect. |
+| 4. Estimate the effect | Inspect strata, calculate a standardized mean, reconstruct the population by weighting, then average model predictions and interpret the estimate. |
+| 5. Decide when to trust the result | Inspect weak and absent support, reveal a hidden common cause and compare two outcome fits. Write the investigation you would request. |
+| 6. Solve a new study | Define the job-training offer effect, defend a set, calculate a standardized employment difference and write a conclusion. |
 
-The 240 required minutes are a design budget. Budget an additional 30–45 minutes
-for selected reading and 45–90 for optional experiments. The advanced library is
-open-ended. Time the required path, optional work and idle time separately before
+Time the required path, optional work and idle time separately before
 publishing a completion estimate. Observe first-time learners on physical iOS and
 Android phones as well as desktop. Ask them to explain their reasoning without
 coaching and return after closing the browser. Record where help was needed and

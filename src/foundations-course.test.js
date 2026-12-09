@@ -59,10 +59,6 @@ test("graph decisions and the job training estimate grade the intended contrasts
   assert.ok(!gradeAdjustment(collider.graph, "set:K").correct);
   assert.ok(gradeAdjustment(collider.graph, "none").correct);
   close(trainingResult().points, 16);
-  assert.equal(
-    modules.reduce((n, m) => n + m.minutes, 0),
-    240,
-  );
   assert.equal(moduleForTopic("ipw").id, "estimation");
 });
 test("job training applicants reproduce the counts and the simulator truth", () => {
