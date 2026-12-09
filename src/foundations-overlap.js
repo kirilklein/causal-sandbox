@@ -94,7 +94,8 @@ function scorePlot(mass, highCount) {
     <small>Chance of treatment</small><p class="ps-overlap">Exact score overlap <strong>${(sharedMass * 100).toFixed(0)}%</strong></p></figure>`;
 }
 export function overlapScene(count) {
-  return `<label for="support-count">Treated at severity 9 <strong id="support-count-label">${count} of 100</strong></label>
+  return `<p>To estimate the treatment effect, we need to compare treated and untreated patients at the same starting severity.</p>
+    <label class="support-count-label" for="support-count">Treated among the sickest patients <strong id="support-count-label">${count} of 100</strong></label>
     <p id="support-hint">Each step right treats one more of the sickest patients and one fewer of the mildest.</p>
     <input id="support-count" type="range" min="50" max="100" step="1" value="${count}" aria-describedby="support-hint" aria-valuetext="${count} of 100 treated">
     <div class="pilot-axis"><span>Same chance at every severity</span><span>Strongest selection</span></div>
