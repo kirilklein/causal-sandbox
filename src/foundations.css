@@ -448,19 +448,40 @@
   font-weight: 600;
 }
 
-.patient-pilot .overlap-controls {
-  display: flex;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+#support-count-label {
+  float: right;
 }
-.patient-pilot .overlap-controls label {
-  border: 1px solid var(--border-strong);
-  border-radius: 0.5rem;
-  padding: 0.4rem 0.7rem;
+.overlap-result {
+  margin-top: 1rem;
 }
-.overlap-controls label:has(:checked) {
-  background: var(--accent-surface);
-  border-color: var(--accent);
+.overlap-gap span:first-child::before {
+  content: "● ";
+  color: var(--estimate);
+}
+.overlap-gap span:last-child::before {
+  content: "┃ ";
+}
+.overlap-gap-track {
+  position: relative;
+  height: 0.65rem;
+  background: var(--surface-subtle);
+  margin: 0.5rem 0;
+}
+.overlap-gap-track::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 3px solid var(--truth);
+}
+.overlap-gap-track i {
+  position: absolute;
+  top: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--estimate);
+  transform: translate(-50%, -50%);
 }
 .overlap-cohort,
 .overlap-means {
@@ -469,8 +490,9 @@
 }
 .overlap-people {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-columns: repeat(20, minmax(0, 1fr));
   font-size: clamp(1rem, 4vw, 2rem);
+  row-gap: 0.25rem;
   text-align: center;
   margin: 0.55rem 0;
 }

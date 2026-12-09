@@ -222,24 +222,29 @@ try {
         const panel = page.locator("#course-activity");
         if (module === "trust" && index === 0) {
           const result = panel.locator(".overlap-result");
-          await expect(result.locator(".overlap-person.arm-0")).toHaveCount(5);
-          await panel.getByLabel("9 of 10").check();
-          await expect(result.locator(".overlap-person.arm-0")).toHaveCount(1);
-          await panel.getByLabel("10 of 10").check();
-          await expect(result.locator(".overlap-person.arm-0")).toHaveCount(0);
+          const slider = panel.getByRole("slider");
+          const untreated = result.locator(".overlap-person.arm-0");
+          const gap = result.locator(".overlap-gap strong").first();
+          await expect(untreated).toHaveCount(50);
+          const initial = await gap.innerText();
+          await slider.focus();
+          await page.keyboard.press("End");
+          await page.keyboard.press("ArrowLeft");
+          await expect(untreated).toHaveCount(1);
+          const lastGap = await gap.innerText();
+          expect(lastGap).not.toBe(initial);
+          await page.keyboard.press("ArrowRight");
+          await expect(untreated).toHaveCount(0);
+          await expect(gap).toHaveText("Unavailable");
           await expect(result).toContainText("No untreated patients");
-          await expect(result.locator(".overlap-gap")).toContainText(
-            "Unavailable",
-          );
           await expect(result.locator(".overlap-gap")).toContainText(
             "True effect +12",
           );
           await page.reload();
-          await expect(panel.getByLabel("10 of 10")).toBeChecked();
-          await panel.getByLabel("9 of 10").check();
-          await expect(result.locator(".overlap-gap")).toContainText(
-            "Observed gap +12",
-          );
+          await expect(slider).toHaveValue("100");
+          await slider.focus();
+          await page.keyboard.press("ArrowLeft");
+          await expect(gap).toHaveText(lastGap);
           expect(await overflows()).toBe(false);
           await panel.locator("[data-next-activity]").click();
           continue;

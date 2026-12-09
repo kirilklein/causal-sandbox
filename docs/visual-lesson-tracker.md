@@ -4,7 +4,7 @@ Each activity leads with one action and one takeaway. Keep the mechanism, assump
 
 | Foundations activity | Status | What the learner changes and sees | Takeaway | Optional explanation |
 | --- | --- | --- | --- | --- |
-| Module 5 · Positivity and overlap | In review | Assign treatment to 5, 9 or all 10 patients at severity 9. The untreated mean disappears when the last untreated patient switches. | A within-severity comparison needs observations in both groups. | Distinguish weak overlap, an absent treatment option, and extrapolation. |
+| Module 5 · Positivity and overlap | In review | Slide from 50 to 100 treated in the same 100 patients at severity 9. Watch the observed gap move while the true effect stays fixed. The untreated mean disappears when the last untreated patient switches. | A within-severity comparison needs observations in both groups. | Distinguish weak overlap, an absent treatment option, and extrapolation. |
 | Module 5 · Hidden confounding | Planned next | Reveal frailty on the existing patient dots, then separately adjust for it. | Groups balanced on measured severity can still differ on a hidden cause. | Why revealing a variable and adjusting for it are different operations. |
 | Module 4 · Inverse probability weighting | Planned | Give the one untreated patient at severity 9 the weight required to represent that group. | A rare assignment gives an observation more influence. | How inverse probabilities determine weights and why large weights amplify noise. |
 | Module 4 · Standardization | Planned | Apply the same clinic severity mix to treated and untreated outcomes. | Comparing both treatments in one target population can change the pooled gap. | How target population shares enter each weighted average. |

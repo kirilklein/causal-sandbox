@@ -156,17 +156,22 @@ function render(focus = true) {
     : "";
   const overlap = step.experiment === "support";
   if (overlap || (module.id === "adjustment" && step.graph)) {
-    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${overlap ? overlapScene(r.setting || 0) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
     if (overlap) {
-      panel
-        .querySelector(".overlap-controls")
-        .addEventListener("change", (event) => {
-          r.setting = Number(event.target.value);
-          panel.querySelector(".overlap-result").innerHTML = overlapResult(
-            r.setting,
-          );
-          save();
-        });
+      const slider = panel.querySelector("#support-count");
+      slider.addEventListener("input", () => {
+        r.treatedCount = Number(slider.value);
+        slider.setAttribute(
+          "aria-valuetext",
+          `${r.treatedCount} of 100 treated`,
+        );
+        panel.querySelector("#support-count-label").textContent =
+          `${r.treatedCount} of 100`;
+        panel.querySelector(".overlap-result").innerHTML = overlapResult(
+          r.treatedCount,
+        );
+        save();
+      });
     } else {
       bindAdjustment(panel, r.graph, (choice) => {
         r.graph = choice;
