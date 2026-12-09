@@ -323,6 +323,9 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
+.adjustment-scene path[data-path] {
+  stroke-width: 2.8;
+}
 .adjustment-scene path.held-fixed-path {
   stroke-dasharray: 6 5;
   opacity: 0.5;
