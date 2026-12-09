@@ -16,7 +16,16 @@ const targetMeans = [0, 1].map((arm) =>
 const format = (value) => value.toFixed(2);
 const signed = (value) => (value >= 0 ? "+" : "−") + format(Math.abs(value));
 function means(values) {
-  return `<div class="pilot-means">${["Untreated", "Treated", "Difference"].map((label, i) => `<div><span>${label}</span><strong>${format([...values, values[1] - values[0]][i])}</strong></div>`).join("")}</div><small>Mean day-12 health, in points</small>`;
+  return `<div class="pilot-means">${[
+    ["Treated", format(values[1])],
+    ["Untreated", format(values[0])],
+    ["Difference", signed(values[1] - values[0])],
+  ]
+    .map(
+      ([label, value]) =>
+        `<div><span>${label}</span><strong>${value}</strong></div>`,
+    )
+    .join("")}</div><small>Mean day-12 health, in points</small>`;
 }
 export const settings = {
   predict: ["Nobody treated", "Everyone treated"],
