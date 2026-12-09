@@ -310,3 +310,52 @@
   background: var(--arm-1);
   border-color: var(--arm-1);
 }
+
+.patient-pilot .pilot-effects {
+  margin: 0 0 0.45rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface-subtle);
+}
+.pilot-effect-row {
+  padding-top: 0.6rem;
+}
+.pilot-effect-label,
+.pilot-effect-axis {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.pilot-effect-track {
+  position: relative;
+  height: 0.85rem;
+  margin: 0.25rem 0;
+  background: var(--surface);
+}
+.pilot-effect-track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  border-left: 1px solid var(--text-muted);
+}
+.pilot-effect-track i {
+  position: absolute;
+  height: 100%;
+  background: var(--estimate);
+}
+.pilot-effect-row.truth .pilot-effect-track i {
+  background: var(--truth);
+}
+.pilot-effect-axis {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.pilot-effect-axis span:nth-child(2) {
+  text-align: center;
+}
+.pilot-effect-axis span:last-child {
+  text-align: right;
+}

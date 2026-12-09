@@ -107,6 +107,24 @@ function experiment() {
     <div id="comparison" aria-live="polite"></div>
     <button class="primary" data-next>Test a larger sample →</button>`;
 }
+function effectBars(gap) {
+  // All assignment settings share a fixed, symmetric scale in health points.
+  const extent = 16;
+  const rows = [
+    ["Observed difference", gap, "observed"],
+    ["True effect", BENEFIT, "truth"],
+  ];
+  return `<figure class="pilot-effects"><figcaption>Effect on day-12 health (points)</figcaption>
+    ${rows
+      .map(
+        ([label, value, kind]) => `<div class="pilot-effect-row ${kind}">
+      <div class="pilot-effect-label"><span>${label}</span><strong>${signed(value)}</strong></div>
+      <div class="pilot-effect-track" aria-hidden="true"><i style="left:${50 + (Math.min(0, value) / extent) * 50}%;width:${(Math.abs(value) / extent) * 50}%"></i></div>
+    </div>`,
+      )
+      .join("")}
+    <div class="pilot-effect-axis" aria-hidden="true"><span>−16</span><span>0</span><span>+16</span></div></figure>`;
+}
 function updateComparison() {
   const patients = observedPatients(state.assignment / 100);
   for (const column of panel.querySelectorAll("[data-severity]")) {
@@ -132,7 +150,8 @@ function updateComparison() {
   panel.querySelector("#whole-sample").disabled = all;
   panel.querySelector("#comparison").innerHTML =
     `<h3>${all ? "All 100 patients" : "10 patients at severity " + state.severity} · day-12 health</h3>
-    <div class="pilot-means"><div><span>Treated mean</span><strong>${format(arms[1].mean)}</strong></div><div><span>Untreated mean</span><strong>${format(arms[0].mean)}</strong></div><div><span>Difference</span><strong>${signed(gap)}</strong></div></div>
+    ${effectBars(gap)}
+    <small>Observed means · Treated ${format(arms[1].mean)} · Untreated ${format(arms[0].mean)}</small>
     <p>${!all ? "At this severity, the gap matches the 12-point treatment effect." : state.assignment === 0 ? "Both groups have the same severity mix. Their mean difference matches the treatment effect." : "More of the filled dots are on the sicker side. Those patients would score lower even without treatment."}</p>`;
 }
 function repeatFigure(size) {

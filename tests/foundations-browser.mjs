@@ -95,7 +95,12 @@ try {
     }
     await expect(page).toHaveURL(/lesson=observed-difference/);
     await expect(page.locator(".sample-dot")).toHaveCount(100);
-    await expect(page.locator("#comparison")).toContainText("−2.93");
+    await expect(page.locator(".pilot-effect-row.truth")).toContainText(
+      "+12.00",
+    );
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "−2.93",
+    );
     const slider = page.locator("#assignment");
     if (width < 500) {
       await slider.tap({ position: { x: 8, y: 22 } });
@@ -103,7 +108,9 @@ try {
       await slider.focus();
       await page.keyboard.press("Home");
     }
-    await expect(page.locator("#comparison")).toContainText("+12.00");
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "+12.00",
+    );
     await page.getByRole("button", { name: /^Severity 9,/ }).click();
     await page.goto(new URL("?lesson=foundations-capstone", home).href);
     await expect(page.locator("#course-activity h2")).toBeVisible();
@@ -120,9 +127,13 @@ try {
     await page.locator("#assignment").focus();
     await page.keyboard.press("End");
     await expect(page.locator('[data-severity="9"] .arm-1')).toHaveCount(9);
-    await expect(page.locator("#comparison")).toContainText("+12.00");
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "+12.00",
+    );
     await page.getByRole("button", { name: "Compare all patients" }).click();
-    await expect(page.locator("#comparison")).toContainText("−2.93");
+    await expect(page.locator(".pilot-effect-row.observed")).toContainText(
+      "−2.93",
+    );
     const overflows = () =>
       page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(await overflows()).toBe(false);
