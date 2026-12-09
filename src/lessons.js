@@ -1,3 +1,4 @@
+import courseGuides from "./course-guides.html?raw";
 import { moduleForTopic, modules } from "./foundations-catalog.js";
 import { readPilot, pilotDestination } from "./foundations-progress.js";
 import { capture, campaignHref } from "./events.js";
@@ -352,9 +353,9 @@ function enterIntroduction(focus = true, animate = false) {
       <section class="intro-hero" aria-labelledby="intro-title">
         <div class="intro-copy"><p class="intro-kicker">Free interactive course</p>
           <h1 tabindex="-1" id="intro-title">Causal Inference Foundations</h1>
-          <p class="intro-context">Follow one patient study from question to conclusion. Choose a defensible comparison, estimate a treatment effect, and explain what your conclusion depends on.</p>
+          <p class="intro-context">Move a slider to change who gets treated. Watch the estimated treatment effect shift, then compare it with the known effect.</p>
           <p class="intro-audience">For anyone with basic statistics. No causal inference background needed.</p>
-          <a class="intro-opening primary" href="${campaignHref(import.meta.env.BASE_URL + primaryHref)}">${savedPilot.current || hasProgress ? "Continue" : "Start the course"} →</a>
+          <a class="intro-opening primary" href="${campaignHref(import.meta.env.BASE_URL + primaryHref)}">${savedPilot.current || hasProgress ? "Continue" : "Start lesson 1"} →</a>
           ${savedPilot.current || hasProgress ? `<p class="intro-audience">${modules.find((m) => m.href === primaryHref)?.title || modules[0].title} · Saved in this browser</p>` : ""}
           <p><a href="?lesson=learn">View all six modules</a> · <a href="?lesson=quiz">Find my starting point</a></p>
         </div>
@@ -367,6 +368,7 @@ function enterIntroduction(focus = true, animate = false) {
           <g class="intro-node intro-node-y"><circle cx="366" cy="240" r="34"/><text x="366" y="241">Y</text></g>
         </svg>
       </section>
+      ${courseGuides.replaceAll("%BASE_URL%", import.meta.env.BASE_URL)}
       <p class="intro-thread">To keep the intuition simple, the examples come from healthcare, the data I worked with during my PhD. The same ideas apply wherever we ask what an action caused, from marketing to economics.</p>
       <nav class="intro-paths" aria-label="Choose your way in">
         <a class="intro-path" href="${resumeStandalone ? lessonHref(resumeLesson) : campaignHref(`${import.meta.env.BASE_URL}?lesson=learn`)}" ${resumeStandalone ? `data-level="${resumeLesson[0]}"` : ""} aria-label="Learn">
