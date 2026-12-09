@@ -1,4 +1,5 @@
 import { observedPatients } from "./foundations-study.js";
+import { effectFigure } from "./foundations-effect.js";
 import { BENEFIT } from "./trajectory-model.js";
 import { selectedNodes } from "./adjustment-model.js";
 import { graphMarkup } from "./quiz-graph.js";
@@ -67,7 +68,6 @@ export function adjustmentScene(step) {
 export function paintAdjustment(root, step, choice) {
   const { estimate, count } = adjustmentResult(step.id, choice);
   const nodes = selectedNodes(choice);
-  const signed = (n) => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(2);
   const status =
     step.id === "collider"
       ? `${count} of 100 patients · ${nodes.includes("K") ? "registry only" : "whole sample"}`
@@ -103,15 +103,5 @@ export function paintAdjustment(root, step, choice) {
           ? "Both treatment groups now contribute the same mix of baseline severities."
           : "The treated group includes more severely ill patients.";
   root.querySelector(".adjustment-readout").innerHTML =
-    `<figure><figcaption>Effect on later health (points)</figcaption>${[
-      ["Estimated", estimate],
-      ["True total effect", BENEFIT],
-    ]
-      .map(
-        ([label, v]) =>
-          `<div class="adjustment-bar"><span>${label}</span><strong>${signed(v)}</strong><div aria-hidden="true"><i style="left:${50 + Math.min(v, 0) * 2.5}%;width:${Math.abs(v) * 2.5}%"></i></div></div>`,
-      )
-      .join(
-        "",
-      )}<div class="adjustment-axis" aria-hidden="true"><span>−20</span><span>0</span><span>+20</span></div></figure><p>${caption}</p>`;
+    effectFigure(estimate) + `<p>${caption}</p>`;
 }
