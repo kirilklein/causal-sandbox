@@ -230,7 +230,7 @@ export const activities = {
       experiment: "support",
       explanation: {
         summary: "Why does the estimate disappear?",
-        text: "The propensity score is the chance of treatment at a given severity. The plot shows the known assignment probabilities for ten equally sized severity groups. Each curve smooths one group’s ten discrete score locations to show its distribution. Smoothing can make the curves touch where no patients share an exact score. The overlap percentage sums the smaller of the two shares at each score: 100% means identical distributions. The adjusted estimate averages the ten within-severity gaps. Positivity requires both options to be possible at each severity. With one untreated patient, the comparison rests on that one outcome. In the last setting the rule treats everyone at severity 9. Predicting how those patients would do without treatment then requires extrapolating from other severities. The simulator still knows both potential outcomes.",
+        text: "Severity affects both treatment and health in this study. Overlap means that either treatment is possible across the range of severity we want to study. Exact patient pairs are unnecessary. Sparse groups give fragile comparisons. If a treatment is absent in part of the range, estimating an effect there requires extrapolation. Here we divide severity into ten groups (0 is mildest, 9 is sickest) and average their treatment differences. The curves smooth each arm’s propensity scores for display. The overlap percentage uses the exact scores.",
       },
     },
     {

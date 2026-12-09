@@ -87,16 +87,16 @@ function scorePlot(mass, highCount) {
     return `<g class="ps-density arm-${arm}"><path class="density-fill" d="${line} L308 115H28Z"/><path class="density-line" d="${line}"/></g>`;
   });
   return `<figure class="support-distribution"><figcaption>Propensity scores</figcaption><div class="overlap-key"><span>━ Treated</span><span>┄ Untreated</span></div>
-    <svg viewBox="0 0 326 140" role="img" aria-label="Smoothed densities of known treatment probabilities. Exact score overlap is ${Math.round(sharedMass * 100)} percent. At severity 9 the probability is ${highCount} percent.">
+    <svg viewBox="0 0 326 140" role="img" aria-label="Smoothed densities of known treatment probabilities. Exact score overlap is ${Math.round(sharedMass * 100)} percent. In the sickest group the probability is ${highCount} percent.">
     <text x="5" y="12">Density</text>
     ${[0, ymax].map((v) => `<path class="ps-grid" d="M28 ${115 - (86 * v) / ymax}H308"/><text x="21" y="${118 - (86 * v) / ymax}" text-anchor="end">${v}</text>`).join("")}
     ${curvesSvg.reverse().join("")}${[0, 0.25, 0.5, 0.75, 1].map((p) => `<text x="${28 + 280 * p}" y="132" text-anchor="middle">${p}</text>`).join("")}</svg>
     <small>Chance of treatment</small><p class="ps-overlap">Exact score overlap <strong>${(sharedMass * 100).toFixed(0)}%</strong></p></figure>`;
 }
 export function overlapScene(count) {
-  return `<p>To estimate the treatment effect, we need to compare treated and untreated patients at the same starting severity.</p>
+  return `<p>Think of 1,000 patients grouped from mildly to severely ill. To estimate an effect for everyone, we need enough treated and untreated patients across that range.</p>
     <label class="support-count-label" for="support-count">Treated among the sickest patients <strong id="support-count-label">${count} of 100</strong></label>
-    <p id="support-hint">Each step right treats one more of the sickest patients and one fewer of the mildest.</p>
+    <p id="support-hint">Move right to make sicker patients more likely to receive treatment.</p>
     <input id="support-count" type="range" min="50" max="100" step="1" value="${count}" aria-describedby="support-hint" aria-valuetext="${count} of 100 treated">
     <div class="pilot-axis"><span>Same chance at every severity</span><span>Strongest selection</span></div>
     <div class="overlap-result" aria-live="polite">${overlapResult(count)}</div>`;
@@ -119,9 +119,9 @@ export function overlapResult(count, patientsOpen = false) {
   return `<div class="support-comparison">${scorePlot(mass, count)}<section class="support-estimates"><h3>Treatment effect (health points)</h3>
     <div class="support-standardized"><span>Adjusted estimate</span><strong>${standardized === null ? "Unavailable" : signed(standardized)}</strong></div>
     <div class="support-truth"><span>True effect</span><strong>+${BENEFIT}</strong></div>
-    <small>Both groups present at ${supported} of 10 severities.</small></section></div>
-    <details class="support-patient-detail" ${patientsOpen ? "open" : ""}><summary>Inspect patients at severity 9</summary>
-    <figure class="overlap-cohort"><figcaption>One dot per patient</figcaption>
+    <small>Both treatments represented in ${supported} of 10 severity groups.</small></section></div>
+    <details class="support-patient-detail" ${patientsOpen ? "open" : ""}><summary>Inspect the sickest group</summary>
+    <figure class="overlap-cohort"><figcaption>The 100 sickest patients · one dot per patient</figcaption>
     <div class="overlap-people">${dots}</div>
     <div class="overlap-key"><span>● ${count} treated</span><span>○ ${remaining} untreated</span></div></figure>
     <div class="overlap-gap"><span>Observed gap <strong>${gap === null ? "Unavailable" : signed(gap)}</strong></span><span>True effect <strong>+${BENEFIT}</strong></span></div>
