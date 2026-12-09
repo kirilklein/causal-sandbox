@@ -341,10 +341,10 @@ function enterIntroduction(focus = true, animate = false) {
   const savedPilot = readPilot();
   const hasProgress =
     progress.completedLessons.length > 0 || progress.currentLesson;
-  const primaryHref =
-    !savedPilot.current && hasProgress
-      ? (moduleForTopic(resumeLesson[1]) || modules[0]).href
-      : pilotDestination(savedPilot);
+  const resumeStandalone = hasProgress && !savedPilot.current;
+  const primaryHref = resumeStandalone
+    ? (moduleForTopic(resumeLesson[1]) || modules[0]).href
+    : pilotDestination(savedPilot);
   app.innerHTML = `
     <header class="lesson-header introduction-header"><a class="brand" href="./" data-introduction>${icon}<span>Causal Sandbox</span></a>${themeControl()}</header>
     <main class="learning introduction${animate ? " introduction-arriving" : ""}">
@@ -369,9 +369,9 @@ function enterIntroduction(focus = true, animate = false) {
       </section>
       <p class="intro-thread">To keep the intuition simple, the examples come from healthcare, the data I worked with during my PhD. The same ideas apply wherever we ask what an action caused, from marketing to economics.</p>
       <nav class="intro-paths" aria-label="Choose your way in">
-        <a class="intro-path" href="${hasProgress ? lessonHref(resumeLesson) : campaignHref(`${import.meta.env.BASE_URL}?lesson=learn`)}" ${hasProgress ? `data-level="${resumeLesson[0]}"` : ""} aria-label="Learn">
+        <a class="intro-path" href="${resumeStandalone ? lessonHref(resumeLesson) : campaignHref(`${import.meta.env.BASE_URL}?lesson=learn`)}" ${resumeStandalone ? `data-level="${resumeLesson[0]}"` : ""} aria-label="Learn">
           <span class="intro-path-top"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M8 30h16V20h16V10h16"/><circle cx="8" cy="30" r="3"/><circle cx="56" cy="10" r="3"/></svg><span class="intro-path-arrow" aria-hidden="true">↗</span></span>
-          <h2>Learn</h2><p>Build your intuition through guided experiments, one concept at a time.</p><span class="intro-path-detail">${hasProgress ? `Continue with ${resumeLesson[2]}` : "Choose your starting point"} <span aria-hidden="true">→</span></span>
+          <h2>Learn</h2><p>Build your intuition through guided experiments, one concept at a time.</p><span class="intro-path-detail">${resumeStandalone ? `Continue with ${resumeLesson[2]}` : "Choose your starting point"} <span aria-hidden="true">→</span></span>
         </a>
         <a class="intro-path" href="?sandbox" aria-label="Explore">
           <span class="intro-path-top"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M6 10h52M6 30h52"/><circle cx="22" cy="10" r="5"/><circle cx="43" cy="30" r="5"/></svg><span class="intro-path-arrow" aria-hidden="true">↗</span></span>

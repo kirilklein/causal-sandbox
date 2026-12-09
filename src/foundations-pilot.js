@@ -335,5 +335,4 @@ panel.addEventListener("click", (event) => {
   persist();
   render();
 });
-persist();
 render(false);

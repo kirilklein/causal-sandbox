@@ -97,8 +97,11 @@ document.querySelector("#app").innerHTML =
     </section>
     ${
       courseOpening
-        ? `<div id="opening-prediction" class="opening-trial"><label for="patient-prediction">Does declining health after treatment show that treatment harmed this patient?</label>
-      <select id="patient-prediction"><option value="">Make a prediction</option><option value="harm">Yes, their health declined</option><option value="unknown">We need their health without treatment</option><option value="unsure">I’m unsure</option></select><p id="prediction-feedback" role="status"></p></div><section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
+        ? `<section id="opening-prediction" aria-labelledby="prediction-question"><h2 id="prediction-question">Does the decline show that treatment harmed this patient?</h2>
+      <p>Choose a prediction to reveal the other future.</p>
+      <button type="button" value="harm">Yes, the decline shows harm.<span aria-hidden="true">→</span></button>
+      <button type="button" value="unknown">We need to see what would happen without treatment.<span aria-hidden="true">→</span></button>
+      <button type="button" value="unsure">I’m unsure.<span aria-hidden="true">→</span></button></section><section id="opening-trial" class="opening-trial" hidden><h2>What would a randomized comparison show?</h2>
       <p>Give each of the 100 patients an independent coin flip for treatment. Predict how close the treated and untreated group difference will be to +12 points.</p>
       <button id="run-trial">Randomly assign treatment</button><p role="status" id="trial-result"></p><p id="trial-history" hidden></p>
       <fieldset id="target-answer"><legend>Which effect does this trial estimate?</legend>
@@ -109,10 +112,11 @@ document.querySelector("#app").innerHTML =
       <p id="target-feedback" role="status"></p>
       <button id="opening-next-locked" class="opening-next" disabled>Continue to module 2 →</button>
       <a id="opening-next" class="opening-next" href="${campaignHref(pilotUrl)}" hidden>Continue to module 2 →</a></section>
-      <p id="opening-save" role="status"></p><details class="opening-trial"><summary>Optional reading and practice</summary><p><a href="?lesson=randomization">Repeat a randomized experiment</a> · <a href="https://ctml.berkeley.edu/introduction-causal-inference">Berkeley Roadmap steps 0–2 and Lab 1B</a> · <a href="https://miguelhernan.org/whatifbook">What If, chapters 1–2</a></p></details>`
+      <p id="opening-save" role="status"></p>`
         : ""
     }
     <div class="trajectory-story"><p id="trajectory-reading"></p><nav class="trajectory-navigation" aria-label="Continue learning"><button id="trajectory-back" aria-label="Previous scene">←</button><button id="trajectory-next"></button>${courseOpening ? "" : `<a id="what-if-continue" href="${campaignHref("?lesson=randomization")}" hidden>Start with a randomized experiment →</a>`}</nav></div>
+    ${courseOpening ? `<details class="opening-trial"><summary>Optional reading and practice</summary><p><a href="?lesson=randomization">Repeat a randomized experiment</a> · <a href="https://ctml.berkeley.edu/introduction-causal-inference">Berkeley Roadmap steps 0–2 and Lab 1B</a> · <a href="https://miguelhernan.org/whatifbook">What If, chapters 1–2</a></p></details>` : ""}
     <footer class="trajectory-footnote"><span>FICTIONAL PATIENTS · COUNTERFACTUALS ARE KNOWN ONLY INSIDE THIS MODEL</span>
       <details><summary>What assumptions make this possible?</summary><p>We need well-defined treatment choices and outcomes that match those choices (consistency), both choices to be possible for the people we compare (positivity), and comparable groups with respect to their potential outcomes (exchangeability, possibly after adjustment). Here we also assume that treating one person does not change another person’s outcome.</p><p>Randomization supports comparability. In observational studies, we must justify which variables to adjust for and whether important common causes remain unmeasured. Averaging alone does not establish these conditions.</p><p>Under these conditions, population-average potential outcomes can be identified from observed data. Finite-sample estimates still have uncertainty. Predicting a person’s outcome does not recover their individual counterfactual.</p><a href="?lesson=assumptions">Explore these assumptions later →</a></details>
       <details><summary>About this fictional world</summary><p>The curves illustrate a health score over twelve days; they are not clinical predictions. Treatment begins on day 4 and adds 12 points by day 12. The ten people have different baseline severities, with fixed illustrative treatment assignments. Their individual effects are equal here only to keep the first comparison simple.</p><p>Both population plots retain the same ten people in the same order and use identical health scales. Hollow marks reveal simulator-known counterfactuals. Hiding them removes both their positions and values. The average effect shown is simulator truth, not an estimate fitted from observed data.</p></details>
@@ -124,7 +128,7 @@ const renderer = createTrajectoryRenderer($("trajectory-canvas"));
 
 function draw() {
   if (step >= 2) return;
-  renderer.draw(view);
+  renderer.draw(step === 1 ? { ...view, observedDay: 12 } : view);
   $("trajectory-frame-label").textContent =
     `DAY ${Math.floor(view.day)} / 12 · PATIENT 08`;
 }
@@ -135,10 +139,8 @@ function tick(now) {
   view.day =
     step === 0
       ? mix(0, 12, ease(0, 1, t))
-      : t < 0.25
-        ? mix(12, 4, ease(0, 0.25, t))
-        : mix(4, 12, ease(0.25, 1, t));
-  view.twins = step === 1 ? ease(0.2, 0.38, t) : 0;
+      : mix(4, 12, ease(300 / animation.duration, 1, t));
+  view.twins = step === 1 ? 1 : 0;
   draw();
   if (t < 1) frame = requestAnimationFrame(tick);
   else {
@@ -156,7 +158,7 @@ function replay() {
   $("trajectory-pause").hidden = motion.matches || step >= 2;
   view = { ...view, step, day: 12, twins: Number(step === 1) };
   if (step >= 2 || motion.matches) return draw();
-  animation = { start: performance.now(), duration: step === 0 ? 4500 : 3500 };
+  animation = { start: performance.now(), duration: step === 0 ? 3200 : 2600 };
   frame = requestAnimationFrame(tick);
 }
 
@@ -199,7 +201,15 @@ function moveEndpoints(origins) {
   }
 }
 
+function syncPredictionControls() {
+  const locked = !prediction;
+  $("trajectory-next").disabled = locked;
+  for (const button of document.querySelectorAll("[data-chapter]"))
+    button.disabled = locked && button.dataset.chapter !== "0";
+}
+
 function enter(next, focus = true) {
+  if (courseOpening && !prediction) next = 0;
   finishPopulationTransition();
   let origins;
   if (step === 1 && next === 2 && !motion.matches) {
@@ -214,7 +224,7 @@ function enter(next, focus = true) {
   step = next;
   if (courseOpening) {
     $("opening-trial").hidden = step !== 3;
-    if (!savePilot({ current: "opening", openingStep: step })) {
+    if (focus && !savePilot({ current: "opening", openingStep: step })) {
       $("opening-save").textContent =
         "Progress is available for this visit. Browser storage is unavailable.";
     }
@@ -227,12 +237,12 @@ function enter(next, focus = true) {
       : scene.copy;
   $("trajectory-reading").textContent = scene.reading;
   $("trajectory-back").disabled = step === 0;
-  $("trajectory-next").hidden = step === 3;
+  $("trajectory-next").hidden = step === 3 || (courseOpening && step === 0);
   $("trajectory-next").textContent = `${scene.action || ""} →`;
   if (!courseOpening) $("what-if-continue").hidden = step !== 3;
   if (courseOpening) {
     $("opening-prediction").hidden = step !== 0;
-    $("trajectory-next").disabled = step === 0 && !prediction;
+    syncPredictionControls();
   }
   $("trajectory-untreated").hidden = step === 0;
   $("what-if-ghost").hidden = step === 0 || step === 3;
@@ -253,6 +263,11 @@ function enter(next, focus = true) {
     else button.removeAttribute("aria-current");
   });
   renderer.resize();
+  if (courseOpening && step === 1 && focus)
+    $("trajectory-canvas").scrollIntoView({
+      block: "center",
+      behavior: "instant",
+    });
   replay();
   if (focus) $("trajectory-heading").focus({ preventScroll: true });
   if (origins) moveEndpoints(origins);
@@ -312,18 +327,19 @@ window.addEventListener("pageshow", (event) => {
     replay();
   }
 });
+const bookmark = openingSaved.openingStep;
+enter(Number.isInteger(bookmark) && scenes[bookmark] ? bookmark : 0, false);
 if (courseOpening) {
-  $("patient-prediction").value = prediction;
-  $("patient-prediction").addEventListener("change", (event) => {
-    prediction = event.target.value;
+  $("opening-prediction").addEventListener("click", (event) => {
+    const answer = event.target.closest("button");
+    if (!answer) return;
+    prediction = answer.value;
     savePilot({
+      current: "opening",
       openingPrediction: prediction,
       firstOpeningPrediction: readPilot().firstOpeningPrediction || prediction,
     });
-    $("prediction-feedback").textContent = prediction
-      ? "Reveal the patient’s other possible future to check your reasoning."
-      : "";
-    $("trajectory-next").disabled = !prediction;
+    enter(1);
   });
   const { randomizedPatients, observedComparison } =
     await import("./foundations-study.js");
@@ -359,6 +375,7 @@ if (courseOpening) {
   $("target-answer").addEventListener("change", (event) => {
     targetAnswer = event.target.value;
     savePilot({
+      current: "opening",
       targetAnswer,
       firstTargetAnswer: readPilot().firstTargetAnswer || targetAnswer,
     });
@@ -387,7 +404,7 @@ if (courseOpening) {
   $("run-trial").addEventListener("click", () => {
     trialNumber++;
     showTrial();
-    savePilot({ trialNumber });
+    savePilot({ current: "opening", trialNumber });
     updateTarget();
   });
   $("opening-next").addEventListener("click", () => {
@@ -397,5 +414,3 @@ if (courseOpening) {
 $("what-if-population").addEventListener("click", (event) => {
   event.target.closest(".what-if-person")?.focus();
 });
-const bookmark = openingSaved.openingStep;
-enter(Number.isInteger(bookmark) && scenes[bookmark] ? bookmark : 0, false);
