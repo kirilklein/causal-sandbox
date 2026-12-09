@@ -1,3 +1,4 @@
+import { estimatePreview } from "./adjustment-estimate.js";
 import { adjustmentMarkup, bindAdjustment } from "./adjustment-input.js";
 import {
   gradeAdjustment,
@@ -162,10 +163,22 @@ function renderResults() {
           : answer.choice === "unsure"
             ? "I’m not sure"
             : question.choices.find(([id]) => id === answer.choice)[1];
-        return `<details name="final-review"><summary>${index + 1}. ${question.title} · ${answer.correct ? "Correct" : answer.choice === "unsure" ? "Unsure" : "Review"}</summary><p><strong>Your first answer:</strong> ${label}</p>${setupMarkup(question)}${question.adjustment ? `<div class="quiz-diagram">${graphMarkup(question, { highlight: gradeAdjustment(question, answer.choice).path })}<dl class="quiz-facts">${question.facts.map(([id, label]) => `<div><dt>${id}</dt><dd>${label}</dd></div>`).join("")}</dl></div>` : ""}<p><strong>${question.prompt}</strong></p><p><strong>Correct answer:</strong> ${question.adjustment ? adjustmentSolutions(question) : question.choices.find(([id]) => id === question.answer)[1]}</p>${explanation(question, answer.choice)}${question.adjustment ? experimentLink(question, answer.choice) : ""}<button data-practice="${index}">Practice question ${index + 1}</button></details>`;
+        return `<details name="final-review"><summary>${index + 1}. ${question.title} · ${answer.correct ? "Correct" : answer.choice === "unsure" ? "Unsure" : "Review"}</summary><p><strong>Your first answer:</strong> ${label}</p>${setupMarkup(question)}${question.adjustment ? `<form data-explore="${index}">${adjustmentMarkup(question)}<div class="review-estimate" aria-live="polite"></div></form>` : ""}<p><strong>${question.prompt}</strong></p><p><strong>Correct answer:</strong> ${question.adjustment ? adjustmentSolutions(question) : question.choices.find(([id]) => id === question.answer)[1]}</p>${explanation(question, answer.choice)}${question.adjustment ? experimentLink(question, answer.choice) : ""}<button data-practice="${index}">Practice question ${index + 1}</button></details>`;
       })
       .join("")}</div>
     <nav class="lesson-actions" aria-label="After the quiz"><button id="final-restart">Start a new practice attempt</button><a href="${learningUrl("leaving-the-sandbox")}">Back to the recap</a><a class="primary" href="?sandbox">Explore scenarios ↗</a></nav></section>`;
+  for (const form of content.querySelectorAll("[data-explore]")) {
+    const question = finalQuestions[Number(form.dataset.explore)];
+    const initial = attempts.get(question.id).choice;
+    const update = estimatePreview(
+      question,
+      form.querySelector(".review-estimate"),
+    );
+    const selection = bindAdjustment(form, initial, (choice) =>
+      selection.highlight(update(choice)),
+    );
+    selection.highlight(update(initial));
+  }
   content.querySelectorAll("[data-practice]").forEach((button) =>
     button.addEventListener("click", () => {
       position = Number(button.dataset.practice);
