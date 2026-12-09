@@ -4,7 +4,11 @@ import { selectedNodes, gradeAdjustment } from "./adjustment-model.js";
 import "./adjustment-estimate.css";
 
 // Keep the patients fixed while the learner changes the variables in the model.
-export function estimatePreview(question, output) {
+export function estimatePreview(
+  question,
+  output,
+  { showDistance = false } = {},
+) {
   const { graph } = scenarioPreset(question);
   const { data, truth } = simulateGraph(graph);
   return (choice) => {
@@ -31,7 +35,11 @@ export function estimatePreview(question, output) {
         return `<div class="adjustment-estimate-row"><span>${label}</span><strong>${v.toFixed(2)}</strong><div aria-hidden="true"><i style="left:${50 + Math.min(0, pos)}%;width:${Math.abs(pos)}%"></i></div></div>`;
       })
       .join("");
-    output.innerHTML = `<figure class="adjustment-estimate"><figcaption>Same simulated sample · effect on outcome</figcaption>${bars}<div class="adjustment-estimate-axis"><span>−4</span><span>0</span><span>+4</span></div></figure><p>${assessment.message}</p>`;
+    const distance =
+      showDistance && Number.isFinite(estimate)
+        ? `<p>Distance from truth: <strong>${Math.abs(estimate - truth).toFixed(2)}</strong> outcome units.</p>`
+        : "";
+    output.innerHTML = `<figure class="adjustment-estimate"><figcaption>Same simulated sample · effect on outcome</figcaption>${bars}<div class="adjustment-estimate-axis"><span>−4</span><span>0</span><span>+4</span></div></figure>${distance}<p>${assessment.message}</p>`;
     return assessment.path;
   };
 }

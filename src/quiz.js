@@ -1,11 +1,7 @@
+import { estimatePreview } from "./adjustment-estimate.js";
 import { modules, moduleForTopic } from "./foundations-catalog.js";
 import { adjustmentMarkup, bindAdjustment } from "./adjustment-input.js";
-import {
-  adjustmentLabel,
-  adjustmentSolutions,
-  experimentUrl,
-  gradeAdjustment,
-} from "./adjustment-model.js";
+import { experimentUrl } from "./adjustment-model.js";
 import { graphMarkup } from "./quiz-graph.js";
 import { quizQuestions, unsureChoice } from "./quiz-questions.js";
 import {
@@ -260,17 +256,26 @@ function scoreSummary(answers) {
 
 function reviewMarkup(answer, index) {
   const question = questionById(answer.question);
-  const selected = question.adjustment
-    ? adjustmentLabel(answer.choice)
-    : answer.choice === unsureChoice.id
+  if (question.adjustment) {
+    return `<article class="quiz-answer-review" id="quiz-review-${question.id}" tabindex="-1" aria-labelledby="quiz-review-title-${question.id}" hidden>
+    <div class="quiz-review-heading"><h3 id="quiz-review-title-${question.id}">${question.facts.find(([id]) => id === "A")[1]} and ${question.facts.find(([id]) => id === "Y")[1].toLowerCase()}</h3><button type="button" data-close-review="${question.id}" aria-label="Close explanation for question ${index + 1}">Close</button></div>
+    <p>Select a variable to adjust for it. Select it again to remove it. The patients stay the same.</p>
+    <div class="adjustment-input" data-explore-question="${question.id}">
+      <div class="quiz-diagram">${graphMarkup(question, { interactive: true })}<dl class="quiz-facts">${question.facts.map(([id, label]) => `<div><dt>${id}</dt><dd>${label}</dd></div>`).join("")}</dl></div>
+      <p class="adjustment-summary"></p><div class="practice-estimate" aria-live="polite"></div>
+    </div>
+    <details class="quiz-assumptions"><summary>About this graph</summary><p>${question.explanation}</p><p>${question.assumptions}</p>${experimentLink(question, answer.choice)}<ul>${question.sources.map(({ citation, url }) => `<li><a href="${url}" target="_blank" rel="noopener">${citation}</a></li>`).join("")}</ul></details></article>`;
+  }
+  const selected =
+    answer.choice === unsureChoice.id
       ? unsureChoice.text
       : question.choices.find(({ id }) => id === answer.choice).text;
-  const correct = question.adjustment
-    ? adjustmentSolutions(question)
-    : question.choices.find(({ id }) => id === question.correct).text;
+  const correct = question.choices.find(
+    ({ id }) => id === question.correct,
+  ).text;
   return `<article class="quiz-answer-review" id="quiz-review-${question.id}" tabindex="-1" aria-labelledby="quiz-review-title-${question.id}" hidden><div class="quiz-review-heading"><h3 id="quiz-review-title-${question.id}">Question ${index + 1} · ${question.title}</h3><button type="button" data-close-review="${question.id}" aria-label="Close explanation for question ${index + 1}">Close</button></div>
     <p class="quiz-evidence">${answerStatus(answer)}</p>
-    <p><strong>Your answer:</strong> ${selected}</p>${isCorrect(answer) ? "" : `<p><strong>Best answer:</strong> ${correct}</p>`}<p>${question.explanation}</p>${question.adjustment ? experimentLink(question, answer.choice) : ""}
+    <p><strong>Your answer:</strong> ${selected}</p>${isCorrect(answer) ? "" : `<p><strong>Best answer:</strong> ${correct}</p>`}<p>${question.explanation}</p>
     <details class="quiz-source"><summary>Sources and question attribution</summary><p>${question.provenance}</p><ul>${question.sources.map(({ citation, url, section }) => `<li><a href="${url}" target="_blank" rel="noopener">${citation}</a> — ${section}.</li>`).join("")}</ul></details>
     <details><summary>Try this question again for practice</summary><p>This practice answer won’t change your suggested lessons.</p>
       ${questionSetup(question)}
@@ -367,22 +372,29 @@ function renderResults() {
         setReview(button.dataset.closeReview, false),
       ),
     );
+  for (const root of document.querySelectorAll("[data-explore-question]")) {
+    const question = questionById(root.dataset.exploreQuestion);
+    const first = state.answers.find((a) => a.question === question.id).choice;
+    const initial = first.startsWith("set:") ? first : null;
+    const update = estimatePreview(
+      question,
+      root.querySelector(".practice-estimate"),
+      { showDistance: true },
+    );
+    const selection = bindAdjustment(root, initial, (choice) =>
+      selection.highlight(update(choice)),
+    );
+    selection.highlight(update(initial));
+  }
   document.querySelectorAll(".quiz-practice").forEach((form) => {
     const question = questionById(form.dataset.question);
-    const selection = question.adjustment ? bindAdjustment(form) : null;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const choice = selection
-        ? selection.choice()
-        : form.querySelector("input:checked")?.value;
+      const choice = form.querySelector("input:checked")?.value;
       if (!choice) return;
-      const result = question.adjustment
-        ? gradeAdjustment(question, choice)
-        : { correct: choice === question.correct };
       const feedback = form.querySelector("[role=status]");
       feedback.hidden = false;
-      feedback.textContent = `${result.correct ? "That’s right. " : "Review the reasoning: "}${result.message || ""} ${question.explanation}`;
-      selection?.highlight(result.path);
+      feedback.textContent = `${choice === question.correct ? "That’s right." : "Review the reasoning:"} ${question.explanation}`;
     });
   });
   document.querySelector("#quiz-resume")?.addEventListener("click", () => {
