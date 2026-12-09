@@ -691,3 +691,33 @@
   fill: var(--arm-1);
   opacity: 0.6;
 }
+
+.weight-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+}
+.weight-patients {
+  margin: 1rem 0;
+}
+.weight-patients small {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+.weight-track {
+  display: flex;
+  height: 1rem;
+  margin: 0.25rem 0 0.65rem;
+  background: var(--surface-subtle);
+}
+.weight-track i {
+  box-sizing: border-box;
+  border-inline-end: 2px solid var(--surface);
+}
+.weight-track .arm-1 {
+  background: var(--arm-1);
+}
+.weight-track .arm-0 {
+  background: var(--arm-0);
+}

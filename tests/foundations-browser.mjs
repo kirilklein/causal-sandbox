@@ -189,7 +189,7 @@ try {
           { settings: [1], choice: 1 },
           { number: 66 },
           { settings: [1], choice: 1 },
-          { settings: [1], number: 10 },
+          { weight: true },
           {
             estimates: ["−2.93", "+12.00", "+12.00", "+12.00"],
             choice: 2,
@@ -300,6 +300,23 @@ try {
             }
           }
           expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
+        if (task.weight) {
+          const toggle = panel.getByRole("checkbox");
+          const estimate = panel.locator(".adjustment-bar strong").first();
+          await expect(estimate).toHaveText("−2.93");
+          await toggle.check();
+          await expect(estimate).toHaveText("+12.00");
+          await expect(panel.locator(".weight-patients")).toContainText(
+            "1 untreated · weight 10 each",
+          );
+          expect(await overflows()).toBe(false);
+          await page.reload();
+          await expect(toggle).toBeChecked();
+          await toggle.uncheck();
+          await expect(estimate).toHaveText("−2.93");
           await panel.locator("[data-next-activity]").click();
           continue;
         }

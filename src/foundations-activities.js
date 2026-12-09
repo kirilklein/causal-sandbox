@@ -197,15 +197,13 @@ export const activities = {
     },
     {
       id: "weight",
-      title: "Give rare assignments more representation",
-      text: "Inverse probability weighting (IPW) gives a patient a weight of one divided by the probability of receiving their actual treatment. These assignment shares are known in this teaching cohort. Reweight the observed patients and inspect the resulting group mix.",
+      title: "Give rare assignments more weight",
+      text: "Among the ten sickest patients, only one went untreated. Apply inverse probability weighting (IPW) to all 100 patients and watch that one patient’s contribution.",
       experiment: "weight",
-      prompt:
-        "One of ten patients at severity 9 is untreated. What weight does that patient receive?",
-      number: 10,
-      unit: "units of weight",
-      feedback:
-        "An untreated probability of 1/10 gives weight 10. The one observed untreated outcome represents ten patients at this severity in the weighted untreated arm.",
+      explanation: {
+        summary: "Why does one patient get a weight of ten?",
+        text: "Each patient’s weight is one divided by their chance of receiving the treatment they actually received. Among the sickest, that chance is 1 in 10 for untreated patients and 9 in 10 for treated patients. Weighting gives each severity group equal representation in the two arms.",
+      },
     },
     {
       id: "interpret",
