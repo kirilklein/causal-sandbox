@@ -334,3 +334,12 @@
   stroke: var(--error-mark);
   stroke-width: 4;
 }
+.adjustment-explanation {
+  margin: 1rem 0;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+.adjustment-explanation summary {
+  cursor: pointer;
+  font-weight: 600;
+}

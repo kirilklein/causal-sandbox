@@ -26,11 +26,17 @@ export function graphMarkup(
         const hidden = question.unmeasured?.includes(id);
         const selectable = interactive && !hidden && !["A", "Y"].includes(id);
         const label = question.facts?.find(([node]) => node === id)?.[1] || id;
-        const caption =
-          label === "Baseline severity"
-            ? `<tspan x="${x}">Baseline</tspan><tspan x="${x}" dy="16">severity</tspan>`
-            : label;
-        return `<g ${selectable ? `role="button" tabindex="0" aria-label="Adjust for ${id}: ${label}" aria-pressed="false" data-adjust-node="${id}"` : ""}>${selectable ? `<rect class="adjustment-hit" x="${x - 45}" y="${y - 45}" width="90" height="90" fill="transparent"/>` : ""}<circle cx="${x}" cy="${y}" r="27" ${hidden ? 'stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="5 4"' : ""} fill="var(--node-${id}, var(--node-C))"/><text x="${x}" y="${y}">${id}</text>${showLabels ? `<text class="node-caption" x="${x}" y="${y + (y > 210 ? -42 : 40)}">${caption}</text>` : ""}</g>`;
+        const words = label.split(" ");
+        const lines =
+          label.length >= 13 && words.length === 2 ? words : [label];
+        const above = hidden || (id === "M" && y > 210);
+        const captionY = above ? y - 40 - 16 * (lines.length - 1) : y + 40;
+        const caption = lines
+          .map(
+            (line, i) => `<tspan x="${x}" dy="${i ? 16 : 0}">${line}</tspan>`,
+          )
+          .join("");
+        return `<g ${selectable ? `role="button" tabindex="0" aria-label="Adjust for ${id}: ${label}" aria-pressed="false" data-adjust-node="${id}"` : ""}>${selectable ? `<rect class="adjustment-hit" x="${x - 45}" y="${y - 45}" width="90" height="90" fill="transparent"/>` : ""}<circle cx="${x}" cy="${y}" r="27" ${hidden ? 'stroke="var(--text-secondary)" stroke-width="2" stroke-dasharray="5 4"' : ""} fill="var(--node-${id}, var(--node-C))"/><text x="${x}" y="${y}">${id}</text>${showLabels ? `<text class="node-caption" x="${x}" y="${captionY}">${caption}</text>` : ""}</g>`;
       })
       .join("")}</svg></figure>`;
 }

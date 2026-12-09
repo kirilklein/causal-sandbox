@@ -224,6 +224,13 @@ try {
       await expect(page).toHaveURL(new RegExp("lesson=foundations-" + module));
       for (const [index, task] of steps.entries()) {
         const panel = page.locator("#course-activity");
+        if (module === "adjustment") {
+          const note = panel.locator(".adjustment-explanation");
+          await expect(note.locator("p")).toBeHidden();
+          await note.locator("summary").focus();
+          await page.keyboard.press("Enter");
+          await expect(note.locator("p")).toBeVisible();
+        }
         if (module === "adjustment" && task.graph) {
           const output = panel.locator(".adjustment-bar strong").first();
           const toggle = (id) =>
