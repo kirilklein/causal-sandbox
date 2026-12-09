@@ -1,3 +1,4 @@
+import { effectFigure } from "./foundations-effect.js";
 import { observedPatients, observedComparison } from "./foundations-study.js";
 import {
   weightPatients,
@@ -31,7 +32,6 @@ export const settings = {
   predict: ["Nobody treated", "Everyone treated"],
   within: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
   standardize: ["Observed arm mix", "All 100 patients"],
-  weight: ["Original counts", "Inverse probability weights"],
   support: ["Equal shares", "Weak overlap", "Missing untreated group"],
   hidden: [
     "Measured severity only",
@@ -43,7 +43,6 @@ const labels = {
   predict: "Set treatment for prediction",
   within: "Baseline severity",
   standardize: "Severity mix for averaging",
-  weight: "Contribution per patient",
   support: "Assignment at high severity",
   hidden: "Available adjustment",
   curve: "Outcome model",
@@ -51,17 +50,6 @@ const labels = {
 export function experimentControl(id, index, severity = 9) {
   if (!settings[id]) return "";
   return `<label for="course-setting">${labels[id]}</label><select id="course-setting">${settings[id].map((label, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${label}</option>`).join("")}</select>${id === "curve" ? `<label for="inspect-fit">Inspect severity</label><select id="inspect-fit">${strata.map((_, i) => `<option value="${i}" ${i === severity ? "selected" : ""}>${i}</option>`).join("")}</select>` : ""}`;
-}
-function distribution(weighted) {
-  return (
-    [1, 0]
-      .map(
-        (a) =>
-          `<div class="pilot-strip"><span>${a ? "Treated" : "Untreated"}</span><div class="pilot-bars" aria-hidden="true">${strata.map((cell) => `<i class="arm-${a}" style="height:${(weighted ? 10 : cell[a].count) * 10}%"></i>`).join("")}</div></div>`,
-      )
-      .join("") +
-    '<div class="pilot-axis"><span>Milder</span><span>More severe</span></div>'
-  );
 }
 function fitPlot(points, severity) {
   const x = (i) => 32 + i * 26,
@@ -92,14 +80,21 @@ export function experimentResult(id, setting, severity = 9) {
           : "<p>The treated mean puts more weight on severe patients. The untreated mean puts more weight on mild patients.</p>")
       );
     case "weight": {
-      const weights = weightPatients(patients);
-      return (
-        distribution(setting) +
-        means(setting ? weights.means : arms.map((a) => a.mean)) +
-        (setting
-          ? "<p>Both weighted arms have total weight 100, with 10 units per severity. These are contributions from the original patients.</p>"
-          : "<p>Each bar counts the patients in one arm at a given severity. Each arm contains 50 patients.</p>")
-      );
+      const sickest = strata.at(-1);
+      const total = sickest[0].count + sickest[1].count;
+      const estimate = setting
+        ? weightPatients(patients).effect
+        : arms[1].mean - arms[0].mean;
+      return `<figure class="weight-patients"><figcaption>The ${total} sickest patients</figcaption><small>One block per patient. Width shows how much their outcome counts.</small>
+        ${[1, 0]
+          .map((arm) => {
+            const count = sickest[arm].count;
+            const weight = setting ? total / count : 1;
+            return `<div><strong>${count} ${arm ? "treated" : "untreated"}</strong> · weight ${Number(weight.toFixed(2))} each</div><div class="weight-track" aria-hidden="true">${Array.from({ length: count }, () => `<i class="arm-${arm}" style="width:${(100 * weight) / total}%"></i>`).join("")}</div>`;
+          })
+          .join("")}</figure>
+        <div class="adjustment-readout">${effectFigure(estimate, "Effect across all 100 patients (health points)")}</div>
+        <p>${setting ? "The lone untreated patient now carries the same total weight as the nine treated patients in this group." : "The sickest patients contribute mostly to the treated average."}</p>`;
     }
     case "support": {
       const rows = supportStudy(["balanced", "weak", "empty"][setting]),
