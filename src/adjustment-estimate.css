@@ -1,0 +1,38 @@
+.adjustment-estimate {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface-subtle);
+}
+.adjustment-estimate-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.adjustment-estimate-row div {
+  position: relative;
+  grid-column: 1/-1;
+  background: var(--surface);
+  height: 0.65rem;
+}
+.adjustment-estimate-row div::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 1px solid var(--text-secondary);
+}
+.adjustment-estimate-row i {
+  position: absolute;
+  height: 100%;
+  background: var(--estimate);
+}
+.adjustment-estimate-row:nth-last-child(2) i {
+  background: var(--truth);
+}
+.adjustment-estimate-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
