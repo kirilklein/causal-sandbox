@@ -1,3 +1,4 @@
+import { overlapScene, overlapResult } from "./foundations-overlap.js";
 import { adjustmentScene, paintAdjustment } from "./foundations-adjustment.js";
 import { verdict } from "./foundations-verdict.js";
 import { learningFrame, learningUrl } from "./learning.js";
@@ -153,14 +154,27 @@ function render(focus = true) {
   const explanation = step.explanation
     ? `<details class="adjustment-explanation"><summary>${step.explanation.summary}</summary><p>${step.explanation.text}</p></details>`
     : "";
-  if (module.id === "adjustment" && step.graph) {
-    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
-    bindAdjustment(panel, r.graph, (choice) => {
-      r.graph = choice;
-      paintAdjustment(panel, step, choice);
-      save();
-    });
-    paintAdjustment(panel, step, r.graph);
+  const overlap = step.experiment === "support";
+  if (overlap || (module.id === "adjustment" && step.graph)) {
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${overlap ? overlapScene(r.setting || 0) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    if (overlap) {
+      panel
+        .querySelector(".overlap-controls")
+        .addEventListener("change", (event) => {
+          r.setting = Number(event.target.value);
+          panel.querySelector(".overlap-result").innerHTML = overlapResult(
+            r.setting,
+          );
+          save();
+        });
+    } else {
+      bindAdjustment(panel, r.graph, (choice) => {
+        r.graph = choice;
+        paintAdjustment(panel, step, choice);
+        save();
+      });
+      paintAdjustment(panel, step, r.graph);
+    }
     panel
       .querySelector("[data-next-activity]")
       .addEventListener("click", () => {
@@ -296,9 +310,7 @@ function render(focus = true) {
     event.preventDefault();
     if (!explored(step.experiment, r.seen)) {
       feedback.textContent =
-        step.experiment === "support"
-          ? "Compare all three assignment settings first."
-          : "Try a second setting and compare the result first.";
+        "Try a second setting and compare the result first.";
       return;
     }
     if (step.graph && !validAdjustmentChoice(step.graph, r.graph)) {

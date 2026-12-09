@@ -226,18 +226,12 @@ export const activities = {
   trust: [
     {
       id: "support",
-      title: "Look for the missing comparison",
-      text: "Keep the 100 patients and their possible outcomes fixed. Move from equal assignment to weak overlap and then remove the untreated option at the highest severity.",
+      title: "Positivity and overlap",
       experiment: "support",
-      prompt: "What can you report when nobody at severity 9 is untreated?",
-      choices: [
-        "Use a weight of zero for that group.",
-        "The full-population comparison needs extrapolation. A supported subgroup would answer a narrower question.",
-        "Use more precise measurements of those already treated.",
-      ],
-      correct: 1,
-      feedback:
-        "Counts reveal the support gap. A fitted model can return a number, but that missing group mean would depend on model assumptions.",
+      explanation: {
+        summary: "Why does the estimate disappear?",
+        text: "Positivity means that each treatment option is possible at every severity in the target population. With one untreated patient, the comparison rests on that one outcome. In the last setting the rule treats everyone at severity 9. Predicting how those patients would do without treatment then requires extrapolating from other severities. The simulator still knows both potential outcomes.",
+      },
     },
     {
       id: "hidden",

@@ -220,6 +220,30 @@ try {
       await expect(page).toHaveURL(new RegExp("lesson=foundations-" + module));
       for (const [index, task] of steps.entries()) {
         const panel = page.locator("#course-activity");
+        if (module === "trust" && index === 0) {
+          const result = panel.locator(".overlap-result");
+          await expect(result.locator(".overlap-person.arm-0")).toHaveCount(5);
+          await panel.getByLabel("9 of 10").check();
+          await expect(result.locator(".overlap-person.arm-0")).toHaveCount(1);
+          await panel.getByLabel("10 of 10").check();
+          await expect(result.locator(".overlap-person.arm-0")).toHaveCount(0);
+          await expect(result).toContainText("No untreated patients");
+          await expect(result.locator(".overlap-gap")).toContainText(
+            "Unavailable",
+          );
+          await expect(result.locator(".overlap-gap")).toContainText(
+            "True effect +12",
+          );
+          await page.reload();
+          await expect(panel.getByLabel("10 of 10")).toBeChecked();
+          await panel.getByLabel("9 of 10").check();
+          await expect(result.locator(".overlap-gap")).toContainText(
+            "Observed gap +12",
+          );
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
         if (module === "adjustment") {
           const note = panel.locator(".adjustment-explanation");
           await expect(note.locator("p")).toBeHidden();

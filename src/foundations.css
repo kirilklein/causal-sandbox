@@ -447,3 +447,90 @@
   cursor: pointer;
   font-weight: 600;
 }
+
+.patient-pilot .overlap-controls {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.patient-pilot .overlap-controls label {
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.7rem;
+}
+.overlap-controls label:has(:checked) {
+  background: var(--accent-surface);
+  border-color: var(--accent);
+}
+.overlap-cohort,
+.overlap-means {
+  padding: 1rem;
+  background: var(--surface-subtle);
+}
+.overlap-people {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  font-size: clamp(1rem, 4vw, 2rem);
+  text-align: center;
+  margin: 0.55rem 0;
+}
+.overlap-person {
+  display: block;
+  justify-self: center;
+  width: clamp(0.65rem, 2.4vw, 1.1rem);
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0;
+}
+.overlap-person.arm-1 {
+  background: var(--arm-1);
+}
+.overlap-person.arm-1,
+.overlap-key span:first-child {
+  color: var(--arm-1);
+}
+.overlap-person.arm-0,
+.overlap-key span:last-child {
+  color: var(--arm-0);
+}
+.overlap-key,
+.overlap-gap {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.overlap-means h3 {
+  margin: 0 0 0.45rem;
+}
+.overlap-arm {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+}
+.overlap-bar {
+  height: 0.7rem;
+  background: var(--surface);
+}
+.overlap-bar i {
+  display: block;
+  height: 100%;
+  background: var(--arm-1);
+}
+.overlap-bar.arm-0 i {
+  background: var(--arm-0);
+}
+.overlap-missing {
+  grid-column: 2/-1;
+  color: var(--text-secondary);
+}
+.overlap-gap {
+  margin-top: 0.7rem;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.overlap-gap span:last-child {
+  color: var(--truth);
+}
