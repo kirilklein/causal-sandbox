@@ -1,3 +1,4 @@
+import { adjustmentScene, paintAdjustment } from "./foundations-adjustment.js";
 import { verdict } from "./foundations-verdict.js";
 import { learningFrame, learningUrl } from "./learning.js";
 import { modules } from "./foundations-catalog.js";
@@ -149,6 +150,28 @@ function render(focus = true) {
     return;
   }
   const r = (records[step.id] ||= {});
+  const explanation = step.explanation
+    ? `<details class="adjustment-explanation"><summary>${step.explanation.summary}</summary><p>${step.explanation.text}</p></details>`
+    : "";
+  if (module.id === "adjustment" && step.graph) {
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    bindAdjustment(panel, r.graph, (choice) => {
+      r.graph = choice;
+      paintAdjustment(panel, step, choice);
+      save();
+    });
+    paintAdjustment(panel, step, r.graph);
+    panel
+      .querySelector("[data-next-activity]")
+      .addEventListener("click", () => {
+        position++;
+        if (position === steps.length) completeModule(module.id);
+        save();
+        render();
+      });
+    if (focus) panel.querySelector("h2").focus();
+    return;
+  }
   const control = experimentControl(
     step.experiment,
     r.setting || 0,
@@ -163,7 +186,7 @@ function render(focus = true) {
     .join("");
   const nextLabel =
     position === steps.length - 1 ? "Finish module" : "Next activity";
-  panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}${deferred() ? " · Feedback appears after you commit your study." : ""}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>
+  panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}${deferred() ? " · Feedback appears after you commit your study." : ""}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>${explanation}
  ${control}<div id="course-result" aria-live="polite">${experimentResult(step.experiment, r.setting || 0, r.severity)}</div>
  <form${step.graph ? ' class="course-graph-form"' : ""}>${step.graph ? adjustmentMarkup(step.graph) : ""}<div class="course-decision"><fieldset><legend>${step.prompt}</legend>${options ?? `<label><input type="number" name="number" step="any" required value="${escapeText(r.answer)}"> ${step.unit}</label>`}</fieldset>
  <div id="course-feedback" role="status"></div><div class="course-actions"><button class="primary" type="submit">${deferred() ? "Save decision" : "Check my decision"}</button>${deferred() ? "" : `<button type="button" data-next-activity>${nextLabel} →</button>`}

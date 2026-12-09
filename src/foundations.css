@@ -372,3 +372,78 @@
 .pilot-effect-axis span:last-child {
   text-align: right;
 }
+
+.adjustment-scene .quiz-figure {
+  margin: 0 auto;
+  max-width: 31rem;
+}
+.adjustment-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.adjustment-scene svg .node-caption {
+  font: 13px system-ui;
+  fill: var(--text);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.adjustment-readout figure {
+  padding: 0.75rem 1rem;
+  background: var(--surface-subtle);
+}
+.adjustment-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.adjustment-bar div {
+  position: relative;
+  grid-column: 1/-1;
+  background: var(--surface);
+  height: 0.65rem;
+}
+.adjustment-bar div::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 1px solid var(--text-secondary);
+}
+.adjustment-bar i {
+  position: absolute;
+  height: 100%;
+  background: var(--estimate);
+}
+.adjustment-bar:nth-last-child(2) i {
+  background: var(--truth);
+}
+.adjustment-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.adjustment-scene path[data-path] {
+  stroke-width: 2.8;
+}
+.adjustment-scene path.held-fixed-path {
+  stroke-dasharray: 6 5;
+  opacity: 0.5;
+}
+.adjustment-scene path.registry-path {
+  stroke: var(--error-mark);
+  stroke-width: 4;
+}
+.adjustment-explanation {
+  margin: 1rem 0;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+.adjustment-explanation summary {
+  cursor: pointer;
+  font-weight: 600;
+}
