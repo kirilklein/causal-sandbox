@@ -185,9 +185,9 @@ function legend(ctx, seconds) {
   text(ctx, "Counterfactual", 1167, y, 17, alpha * 0.65, { align: "left" });
 }
 
-export function renderFilm(canvas, seconds) {
+export function renderFilm(canvas, seconds, shortCut = false) {
   const playback = seconds;
-  seconds = sceneTime(seconds);
+  seconds = sceneTime(shortCut ? Math.min(16.5, 2 + seconds * 2.25) : seconds);
   const ctx = canvas.getContext("2d");
   ctx.save();
   ctx.scale(canvas.width / 1920, canvas.height / 1080);
@@ -279,6 +279,26 @@ export function renderFilm(canvas, seconds) {
   particles.sort((a, b) => b.p.depth - a.p.depth);
   for (const particle of particles)
     sphere(ctx, particle.p, particle.color, particle.opacity, particle.ghost);
+
+  if (shortCut) {
+    const title =
+      playback < 2
+        ? "One patient, two possible futures."
+        : playback < 6
+          ? "Only one path is observed."
+          : "The gap is the treatment effect.";
+    const caption =
+      playback < 2
+        ? "At treatment, the paths begin to split."
+        : playback < 6
+          ? "The dashed path shows the counterfactual."
+          : "Treated outcome minus untreated outcome, for the same patient.";
+    text(ctx, title, 960, 200, 74, 1, { serif: true });
+    text(ctx, caption, 960, 915, 45, 0.94);
+    legend(ctx, 12);
+    ctx.restore();
+    return;
+  }
 
   text(ctx, "CAUSAL SANDBOX", 76, 72, 16, 0.83, {
     align: "left",
