@@ -288,5 +288,4 @@ panel.addEventListener("click", (event) => {
     render();
   }
 });
-save();
 render(false);
