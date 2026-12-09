@@ -159,6 +159,14 @@ try {
   await expect(
     page.locator(".final-quiz-review > details").first(),
   ).toContainText("Your first answer: Adjust for C, M");
+  const review = page.locator('[data-explore="0"]');
+  const estimate = review.locator(".review-estimate strong").first();
+  const firstEstimate = await estimate.innerText();
+  await review.locator('[data-adjust-node="M"]').click();
+  await expect(estimate).not.toHaveText(firstEstimate);
+  await expect(page.locator(".quiz-summary h2")).toHaveText(
+    "Your results: 10/12",
+  );
   await page.locator('[data-practice="0"]').click();
   await select("set:C");
   await page.locator("#final-submit").click();
