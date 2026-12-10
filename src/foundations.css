@@ -448,6 +448,250 @@
   font-weight: 600;
 }
 
+.support-count-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+#support-count-label {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.overlap-result {
+  margin-top: 1rem;
+}
+.overlap-gap span:first-child::before {
+  content: "● ";
+  color: var(--estimate);
+}
+.overlap-gap span:last-child::before {
+  content: "┃ ";
+}
+.overlap-gap-track {
+  position: relative;
+  height: 0.65rem;
+  background: var(--surface-subtle);
+  margin: 0.5rem 0;
+}
+.overlap-gap-track::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 3px solid var(--truth);
+}
+.overlap-gap-track i {
+  position: absolute;
+  top: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--estimate);
+  transform: translate(-50%, -50%);
+}
+.overlap-cohort,
+.overlap-means {
+  padding: 1rem;
+  background: var(--surface-subtle);
+}
+.overlap-people {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  font-size: clamp(1rem, 4vw, 2rem);
+  row-gap: 0.25rem;
+  text-align: center;
+  margin: 0.55rem 0;
+}
+.overlap-person {
+  display: block;
+  justify-self: center;
+  width: clamp(0.65rem, 2.4vw, 1.1rem);
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0;
+}
+.overlap-person.arm-1 {
+  background: var(--arm-1);
+}
+.overlap-person.arm-1,
+.overlap-key span:first-child {
+  color: var(--arm-1);
+}
+.overlap-person.arm-0,
+.overlap-key span:last-child {
+  color: var(--arm-0);
+}
+.overlap-key,
+.overlap-gap {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.overlap-means h3 {
+  margin: 0 0 0.45rem;
+}
+.overlap-arm {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+}
+.overlap-bar {
+  height: 0.7rem;
+  background: var(--surface);
+}
+.overlap-bar i {
+  display: block;
+  height: 100%;
+  background: var(--arm-1);
+}
+.overlap-bar.arm-0 i {
+  background: var(--arm-0);
+}
+.overlap-missing {
+  grid-column: 2/-1;
+  color: var(--text-secondary);
+}
+.overlap-gap {
+  margin-top: 0.7rem;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.overlap-gap span:last-child {
+  color: var(--truth);
+}
+.support-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.8rem;
+  margin-block: 0.8rem;
+}
+.patient-pilot .support-distribution,
+.support-estimates {
+  margin: 0;
+  padding: 0.85rem;
+  background: var(--surface-subtle);
+  min-width: 0;
+}
+.support-distribution svg {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.support-distribution svg text {
+  font: 10px system-ui;
+  fill: var(--text-secondary);
+}
+.ps-grid {
+  stroke: var(--border-strong);
+}
+.ps-density {
+  color: var(--arm-0);
+}
+.ps-density.arm-1 {
+  color: var(--arm-1);
+}
+.density-fill {
+  fill: currentColor;
+  fill-opacity: 0.13;
+}
+.density-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.ps-density.arm-0 .density-line {
+  stroke-dasharray: 5 3;
+}
+.support-estimates h3 {
+  margin-top: 0;
+}
+.support-estimates .overlap-gap-track {
+  background: var(--surface);
+}
+.support-standardized {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border-top: 1px solid var(--border-strong);
+  padding-top: 0.65rem;
+  margin-bottom: 0.3rem;
+}
+
+.course-activity:has(.support-comparison) {
+  max-width: none;
+}
+.ps-overlap {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0;
+}
+
+.support-truth {
+  display: flex;
+  justify-content: space-between;
+  color: var(--truth);
+  margin-bottom: 0.5rem;
+}
+.support-patient-detail summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.support-patient-detail[open] summary {
+  margin-bottom: 0.6rem;
+}
+@media (max-width: 40rem) {
+  .support-comparison {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .support-distribution svg text {
+    font-size: 12px;
+  }
+  .support-estimates {
+    border-top: 1px solid var(--border-strong);
+  }
+  .support-estimates h3 {
+    margin-bottom: 0.3rem;
+  }
+  .support-standardized {
+    margin-top: 0;
+    padding-top: 0;
+    border: 0;
+  }
+}
+.patient-pilot .support-estimates {
+  align-self: start;
+  margin: 0;
+}
+.support-spread {
+  display: block;
+  width: 100%;
+  margin: 0.3rem 0;
+}
+.support-spread text {
+  font: 12px system-ui;
+  fill: var(--text-secondary);
+}
+.spread-axis {
+  stroke: var(--border-strong);
+}
+.spread-truth {
+  stroke: var(--truth);
+  stroke-width: 2;
+}
+.spread-current {
+  fill: var(--text);
+}
+.spread-draw {
+  fill: var(--arm-1);
+  opacity: 0.6;
+}
+
 .weight-switch {
   display: flex;
   align-items: center;

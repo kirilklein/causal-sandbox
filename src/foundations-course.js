@@ -1,3 +1,4 @@
+import { overlapScene, overlapResult } from "./foundations-overlap.js";
 import { adjustmentScene, paintAdjustment } from "./foundations-adjustment.js";
 import { verdict } from "./foundations-verdict.js";
 import { learningFrame, learningUrl } from "./learning.js";
@@ -150,17 +151,37 @@ function render(focus = true) {
     return;
   }
   const r = (records[step.id] ||= {});
-  const explanation = step.explanation
-    ? `<details class="adjustment-explanation"><summary>${step.explanation.summary}</summary><p>${step.explanation.text}</p></details>`
+  const note = step.explanation;
+  const explanation = note
+    ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}</details>`
     : "";
-  if (module.id === "adjustment" && step.graph) {
-    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
-    bindAdjustment(panel, r.graph, (choice) => {
-      r.graph = choice;
-      paintAdjustment(panel, step, choice);
-      save();
-    });
-    paintAdjustment(panel, step, r.graph);
+  const overlap = step.experiment === "support";
+  if (overlap || (module.id === "adjustment" && step.graph)) {
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    if (overlap) {
+      const slider = panel.querySelector("#support-count");
+      slider.addEventListener("input", () => {
+        r.treatedCount = Number(slider.value);
+        slider.setAttribute(
+          "aria-valuetext",
+          `${r.treatedCount} of 100 treated`,
+        );
+        panel.querySelector("#support-count-label").textContent =
+          `${r.treatedCount} of 100`;
+        panel.querySelector(".overlap-result").innerHTML = overlapResult(
+          r.treatedCount,
+          panel.querySelector(".support-patient-detail").open,
+        );
+        save();
+      });
+    } else {
+      bindAdjustment(panel, r.graph, (choice) => {
+        r.graph = choice;
+        paintAdjustment(panel, step, choice);
+        save();
+      });
+      paintAdjustment(panel, step, r.graph);
+    }
     panel
       .querySelector("[data-next-activity]")
       .addEventListener("click", () => {
@@ -319,9 +340,7 @@ function render(focus = true) {
     event.preventDefault();
     if (!explored(step.experiment, r.seen)) {
       feedback.textContent =
-        step.experiment === "support"
-          ? "Compare all three assignment settings first."
-          : "Try a second setting and compare the result first.";
+        "Try a second setting and compare the result first.";
       return;
     }
     if (step.graph && !validAdjustmentChoice(step.graph, r.graph)) {

@@ -2,7 +2,6 @@ import { effectFigure } from "./foundations-effect.js";
 import { observedPatients, observedComparison } from "./foundations-study.js";
 import {
   weightPatients,
-  supportStudy,
   hiddenStudy,
   curvedStudy,
   trainingGroups,
@@ -32,7 +31,6 @@ export const settings = {
   predict: ["Nobody treated", "Everyone treated"],
   within: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
   standardize: ["Observed arm mix", "All 100 patients"],
-  support: ["Equal shares", "Weak overlap", "Missing untreated group"],
   hidden: [
     "Measured severity only",
     "Reveal the hidden cause and adjust for it",
@@ -43,7 +41,6 @@ const labels = {
   predict: "Set treatment for prediction",
   within: "Baseline severity",
   standardize: "Severity mix for averaging",
-  support: "Assignment at high severity",
   hidden: "Available adjustment",
   curve: "Outcome model",
 };
@@ -96,12 +93,6 @@ export function experimentResult(id, setting, severity = 9) {
         <div class="adjustment-readout">${effectFigure(estimate, "Effect across all 100 patients (health points)")}</div>
         <p>${setting ? "The lone untreated patient now carries the same total weight as the nine treated patients in this group." : "The sickest patients contribute mostly to the treated average."}</p>`;
     }
-    case "support": {
-      const rows = supportStudy(["balanced", "weak", "empty"][setting]),
-        summary = observedComparison(rows),
-        weights = weightPatients(rows);
-      return `<div class="course-readout"><strong>Severity 9</strong><p>${summary.strata[9][1].count} treated · ${summary.strata[9][0].count} untreated</p>${weights ? `Largest weight: ${weights.maximum.toFixed(0)}. Standardized difference: ${format(summary.standardized)} points.` : "The untreated cell is empty. Its observed mean, and hence the full-population standardized difference, are unavailable."}</div>`;
-    }
     case "hidden": {
       const result = hiddenStudy();
       return `<div class="course-readout"><strong>Adjusted difference: ${format(setting ? result.withFrailty : result.adjusted)} points</strong><p>${setting ? "Half the patients are frail. Frailty lowers health by 20 points. Within each severity, four of five treated patients are frail versus one of five untreated. Comparing within both severity and frailty recovers the simulated effect." : "Each severity has five treated and five untreated patients. On measured severity the groups look perfectly balanced."}</p></div>`;
@@ -134,7 +125,5 @@ export function experimentResult(id, setting, severity = 9) {
 
 export function explored(id, seen = []) {
   if (!settings[id]) return true;
-  return id === "support"
-    ? [0, 1, 2].every((i) => seen.includes(i))
-    : seen.length >= 2;
+  return seen.length >= 2;
 }

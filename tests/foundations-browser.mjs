@@ -220,6 +220,55 @@ try {
       await expect(page).toHaveURL(new RegExp("lesson=foundations-" + module));
       for (const [index, task] of steps.entries()) {
         const panel = page.locator("#course-activity");
+        if (module === "trust" && index === 0) {
+          const result = panel.locator(".overlap-result");
+          const slider = panel.getByRole("slider");
+          const untreated = result.locator(".overlap-person.arm-0");
+          const gap = result.locator(".overlap-gap strong").first();
+          await expect(untreated).toHaveCount(50);
+          await expect(result.locator(".density-line")).toHaveCount(2);
+          const repeats = result.locator(".spread-draw");
+          await expect(repeats).toHaveCount(80);
+          const spread = () =>
+            repeats.evaluateAll((dots) => {
+              const xs = dots.map((dot) => Number(dot.getAttribute("cx")));
+              return Math.max(...xs) - Math.min(...xs);
+            });
+          const baselineSpread = await spread();
+          await expect(result.locator(".ps-overlap strong")).toHaveText("100%");
+          await expect(result.locator(".overlap-people")).toBeHidden();
+          await result.locator(".support-patient-detail summary").click();
+          const initial = await gap.innerText();
+          await slider.focus();
+          await page.keyboard.press("End");
+          await page.keyboard.press("ArrowLeft");
+          await expect(untreated).toHaveCount(1);
+          await expect(result.locator(".overlap-people")).toBeVisible();
+          expect(await spread()).toBeGreaterThan(baselineSpread);
+          const lastGap = await gap.innerText();
+          expect(lastGap).not.toBe(initial);
+          await page.keyboard.press("ArrowRight");
+          await expect(result.locator(".density-line")).toHaveCount(2);
+          await expect(result).toContainText("8 of 10 severity groups");
+          await expect(result.locator(".support-estimates h3")).toContainText(
+            "unavailable",
+          );
+          await expect(result.locator(".ps-overlap strong")).toHaveText("44%");
+          await expect(untreated).toHaveCount(0);
+          await expect(gap).toHaveText("Unavailable");
+          await expect(result).toContainText("No untreated patients");
+          await expect(result.locator(".overlap-gap")).toContainText(
+            "True effect +12",
+          );
+          await page.reload();
+          await expect(slider).toHaveValue("100");
+          await slider.focus();
+          await page.keyboard.press("ArrowLeft");
+          await expect(gap).toHaveText(lastGap);
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
         if (module === "adjustment") {
           const note = panel.locator(".adjustment-explanation");
           await expect(note.locator("p")).toBeHidden();

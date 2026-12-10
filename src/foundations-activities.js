@@ -224,18 +224,25 @@ export const activities = {
   trust: [
     {
       id: "support",
-      title: "Look for the missing comparison",
-      text: "Keep the 100 patients and their possible outcomes fixed. Move from equal assignment to weak overlap and then remove the untreated option at the highest severity.",
+      title: "Positivity and overlap",
       experiment: "support",
-      prompt: "What can you report when nobody at severity 9 is untreated?",
-      choices: [
-        "Use a weight of zero for that group.",
-        "The full-population comparison needs extrapolation. A supported subgroup would answer a narrower question.",
-        "Use more precise measurements of those already treated.",
-      ],
-      correct: 1,
-      feedback:
-        "Counts reveal the support gap. A fitted model can return a number, but that missing group mean would depend on model assumptions.",
+      explanation: {
+        summary: "How do I read these plots?",
+        sections: [
+          {
+            title: "Where do the groups overlap?",
+            text: "The curves show how likely treated and untreated patients were to receive treatment. The overlap percentage uses those probabilities before smoothing.",
+          },
+          {
+            title: "Why do the dots spread out?",
+            text: "Each dot averages the treated–untreated differences across ten severity groups. When a group has only a few untreated patients, which patients end up untreated matters more.",
+          },
+          {
+            title: "Why does the estimate disappear?",
+            text: "If everyone in a severity group gets the same treatment, its comparison is missing. To estimate the effect for everyone, we’d have to assume what would happen under the missing treatment.",
+          },
+        ],
+      },
     },
     {
       id: "hidden",
