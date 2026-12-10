@@ -10,9 +10,6 @@ import {
 
 const patients = observedPatients(1);
 const { arms, strata } = observedComparison(patients);
-const targetMeans = [0, 1].map((arm) =>
-  strata.reduce((total, cell) => total + cell[arm].mean / strata.length, 0),
-);
 const format = (value) => value.toFixed(2);
 const signed = (value) => (value >= 0 ? "+" : "−") + format(Math.abs(value));
 function means(values) {
@@ -30,7 +27,6 @@ function means(values) {
 export const settings = {
   predict: ["Nobody treated", "Everyone treated"],
   within: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
-  standardize: ["Observed arm mix", "All 100 patients"],
   hidden: [
     "Measured severity only",
     "Reveal the hidden cause and adjust for it",
@@ -40,7 +36,6 @@ export const settings = {
 const labels = {
   predict: "Set treatment for prediction",
   within: "Baseline severity",
-  standardize: "Severity mix for averaging",
   hidden: "Available adjustment",
   curve: "Outcome model",
 };
@@ -69,13 +64,23 @@ export function experimentResult(id, setting, severity = 9) {
       const cell = strata[setting];
       return `<p>Severity ${setting} includes ${cell[1].count} treated and ${cell[0].count} untreated patients.</p>${means(cell.map((c) => c.mean))}`;
     }
-    case "standardize":
-      return (
-        means(setting ? targetMeans : arms.map((a) => a.mean)) +
-        (setting
-          ? "<p>Each severity contributes 10% to each average. Compare 66 with 54 for the same target mix.</p>"
-          : "<p>The treated mean puts more weight on severe patients. The untreated mean puts more weight on mild patients.</p>")
+    case "standardize": {
+      const shares = [0, 1].map((arm) =>
+        strata.map((cell) =>
+          setting
+            ? (cell[0].count + cell[1].count) / patients.length
+            : cell[arm].count / arms[arm].count,
+        ),
       );
+      const averages = shares.map((mix, arm) =>
+        mix.reduce((sum, share, i) => sum + share * strata[i][arm].mean, 0),
+      );
+      return `<figure class="severity-mix"><figcaption>Each bar shows one severity group’s share of the average</figcaption>
+        ${[1, 0].map((arm) => `<div class="pilot-strip"><span>${arm ? "Treated" : "Untreated"}</span><div class="pilot-bars" role="img" aria-label="Shares from mildest to sickest: ${shares[arm].map((v) => Math.round(v * 100) + "%").join(", ")}">${shares[arm].map((v) => `<i class="arm-${arm}" style="height:${500 * v}%"></i>`).join("")}</div></div>`).join("")}
+        <div class="pilot-axis"><span>Mildest</span><span>Sickest</span></div></figure>
+        <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Estimated effect on health (points)")}</div>
+        <p>${setting ? "Only the mix changed. With the same severity mix, the estimated benefit is 12 points. This is standardization." : "Sicker patients contribute more to the treated average and less to the untreated average."}</p>`;
+    }
     case "weight": {
       const sickest = strata.at(-1);
       const total = sickest[0].count + sickest[1].count;

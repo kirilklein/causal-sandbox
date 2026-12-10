@@ -186,7 +186,7 @@ try {
         "estimation",
         [
           { settings: [9], choice: 0 },
-          { settings: [1], choice: 1 },
+          { standardize: true },
           { number: 66 },
           { settings: [1], choice: 1 },
           { weight: true },
@@ -303,15 +303,25 @@ try {
           await panel.locator("[data-next-activity]").click();
           continue;
         }
-        if (task.weight) {
+        if (task.weight || task.standardize) {
           const toggle = panel.getByRole("checkbox");
           const estimate = panel.locator(".adjustment-bar strong").first();
           await expect(estimate).toHaveText("−2.93");
-          await toggle.check();
+          await toggle.focus();
+          await page.keyboard.press("Space");
           await expect(estimate).toHaveText("+12.00");
-          await expect(panel.locator(".weight-patients")).toContainText(
-            "1 untreated · weight 10 each",
-          );
+          if (task.standardize) {
+            await expect(
+              panel.locator(".severity-mix [role=img]").first(),
+            ).toHaveAttribute(
+              "aria-label",
+              "Shares from mildest to sickest: " +
+                Array(10).fill("10%").join(", "),
+            );
+          } else
+            await expect(panel.locator(".weight-patients")).toContainText(
+              "1 untreated · weight 10 each",
+            );
           expect(await overflows()).toBe(false);
           await page.reload();
           await expect(toggle).toBeChecked();

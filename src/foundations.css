@@ -721,3 +721,10 @@
 .weight-track .arm-0 {
   background: var(--arm-0);
 }
+
+.severity-mix {
+  margin: 1rem 0;
+}
+.severity-mix .pilot-axis {
+  margin-left: 4.5rem;
+}
