@@ -311,12 +311,11 @@ try {
           await page.keyboard.press("Space");
           await expect(estimate).toHaveText("+12.00");
           if (task.standardize) {
-            await expect(
-              panel.locator(".severity-mix [role=img]").first(),
-            ).toHaveAttribute(
-              "aria-label",
-              "Shares from mildest to sickest: " +
-                Array(10).fill("10%").join(", "),
+            await panel
+              .getByRole("button", { name: "Inspect severity 0", exact: true })
+              .click();
+            await expect(panel.locator(".mix-detail")).toContainText(
+              "90 health points · 10% of treated average",
             );
           } else
             await expect(panel.locator(".weight-patients")).toContainText(
@@ -326,6 +325,14 @@ try {
           await page.reload();
           await expect(toggle).toBeChecked();
           await toggle.uncheck();
+          if (task.standardize) {
+            await expect(panel.locator(".mix-detail")).toContainText(
+              "90 health points · 2% of treated average",
+            );
+            await expect(panel.locator(".mix-detail")).toContainText(
+              "78 health points · 18% of untreated average",
+            );
+          }
           await expect(estimate).toHaveText("−2.93");
           await panel.locator("[data-next-activity]").click();
           continue;

@@ -75,11 +75,25 @@ export function experimentResult(id, setting, severity = 9) {
       const averages = shares.map((mix, arm) =>
         mix.reduce((sum, share, i) => sum + share * strata[i][arm].mean, 0),
       );
-      return `<figure class="severity-mix"><figcaption>Each bar shows one severity group’s share of the average</figcaption>
-        ${[1, 0].map((arm) => `<div class="pilot-strip"><span>${arm ? "Treated" : "Untreated"}</span><div class="pilot-bars" role="img" aria-label="Shares from mildest to sickest: ${shares[arm].map((v) => Math.round(v * 100) + "%").join(", ")}">${shares[arm].map((v) => `<i class="arm-${arm}" style="height:${500 * v}%"></i>`).join("")}</div></div>`).join("")}
+      const percent = (fraction) => Math.round(100 * fraction) + "%";
+      const group = strata[severity];
+      return `<figure class="severity-mix"><figcaption>Select a severity to inspect its share of each average</figcaption>
+        <div class="mix-columns"><div class="mix-labels"><span>Treated</span><span>Untreated</span></div>
+        ${strata
+          .map(
+            (
+              _,
+              i,
+            ) => `<button type="button" class="mix-column" data-mix-severity="${i}" aria-label="Inspect severity ${i}" aria-pressed="${i === severity}">
+          ${[1, 0].map((arm) => `<span><i class="arm-${arm}" style="height:${500 * shares[arm][i]}%"></i></span>`).join("")}</button>`,
+          )
+          .join("")}</div>
         <div class="pilot-axis"><span>Mildest</span><span>Sickest</span></div></figure>
-        <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Estimated effect on health (points)")}</div>
-        <p>${setting ? "Only the mix changed. With the same severity mix, the estimated benefit is 12 points. This is standardization." : "Sicker patients contribute more to the treated average and less to the untreated average."}</p>`;
+        <p class="mix-detail"><strong>Severity ${severity}${severity === 9 ? " · sickest" : severity === 0 ? " · mildest" : ""}</strong><br>
+        Treated: ${+group[1].mean.toFixed(1)} health points · ${percent(shares[1][severity])} of treated average<br>
+        Untreated: ${+group[0].mean.toFixed(1)} health points · ${percent(shares[0][severity])} of untreated average</p>
+        <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Effect across all 100 patients (points)")}</div>
+        <p>${setting ? "Giving each severity the same share in both averages recovers the 12-point benefit. This is standardization." : "Treated patients score 12 points higher at every severity. Pooled together, they look worse because more of them were sick to begin with."}</p>`;
     }
     case "weight": {
       const sickest = strata.at(-1);

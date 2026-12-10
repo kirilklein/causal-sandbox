@@ -196,15 +196,28 @@ function render(focus = true) {
   if (step.switchLabel) {
     panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>
       <label class="weight-switch"><input type="checkbox" ${r.setting ? "checked" : ""}> ${step.switchLabel}</label>
-      <div id="course-result" aria-live="polite">${experimentResult(step.experiment, r.setting)}</div>${explanation}
+      <div id="course-result" aria-live="polite">${experimentResult(step.experiment, r.setting, r.severity)}</div>${explanation}
       <div class="course-actions"><button data-back>← Previous activity</button><button class="primary" data-next-activity>Next activity →</button></div>`;
-    panel.querySelector("input").addEventListener("change", (event) => {
-      r.setting = Number(event.target.checked);
+    function updateResult() {
       panel.querySelector("#course-result").innerHTML = experimentResult(
         step.experiment,
         r.setting,
+        r.severity,
       );
       save();
+    }
+    panel.querySelector("input").addEventListener("change", (event) => {
+      r.setting = Number(event.target.checked);
+      updateResult();
+    });
+    panel.querySelector("#course-result").addEventListener("click", (event) => {
+      const column = event.target.closest("[data-mix-severity]");
+      if (!column) return;
+      r.severity = Number(column.dataset.mixSeverity);
+      updateResult();
+      panel
+        .querySelector(`[data-mix-severity="${r.severity}"]`)
+        .focus({ preventScroll: true });
     });
     panel
       .querySelector("[data-next-activity]")
