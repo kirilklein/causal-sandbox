@@ -34,8 +34,11 @@ try {
   await page.locator("#recap-quiz").click();
   await expect(page).toHaveURL(/lesson=final-quiz/);
   await expect(page.locator("#warmup-start")).toBeVisible();
+  const warmEstimate = page.locator("#warmup-estimate strong").first();
+  const crude = await warmEstimate.innerText();
   await page.locator('[data-adjust-node="C"]').focus();
   await page.keyboard.press("Space");
+  await expect(warmEstimate).not.toHaveText(crude);
   await page.locator("#warmup-check").click();
   await expect(page.locator("#warmup-feedback")).toContainText("That’s right");
   await page.locator("#warmup-start").click();
@@ -156,6 +159,14 @@ try {
   await expect(
     page.locator(".final-quiz-review > details").first(),
   ).toContainText("Your first answer: Adjust for C, M");
+  const review = page.locator('[data-explore="0"]');
+  const estimate = review.locator(".review-estimate strong").first();
+  const firstEstimate = await estimate.innerText();
+  await review.locator('[data-adjust-node="M"]').click();
+  await expect(estimate).not.toHaveText(firstEstimate);
+  await expect(page.locator(".quiz-summary h2")).toHaveText(
+    "Your results: 10/12",
+  );
   await page.locator('[data-practice="0"]').click();
   await select("set:C");
   await page.locator("#final-submit").click();

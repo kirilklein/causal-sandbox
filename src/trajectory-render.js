@@ -125,6 +125,7 @@ export function createTrajectoryRenderer(canvas) {
       selection,
       prognosis,
       day,
+      observedDay = day,
       step,
       orbitYaw = 0,
       orbitPitch = 0,
@@ -386,9 +387,10 @@ export function createTrajectoryRenderer(canvas) {
         if (visibility < 0.001) continue;
         const isSlice = patient.severity === severity;
         const alpha = visibility * (focal ? 1 : isSlice ? 0.9 : 0.55);
+        const pathDay = factual ? observedDay : day;
         if (factual) {
           const history = [];
-          for (let d = 0; d <= Math.min(day, 4) + 0.001; d += 0.1)
+          for (let d = 0; d <= Math.min(pathDay, 4) + 0.001; d += 0.1)
             history.push(point(patient, d, 0));
           line(
             history,
@@ -399,12 +401,13 @@ export function createTrajectoryRenderer(canvas) {
         }
         const a = factual ? patient.treatment : 1 - patient.treatment;
         const opacity = alpha * (factual ? 1 : twins * (isSlice ? 0.65 : 0.55));
-        if (opacity < 0.001 || (day < 4 && !factual)) continue;
+        if (opacity < 0.001 || (pathDay < 4 && !factual)) continue;
         const color = a ? colors.treated : colors.untreated;
-        if (day >= 4) {
+        if (pathDay >= 4) {
           const trail = [];
-          for (let d = 4; d < day; d += 0.08) trail.push(point(patient, d, a));
-          trail.push(point(patient, day, a));
+          for (let d = 4; d < pathDay; d += 0.08)
+            trail.push(point(patient, d, a));
+          trail.push(point(patient, pathDay, a));
           if (factual)
             line(trail, color, opacity * 0.055 * plotAlpha, focal ? 10 : 3);
           line(
@@ -415,7 +418,7 @@ export function createTrajectoryRenderer(canvas) {
             !factual,
           );
         }
-        const end = point(patient, day, a);
+        const end = point(patient, pathDay, a);
         const ordinal = ordinals.get(patient.id) ?? 0;
         const groupX = width * (a ? 0.69 : 0.31);
         const pooledPoint = {
@@ -433,7 +436,7 @@ export function createTrajectoryRenderer(canvas) {
             x: mix(end.x, pooledPoint.x, pool),
             y: mix(end.y, pooledPoint.y, pool),
           },
-          color: day < 4 ? colors.silver : color,
+          color: pathDay < 4 ? colors.silver : color,
           alpha: opacity * (factual ? 1 : 1 - pool),
           ghost: !factual,
           radius: focal
@@ -447,9 +450,9 @@ export function createTrajectoryRenderer(canvas) {
       pearl(target, color, alpha, ghost, radius),
     );
     const focal = retained.find((p) => p.severity === severity);
-    if (day >= 11.99 && frequency < 0.01 && pool < 0.01) {
+    if (observedDay >= 11.99 && frequency < 0.01 && pool < 0.01) {
       for (const a of [0, 1]) {
-        if (a !== focal.treatment && twins < 0.8) continue;
+        if (a !== focal.treatment && (twins < 0.8 || day < 11.99)) continue;
         const p = point(focal, 12, a);
         const text = `${a ? "Treated" : "Untreated"} · ${health(severity, 12, a, prognosis).toFixed(1)}`;
         const size = small ? 11 : 13;
@@ -465,7 +468,7 @@ export function createTrajectoryRenderer(canvas) {
           true,
         );
       }
-      if (twins > 0.8) {
+      if (twins > 0.8 && day >= 11.99) {
         const a = point(focal, 12, 0),
           b = point(focal, 12, 1);
         line(
@@ -477,12 +480,13 @@ export function createTrajectoryRenderer(canvas) {
           0.55,
         );
         label(
-          "+12",
+          view.effectLabel || "+12",
           { x: a.x - 19, y: (a.y + b.y) / 2 + 4 },
           1,
           "right",
           colors.ink,
           13,
+          Boolean(view.effectLabel),
         );
       }
     }

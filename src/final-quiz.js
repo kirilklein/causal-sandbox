@@ -1,3 +1,4 @@
+import { estimatePreview } from "./adjustment-estimate.js";
 import { adjustmentMarkup, bindAdjustment } from "./adjustment-input.js";
 import {
   gradeAdjustment,
@@ -162,10 +163,22 @@ function renderResults() {
           : answer.choice === "unsure"
             ? "I’m not sure"
             : question.choices.find(([id]) => id === answer.choice)[1];
-        return `<details name="final-review"><summary>${index + 1}. ${question.title} · ${answer.correct ? "Correct" : answer.choice === "unsure" ? "Unsure" : "Review"}</summary><p><strong>Your first answer:</strong> ${label}</p>${setupMarkup(question)}${question.adjustment ? `<div class="quiz-diagram">${graphMarkup(question, { highlight: gradeAdjustment(question, answer.choice).path })}<dl class="quiz-facts">${question.facts.map(([id, label]) => `<div><dt>${id}</dt><dd>${label}</dd></div>`).join("")}</dl></div>` : ""}<p><strong>${question.prompt}</strong></p><p><strong>Correct answer:</strong> ${question.adjustment ? adjustmentSolutions(question) : question.choices.find(([id]) => id === question.answer)[1]}</p>${explanation(question, answer.choice)}${question.adjustment ? experimentLink(question, answer.choice) : ""}<button data-practice="${index}">Practice question ${index + 1}</button></details>`;
+        return `<details name="final-review"><summary>${index + 1}. ${question.title} · ${answer.correct ? "Correct" : answer.choice === "unsure" ? "Unsure" : "Review"}</summary><p><strong>Your first answer:</strong> ${label}</p>${setupMarkup(question)}${question.adjustment ? `<form data-explore="${index}">${adjustmentMarkup(question)}<div class="review-estimate" aria-live="polite"></div></form>` : ""}<p><strong>${question.prompt}</strong></p><p><strong>Correct answer:</strong> ${question.adjustment ? adjustmentSolutions(question) : question.choices.find(([id]) => id === question.answer)[1]}</p>${explanation(question, answer.choice)}${question.adjustment ? experimentLink(question, answer.choice) : ""}<button data-practice="${index}">Practice question ${index + 1}</button></details>`;
       })
       .join("")}</div>
     <nav class="lesson-actions" aria-label="After the quiz"><button id="final-restart">Start a new practice attempt</button><a href="${learningUrl("leaving-the-sandbox")}">Back to the recap</a><a class="primary" href="?sandbox">Explore scenarios ↗</a></nav></section>`;
+  for (const form of content.querySelectorAll("[data-explore]")) {
+    const question = finalQuestions[Number(form.dataset.explore)];
+    const initial = attempts.get(question.id).choice;
+    const update = estimatePreview(
+      question,
+      form.querySelector(".review-estimate"),
+    );
+    const selection = bindAdjustment(form, initial, (choice) =>
+      selection.highlight(update(choice)),
+    );
+    selection.highlight(update(initial));
+  }
   content.querySelectorAll("[data-practice]").forEach((button) =>
     button.addEventListener("click", () => {
       position = Number(button.dataset.practice);
@@ -194,14 +207,21 @@ function experimentRecommendation() {
   return `<section class="quiz-experiment"><h3>${missed ? "Explore why this adjustment set failed" : "Test your adjustment choices"}</h3><p>${question.action}</p>${experimentLink(question, attempts.get(question.id).choice)}<p class="sample-note">Opens your selected variables in a new tab, keeping these results here. Explore any of the five graphs from its answer below.</p></section>`;
 }
 function renderWarmup() {
-  content.innerHTML = `<section class="panel quiz-card"><p class="sample-note">Unscored warm-up · Choose your adjustment set</p><h2>${graphWarmup.title}</h2><p>${graphWarmup.context}</p><form><fieldset><legend>${graphWarmup.prompt}</legend>${adjustmentMarkup(graphWarmup)}</fieldset><button id="warmup-check" disabled>Check practice answer</button></form><div id="warmup-feedback" role="status"></div><button id="warmup-start" class="primary">Start the 12 questions →</button></section>`;
+  content.innerHTML = `<section class="panel quiz-card"><p class="sample-note">Unscored warm-up · Choose your adjustment set</p><h2>${graphWarmup.title}</h2><p>${graphWarmup.context}</p><form><fieldset><legend>${graphWarmup.prompt}</legend>${adjustmentMarkup(graphWarmup)}</fieldset><button id="warmup-check" disabled>Check practice answer</button></form><div id="warmup-estimate" aria-live="polite"></div><div id="warmup-feedback" role="status"></div><button id="warmup-start" class="primary">Start the 12 questions →</button></section>`;
+  const update = estimatePreview(
+    graphWarmup,
+    content.querySelector("#warmup-estimate"),
+  );
   const selection = bindAdjustment(
     content.querySelector("form"),
     null,
     (choice) => {
+      selection.highlight(update(choice));
+      content.querySelector("#warmup-feedback").textContent = "";
       content.querySelector("#warmup-check").disabled = !choice;
     },
   );
+  selection.highlight(update(null));
   content.querySelector("form").addEventListener("submit", (event) => {
     event.preventDefault();
     const result = gradeAdjustment(graphWarmup, selection.choice());

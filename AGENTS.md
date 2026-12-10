@@ -1,5 +1,14 @@
 # Repository instructions
 
+## How lessons teach
+
+- Build each activity around one takeaway. Decide what the learner should be able to explain after exploring it. For example, “As overlap shrinks, the estimates spread out.”
+- Introduce the scene one step at a time. Say who the patients are, what each mark represents, and what the control changes when those details first matter. Label a subset in terms the learner already knows, such as “the sickest patients.”
+- Let the learner try a change and see its consequence immediately. Selecting a node can show which patients enter the comparison and how the estimate moves. In guided exploration, let students try again freely. Save graded adjustment-set questions for the quiz.
+- Choose a visual that reveals the takeaway. For bias, show the estimate and the simulated true effect on a common scale. For variability, show the spread across repeated estimates. Keep the control, the comparison, and its reference easy to follow on a phone.
+- Put one short interpretation beside the result. Name the concept once the learner can see it. Use everyday language for what happened and precise terminology for what it means.
+- Give optional explanations a question the learner might actually ask, such as “Why does the estimate disappear?” If the answer covers several questions, give each a short heading and answer. Keep only the detail needed to explain the mechanism or its limits.
+
 ## Finding the current work
 
 - Check `git status --short --branch` and `git worktree list` before editing. The checkout named `causal-sandbox` may be an older feature branch; use the task's worktree, or start new work from freshly fetched `origin/main`.

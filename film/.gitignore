@@ -1,2 +1,4 @@
-exports/
+exports/*
+!exports/intro-short.mp4
+!exports/intro-short.webp
 dist/
