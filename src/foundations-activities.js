@@ -155,10 +155,9 @@ export const activities = {
     },
     {
       id: "standardize",
-      title: "Compare the same severity mix",
-      text: "In this study, sicker patients were more likely to receive treatment. Try giving both groups the severity mix of all 100 patients.",
+      title: "What if both groups were equally sick?",
+      text: "The treated group started out sicker. Keep everyone’s health score fixed and change how much each severity counts toward the two averages.",
       experiment: "standardize",
-      switchLabel: "Use the same severity mix",
       explanation: {
         summary: "How are the averages calculated?",
         text: "First find the average health score for each treatment at each severity. The full study has ten patients at each of ten severities, so each severity gets a 10% share in both averages. This gives 66 points with treatment and 54 without. Their difference is 12 points.",

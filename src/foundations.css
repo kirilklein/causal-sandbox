@@ -771,3 +771,8 @@
 .mix-column .arm-0 {
   background: var(--arm-0);
 }
+
+#mix-slider {
+  width: 100%;
+  margin-inline: 0;
+}

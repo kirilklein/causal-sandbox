@@ -66,18 +66,18 @@ export function experimentResult(id, setting, severity = 9) {
     }
     case "standardize": {
       const shares = [0, 1].map((arm) =>
-        strata.map((cell) =>
-          setting
-            ? (cell[0].count + cell[1].count) / patients.length
-            : cell[arm].count / arms[arm].count,
-        ),
+        strata.map((cell) => {
+          const observedShare = cell[arm].count / arms[arm].count;
+          const studyShare = (cell[0].count + cell[1].count) / patients.length;
+          return observedShare + ((studyShare - observedShare) * setting) / 100;
+        }),
       );
       const averages = shares.map((mix, arm) =>
         mix.reduce((sum, share, i) => sum + share * strata[i][arm].mean, 0),
       );
-      const percent = (fraction) => Math.round(100 * fraction) + "%";
+      const percent = (fraction) => +(100 * fraction).toFixed(1) + "%";
       const group = strata[severity];
-      return `<figure class="severity-mix"><figcaption>Select a severity to inspect its share of each average</figcaption>
+      return `<figure class="severity-mix"><figcaption>How much each severity counts · select a column</figcaption>
         <div class="mix-columns"><div class="mix-labels"><span>Treated</span><span>Untreated</span></div>
         ${strata
           .map(
@@ -93,7 +93,7 @@ export function experimentResult(id, setting, severity = 9) {
         Treated: ${+group[1].mean.toFixed(1)} health points · ${percent(shares[1][severity])} of treated average<br>
         Untreated: ${+group[0].mean.toFixed(1)} health points · ${percent(shares[0][severity])} of untreated average</p>
         <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Effect across all 100 patients (points)")}</div>
-        <p>${setting ? "Giving each severity the same share in both averages recovers the 12-point benefit. This is standardization." : "Treated patients score 12 points higher at every severity. Pooled together, they look worse because more of them were sick to begin with."}</p>`;
+        <p>${setting === 100 ? "Giving each severity the same share in both averages recovers the 12-point benefit. This is standardization." : setting > 0 ? "The two mixes are closer. The health scores at each severity are the same as before." : "Treated patients score 12 points higher at every severity. Pooled together, they look worse because more of them were sick to begin with."}</p>`;
     }
     case "weight": {
       const sickest = strata.at(-1);

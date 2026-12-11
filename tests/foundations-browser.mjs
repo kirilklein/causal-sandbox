@@ -307,8 +307,16 @@ try {
           const toggle = panel.getByRole("checkbox");
           const estimate = panel.locator(".adjustment-bar strong").first();
           await expect(estimate).toHaveText("−2.93");
-          await toggle.focus();
-          await page.keyboard.press("Space");
+          const slider = panel.getByRole("slider");
+          if (task.standardize) {
+            await slider.focus();
+            await page.keyboard.press("ArrowRight");
+            await expect(estimate).toHaveText("−2.19");
+            await page.keyboard.press("End");
+          } else {
+            await toggle.focus();
+            await page.keyboard.press("Space");
+          }
           await expect(estimate).toHaveText("+12.00");
           if (task.standardize) {
             await panel
@@ -323,8 +331,14 @@ try {
             );
           expect(await overflows()).toBe(false);
           await page.reload();
-          await expect(toggle).toBeChecked();
-          await toggle.uncheck();
+          if (task.standardize) {
+            await expect(slider).toHaveValue("100");
+            await slider.focus();
+            await page.keyboard.press("Home");
+          } else {
+            await expect(toggle).toBeChecked();
+            await toggle.uncheck();
+          }
           if (task.standardize) {
             await expect(panel.locator(".mix-detail")).toContainText(
               "90 health points · 2% of treated average",
