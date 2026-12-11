@@ -193,18 +193,41 @@ function render(focus = true) {
     if (focus) panel.querySelector("h2").focus();
     return;
   }
-  if (step.experiment === "weight") {
+  const compareMix = step.experiment === "standardize";
+  if (compareMix || step.switchLabel) {
+    let setting = compareMix
+      ? (r.mixPercent ?? (r.setting ? 100 : 0))
+      : r.setting;
+    const control = compareMix
+      ? `<label for="mix-slider">Move both averages toward the full study’s severity mix</label>
+        <input id="mix-slider" type="range" min="0" max="100" step="5" value="${setting}">
+        <div class="pilot-axis"><span>Original groups</span><span>Same mix</span></div>`
+      : `<label class="weight-switch"><input type="checkbox" ${setting ? "checked" : ""}> ${step.switchLabel}</label>`;
     panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>
-      <label class="weight-switch"><input type="checkbox" ${r.setting ? "checked" : ""}> Apply inverse probability weights</label>
-      <div id="course-result" aria-live="polite">${experimentResult("weight", r.setting)}</div>${explanation}
+      ${control}
+      <div id="course-result" aria-live="polite">${experimentResult(step.experiment, setting, r.severity)}</div>${explanation}
       <div class="course-actions"><button data-back>← Previous activity</button><button class="primary" data-next-activity>Next activity →</button></div>`;
-    panel.querySelector("input").addEventListener("change", (event) => {
-      r.setting = Number(event.target.checked);
+    function updateResult() {
       panel.querySelector("#course-result").innerHTML = experimentResult(
-        "weight",
-        r.setting,
+        step.experiment,
+        setting,
+        r.severity,
       );
       save();
+    }
+    panel.querySelector("input").addEventListener("input", (event) => {
+      if (compareMix) setting = r.mixPercent = event.target.valueAsNumber;
+      else setting = r.setting = Number(event.target.checked);
+      updateResult();
+    });
+    panel.querySelector("#course-result").addEventListener("click", (event) => {
+      const column = event.target.closest("[data-mix-severity]");
+      if (!column) return;
+      r.severity = Number(column.dataset.mixSeverity);
+      updateResult();
+      panel
+        .querySelector(`[data-mix-severity="${r.severity}"]`)
+        .focus({ preventScroll: true });
     });
     panel
       .querySelector("[data-next-activity]")

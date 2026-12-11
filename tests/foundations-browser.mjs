@@ -186,7 +186,7 @@ try {
         "estimation",
         [
           { settings: [9], choice: 0 },
-          { settings: [1], choice: 1 },
+          { standardize: true },
           { number: 66 },
           { settings: [1], choice: 1 },
           { weight: true },
@@ -303,19 +303,50 @@ try {
           await panel.locator("[data-next-activity]").click();
           continue;
         }
-        if (task.weight) {
+        if (task.weight || task.standardize) {
           const toggle = panel.getByRole("checkbox");
           const estimate = panel.locator(".adjustment-bar strong").first();
           await expect(estimate).toHaveText("−2.93");
-          await toggle.check();
+          const slider = panel.getByRole("slider");
+          if (task.standardize) {
+            await slider.focus();
+            await page.keyboard.press("ArrowRight");
+            await expect(estimate).toHaveText("−2.19");
+            await page.keyboard.press("End");
+          } else {
+            await toggle.focus();
+            await page.keyboard.press("Space");
+          }
           await expect(estimate).toHaveText("+12.00");
-          await expect(panel.locator(".weight-patients")).toContainText(
-            "1 untreated · weight 10 each",
-          );
+          if (task.standardize) {
+            await panel
+              .getByRole("button", { name: "Inspect severity 0", exact: true })
+              .click();
+            await expect(panel.locator(".mix-detail")).toContainText(
+              "90 health points · 10% of treated average",
+            );
+          } else
+            await expect(panel.locator(".weight-patients")).toContainText(
+              "1 untreated · weight 10 each",
+            );
           expect(await overflows()).toBe(false);
           await page.reload();
-          await expect(toggle).toBeChecked();
-          await toggle.uncheck();
+          if (task.standardize) {
+            await expect(slider).toHaveValue("100");
+            await slider.focus();
+            await page.keyboard.press("Home");
+          } else {
+            await expect(toggle).toBeChecked();
+            await toggle.uncheck();
+          }
+          if (task.standardize) {
+            await expect(panel.locator(".mix-detail")).toContainText(
+              "90 health points · 2% of treated average",
+            );
+            await expect(panel.locator(".mix-detail")).toContainText(
+              "78 health points · 18% of untreated average",
+            );
+          }
           await expect(estimate).toHaveText("−2.93");
           await panel.locator("[data-next-activity]").click();
           continue;

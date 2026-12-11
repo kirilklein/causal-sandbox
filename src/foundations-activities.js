@@ -155,18 +155,13 @@ export const activities = {
     },
     {
       id: "standardize",
-      title: "Rebuild the target population",
-      text: "Each severity group contributes ten patients to the target population. Choose a severity mix for each arm and compare the resulting means.",
+      title: "What if both groups were equally sick?",
+      text: "The treated group started out sicker. Keep everyone’s health score fixed and change how much each severity counts toward the two averages.",
       experiment: "standardize",
-      prompt:
-        "Which mix answers the question about treating all 100 versus treating none?",
-      choices: [
-        "Use each arm’s observed mix.",
-        "Use the same full-population severity distribution for both arms.",
-      ],
-      correct: 1,
-      feedback:
-        "Standardization gives every severity group one tenth of each average. An outcome model can supply the two group predictions when direct group means are impractical.",
+      explanation: {
+        summary: "How are the averages calculated?",
+        text: "First find the average health score for each treatment at each severity. The full study has ten patients at each of ten severities, so each severity gets a 10% share in both averages. This gives 66 points with treatment and 54 without. Their difference is 12 points.",
+      },
     },
     {
       id: "calculate",
@@ -200,6 +195,7 @@ export const activities = {
       title: "Give rare assignments more weight",
       text: "Among the ten sickest patients, only one went untreated. Apply inverse probability weighting (IPW) to all 100 patients and watch that one patient’s contribution.",
       experiment: "weight",
+      switchLabel: "Apply inverse probability weights",
       explanation: {
         summary: "Why does one patient get a weight of ten?",
         text: "Each patient’s weight is one divided by their chance of receiving the treatment they actually received. Among the sickest, that chance is 1 in 10 for untreated patients and 9 in 10 for treated patients. Weighting gives each severity group equal representation in the two arms.",
