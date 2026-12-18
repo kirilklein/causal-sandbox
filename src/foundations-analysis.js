@@ -113,8 +113,8 @@ export function trainingResult() {
   return { means, points: 100 * (means[0] - means[1]) };
 }
 
-export function predictedMeans() {
-  const rows = observedPatients(1).map((p) => ({
+export function outcomeModel(patients = observedPatients(1)) {
+  const rows = patients.map((p) => ({
     A: p.treatment,
     C: p.severity,
     Y: p.score,
@@ -122,8 +122,19 @@ export function predictedMeans() {
   const { outcomePredictions } = estimate(rows, ["C"], {
     outcomeDetails: true,
   });
-  return [0, 1].map(
+  const means = [0, 1].map(
     (a) =>
       outcomePredictions.reduce((sum, p) => sum + p["m" + a], 0) / rows.length,
   );
+  return {
+    means,
+    predictions: patients.map((patient, i) => ({
+      ...patient,
+      fitted: [outcomePredictions[i].m0, outcomePredictions[i].m1],
+    })),
+  };
+}
+
+export function predictedMeans() {
+  return outcomeModel().means;
 }

@@ -188,7 +188,7 @@ try {
           { within: true },
           { standardize: true },
           { population: true },
-          { settings: [1], choice: 1 },
+          { predictions: true, choice: 1 },
           { weight: true },
           {
             estimates: ["−2.93", "+12.00", "+12.00", "+12.00"],
@@ -329,9 +329,7 @@ try {
           );
           expect(await overflows()).toBe(false);
           await panel.locator("[data-next-activity]").click();
-          await expect(panel.locator("#course-result")).toContainText(
-            "54 points",
-          );
+          await expect(panel.locator(".prediction-plot")).toHaveCount(2);
           await panel.locator("[data-back]").click();
           await expect(benefit).toHaveText("+15.3");
           await panel.locator("[data-next-activity]").click();
@@ -494,6 +492,33 @@ try {
           await expect(panel.locator(".course-estimates strong")).toHaveText(
             task.estimates,
           );
+        if (task.predictions) {
+          const select = panel.locator("#course-setting");
+          const plots = panel.locator(".prediction-plot");
+          await expect(plots.locator(".observed-score")).toHaveCount(10);
+          await expect(plots.locator(".fitted-score")).toHaveCount(0);
+          await expect(
+            plots.last().getByRole("img", {
+              name: "Patient 08, unobserved",
+              exact: true,
+            }),
+          ).toHaveCount(1);
+          await select.focus();
+          await select.press("a");
+          await expect(plots.locator(".fitted-score")).toHaveCount(20);
+          await expect(plots.locator(".observed-score")).toHaveCount(10);
+          await expect(plots.last()).toContainText("40.7");
+          await expect(panel).toContainText("66 − 54 = +12 points");
+          await page.reload();
+          await expect(select).toHaveValue("1");
+          await expect(plots.locator(".fitted-score")).toHaveCount(20);
+          await select.selectOption("0");
+          await expect(plots.last()).not.toContainText("40.7");
+          await select.selectOption("1");
+          await panel.locator(".prediction-view summary").click();
+          await expect(panel).toContainText("adequate adjustment");
+          expect(await overflows()).toBe(false);
+        }
         if (task.settings)
           for (const value of task.settings)
             await panel.locator("#course-setting").selectOption(String(value));

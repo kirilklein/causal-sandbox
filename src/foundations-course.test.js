@@ -8,6 +8,7 @@ import {
   hiddenStudy,
   curvedStudy,
   trainingResult,
+  outcomeModel,
   predictedMeans,
   applicants,
   trainingGroups,
@@ -148,5 +149,23 @@ test("clinic mix changes outcome means and only changes the average benefit when
       close(gap, 12 + (varying ? 0.33 * tilt : 0));
       close(means[1], means[0] + gap);
     }
+  }
+});
+
+test("outcome regression predicts both choices for every original patient", () => {
+  const rows = observedPatients(1);
+  const { predictions, means } = outcomeModel(rows);
+  assert.equal(predictions.length, 100);
+  predictions.forEach(({ fitted, ...patient }, i) => {
+    assert.deepEqual(patient, rows[i]);
+    const untreated = 78 - (48 * patient.severity) / 9;
+    close(fitted[0], untreated);
+    close(fitted[1], untreated + 12);
+  });
+  for (const arm of [0, 1]) {
+    close(
+      means[arm],
+      predictions.reduce((sum, p) => sum + p.fitted[arm], 0) / 100,
+    );
   }
 });

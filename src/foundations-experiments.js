@@ -1,3 +1,4 @@
+import { predictionView } from "./foundations-predictions.js";
 import { effectFigure } from "./foundations-effect.js";
 import { observedPatients, observedComparison } from "./foundations-study.js";
 import {
@@ -84,7 +85,7 @@ function severityBars(index, shares) {
   </div>`;
 }
 export const settings = {
-  predict: ["Nobody treated", "Everyone treated"],
+  predict: ["Observed scores only", "Add model predictions"],
   hidden: [
     "Measured severity only",
     "Reveal the hidden cause and adjust for it",
@@ -92,7 +93,7 @@ export const settings = {
   curve: ["Straight line", "Add a quadratic term"],
 };
 const labels = {
-  predict: "Set treatment for prediction",
+  predict: "Day-12 health scores",
   hidden: "Available adjustment",
   curve: "Outcome model",
 };
@@ -113,10 +114,8 @@ function fitPlot(points, severity) {
 }
 export function experimentResult(id, setting, severity = 9) {
   switch (id) {
-    case "predict": {
-      const values = predictedMeans();
-      return `<div class="course-readout"><strong>Average predicted outcome: ${+format(values[setting])} points</strong></div>`;
-    }
+    case "predict":
+      return predictionView(setting);
     case "within": {
       return `${severityBars(severity)}
         <p>The larger the share, the more that outcome counts. Sicker patients have lower outcomes and make up more of the treated group. That pulls its average below the untreated average.</p>`;

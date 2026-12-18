@@ -172,8 +172,8 @@ export const activities = {
     },
     {
       id: "outcome-model",
-      title: "Predict under both treatment choices",
-      text: "Back in the original study, the model predicts each patient’s outcome from severity and treatment. Change the treatment for everyone while keeping each person’s severity fixed.",
+      title: "Can we predict both outcomes?",
+      text: "Return to the original 100 patients. Follow Patient 08 from Module 1. We observed their health with treatment. What can we estimate without it?",
       experiment: "predict",
       prompt: "Why average both sets of predictions over the same people?",
       choices: [
@@ -183,7 +183,7 @@ export const activities = {
       ],
       correct: 1,
       feedback:
-        "Each person contributes a prediction to both population averages. The averages estimate the contrast if the model is adequate and the adjustment assumptions hold.",
+        "Each patient contributes once to each average, so severity stays balanced. Could we get the same balance by changing how much each observed patient counts?",
     },
     {
       id: "weight",
