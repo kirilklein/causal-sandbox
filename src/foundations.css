@@ -923,3 +923,35 @@
   color: var(--text);
   white-space: nowrap;
 }
+
+.prediction-plot {
+  margin: 1rem auto;
+  max-width: 25rem;
+}
+.prediction-plot figcaption {
+  font-weight: 650;
+}
+.prediction-plot svg {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  text-anchor: middle;
+  fill: currentColor;
+}
+.prediction-plot.arm-1 {
+  --score-color: var(--arm-1);
+}
+.prediction-plot.arm-0 {
+  --score-color: var(--arm-0);
+}
+.prediction-plot .observed-score {
+  fill: var(--score-color);
+}
+.prediction-plot .fitted-score {
+  stroke: var(--score-color);
+  stroke-width: 2;
+  fill: none;
+}
+.prediction-plot strong {
+  font-size: 0.9rem;
+}

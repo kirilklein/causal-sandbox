@@ -7,6 +7,7 @@ import {
   hiddenStudy,
   curvedStudy,
   trainingResult,
+  outcomeModel,
   predictedMeans,
   applicants,
   trainingGroups,
@@ -132,4 +133,22 @@ test("pilot bookmarks survive new course activity and direct capstone entry", (t
     true,
   );
   assert.equal(pilotDestination(readPilot()), "?lesson=foundations-capstone");
+});
+
+test("outcome regression predicts both choices for every original patient", () => {
+  const rows = observedPatients(1);
+  const { predictions, means } = outcomeModel(rows);
+  assert.equal(predictions.length, 100);
+  predictions.forEach(({ fitted, ...patient }, i) => {
+    assert.deepEqual(patient, rows[i]);
+    const untreated = 78 - (48 * patient.severity) / 9;
+    close(fitted[0], untreated);
+    close(fitted[1], untreated + 12);
+  });
+  for (const arm of [0, 1]) {
+    close(
+      means[arm],
+      predictions.reduce((sum, p) => sum + p.fitted[arm], 0) / 100,
+    );
+  }
 });
