@@ -413,12 +413,10 @@ try {
           await expect(plots.locator(".observed-score")).toHaveCount(10);
           await expect(plots.locator(".fitted-score")).toHaveCount(0);
           await expect(
-            plots
-              .last()
-              .getByRole("img", {
-                name: "Patient 08, unobserved",
-                exact: true,
-              }),
+            plots.last().getByRole("img", {
+              name: "Patient 08, unobserved",
+              exact: true,
+            }),
           ).toHaveCount(1);
           await select.focus();
           await select.press("a");
