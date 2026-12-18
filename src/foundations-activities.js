@@ -140,42 +140,32 @@ export const activities = {
   estimation: [
     {
       id: "within",
-      title: "Compare patients within severity",
-      text: "Return to the original 100 patients. Before pooling anyone, predict whether the treated group scores lower at the same baseline severity. Inspect at least two groups.",
+      title: "Why do treated patients look worse overall?",
+      text: "Overall, treated patients score 2.93 points lower on average — making treatment look harmful. Within each severity group, treated patients do better. Slide from mildest to sickest to see why.",
       experiment: "within",
-      prompt: "Which comparison is repeated across the ten groups?",
-      choices: [
-        "Treated and untreated patients with the same starting severity.",
-        "The same person observed twice under different treatments.",
-        "Severe treated patients and mild untreated patients.",
-      ],
-      correct: 0,
-      feedback:
-        "Comparing separate patients within severity addresses the measured common cause. Each contributes one observed outcome.",
+      explanation: {
+        summary: "Is the benefit always the same?",
+        text: "This simulation gives every patient a 12-point benefit. In other studies the benefit can vary with severity. Even then, comparing groups with different severity mixes can reverse the apparent direction of the effect. This reversal is called Simpson’s paradox.",
+      },
     },
     {
       id: "standardize",
-      title: "Rebuild the target population",
-      text: "Each severity group contributes ten patients to the target population. Choose a severity mix for each arm and compare the resulting means.",
+      title: "What if both groups had the same severity mix?",
+      text: "Can you reverse the overall gap by changing only the severity mix?",
       experiment: "standardize",
-      prompt:
-        "Which mix answers the question about treating all 100 versus treating none?",
-      choices: [
-        "Use each arm’s observed mix.",
-        "Use the same full-population severity distribution for both arms.",
-      ],
-      correct: 1,
-      feedback:
-        "Standardization gives every severity group one tenth of each average. An outcome model can supply the two group predictions when direct group means are impractical.",
+      explanation: {
+        summary: "How are the averages calculated?",
+        text: "First find the average outcome for each treatment at each severity. The full study has ten patients at each of ten severities, so each severity gets a 10% share in both averages. This gives 66 points with treatment and 54 without. Their difference is 12 points.",
+      },
     },
     {
       id: "calculate",
       title: "Standardize for a different clinic",
       text: "A clinic expects three quarters of its patients to have severity 0 and one quarter to have severity 9. In the observed study, untreated means at those severities were 78 and 30 points. Keep the two observed group means fixed; change only the target population.",
       prompt:
-        "What is the clinic’s standardized mean day-12 health under no treatment?",
+        "What average outcome would you expect if nobody at the clinic received treatment?",
       number: 66,
-      unit: "health points",
+      unit: "points",
       hint: "Multiply 78 and 30 by their respective population shares and add the two contributions.",
       feedback:
         "0.75 × 78 + 0.25 × 30 = 66 points. The treated mean would be 78. Here the target changes the two means equally because the benefit is constant across severity.",
@@ -183,7 +173,7 @@ export const activities = {
     {
       id: "outcome-model",
       title: "Predict under both treatment choices",
-      text: "Return to the 100 patients. Instead of observed group means, a fitted outcome model uses severity and treatment to predict each patient’s day-12 health. Change which treatment you assign in the prediction. Everyone keeps their own baseline severity.",
+      text: "The model predicts each patient’s outcome from severity and treatment. Change the treatment for everyone while keeping each person’s severity fixed.",
       experiment: "predict",
       prompt: "Why average both sets of predictions over the same people?",
       choices: [
@@ -200,6 +190,7 @@ export const activities = {
       title: "Give rare assignments more weight",
       text: "Among the ten sickest patients, only one went untreated. Apply inverse probability weighting (IPW) to all 100 patients and watch that one patient’s contribution.",
       experiment: "weight",
+      switchLabel: "Apply inverse probability weights",
       explanation: {
         summary: "Why does one patient get a weight of ten?",
         text: "Each patient’s weight is one divided by their chance of receiving the treatment they actually received. Among the sickest, that chance is 1 in 10 for untreated patients and 9 in 10 for treated patients. Weighting gives each severity group equal representation in the two arms.",
@@ -214,7 +205,7 @@ export const activities = {
       choices: [
         "Every real patient would gain exactly 12 points.",
         "Agreement proves all common causes were measured.",
-        "Under the study assumptions, treating everyone raises mean day-12 health by an estimated 12 points versus treating nobody.",
+        "Under the study assumptions, treating everyone raises the average outcome by an estimated 12 points versus treating nobody.",
       ],
       correct: 2,
       feedback:

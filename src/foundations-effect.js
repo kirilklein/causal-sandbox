@@ -4,11 +4,15 @@ export function effectFigure(
   estimate,
   title = "Effect on later health (points)",
 ) {
-  const signed = (n) => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(2);
-  return `<figure><figcaption>${title}</figcaption>${[
+  return differenceFigure(title, [
     ["Estimated", estimate],
     ["True total effect", BENEFIT],
-  ]
+  ]);
+}
+
+export function differenceFigure(title, rows) {
+  const signed = (n) => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(2);
+  return `<figure><figcaption>${title}</figcaption>${rows
     .map(
       ([label, v]) =>
         `<div class="adjustment-bar"><span>${label}</span><strong>${signed(v)}</strong><div aria-hidden="true"><i style="left:${50 + Math.min(v, 0) * 2.5}%;width:${Math.abs(v) * 2.5}%"></i></div></div>`,

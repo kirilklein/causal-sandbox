@@ -10,27 +10,70 @@ import {
 
 const patients = observedPatients(1);
 const { arms, strata } = observedComparison(patients);
-const targetMeans = [0, 1].map((arm) =>
-  strata.reduce((total, cell) => total + cell[arm].mean / strata.length, 0),
-);
 const format = (value) => value.toFixed(2);
 const signed = (value) => (value >= 0 ? "+" : "−") + format(Math.abs(value));
-function means(values) {
-  return `<div class="pilot-means">${[
-    ["Treated", format(values[1])],
-    ["Untreated", format(values[0])],
-    ["Difference", signed(values[1] - values[0])],
-  ]
-    .map(
-      ([label, value]) =>
-        `<div><span>${label}</span><strong>${value}</strong></div>`,
-    )
-    .join("")}</div><small>Mean day-12 health, in points</small>`;
+function severityShares(setting) {
+  return [0, 1].map((arm) =>
+    strata.map((cell) => {
+      const observedShare = cell[arm].count / arms[arm].count;
+      const studyShare = (cell[0].count + cell[1].count) / patients.length;
+      return observedShare + ((studyShare - observedShare) * setting) / 100;
+    }),
+  );
+}
+
+export function severityColumns(value, mix) {
+  const shares = mix === undefined ? null : severityShares(mix);
+  return strata
+    .map((cell, i) => {
+      const values = [1, 0].map((arm) =>
+        shares ? +(shares[arm][i] * 100).toFixed(1) : cell[arm].count,
+      );
+      const unit = shares ? "%" : "";
+      const description = `Severity ${i}, ${values[0]}${unit} treated, ${values[1]}${unit} untreated`;
+      return `<button type="button" class="mix-column" data-mix-severity="${i}" aria-label="${description}" title="${description}" aria-pressed="${i === value}">
+      ${values.map((v, j) => `<i class="arm-${1 - j}" style="height:${v * (shares ? 5 : 10)}%"></i>`).join("")}
+      <span>${i}</span></button>`;
+    })
+    .join("");
+}
+
+export function severitySlider(id, value, mix) {
+  const counts = mix === undefined;
+  return `<figure class="severity-mix">
+    <figcaption><strong>${counts ? "Patients" : "Share of average"}</strong>
+      <span class="arm-1">Treated</span><span class="arm-0">Untreated</span></figcaption>
+    <div class="severity-plot">
+      <div class="mix-labels" aria-hidden="true"><span>${counts ? "10" : "20%"}</span><span>${counts ? "5" : "10%"}</span><span>0</span></div>
+      <div class="mix-columns">${severityColumns(value, mix)}</div>
+      <input class="severity-slider" id="${id}" type="range" min="0" max="9" value="${value}">
+      <div class="pilot-axis"><span>Mildest</span><label for="${id}">Severity</label><span>Sickest</span></div>
+    </div></figure>`;
+}
+
+export function overallGapFigure() {
+  return `<div class="overall-gap-callout"><span>Overall outcome gap · all 100 patients</span><strong>${signed(arms[1].mean - arms[0].mean)}</strong></div>`;
+}
+
+function severityBars(index) {
+  const cell = strata[index];
+  const low = Math.min(cell[0].mean, cell[1].mean);
+  const gap = cell[1].mean - cell[0].mean;
+  const gapLabel = (gap >= 0 ? "+" : "−") + +Math.abs(gap).toFixed(1);
+  return `<div class="mix-detail">
+    <span></span><span>Outcome · severity ${index}</span>
+    ${[1, 0]
+      .map((arm) => {
+        const { mean } = cell[arm];
+        return `<span>${arm ? "Treated" : "Untreated"}</span>
+        <div class="severity-value" role="img" aria-label="Average outcome: ${+mean.toFixed(1)}" title="Average outcome: ${+mean.toFixed(1)}"><span><i class="arm-${arm}" style="width:${mean}%"></i></span></div>`;
+      })
+      .join("")}
+    <span></span><div class="outcome-gap-bracket" aria-hidden="true"><span style="left:${low}%;width:${Math.abs(gap)}%"><strong>${gapLabel}</strong></span></div>
+  </div>`;
 }
 export const settings = {
   predict: ["Nobody treated", "Everyone treated"],
-  within: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
-  standardize: ["Observed arm mix", "All 100 patients"],
   hidden: [
     "Measured severity only",
     "Reveal the hidden cause and adjust for it",
@@ -39,8 +82,6 @@ export const settings = {
 };
 const labels = {
   predict: "Set treatment for prediction",
-  within: "Baseline severity",
-  standardize: "Severity mix for averaging",
   hidden: "Available adjustment",
   curve: "Outcome model",
 };
@@ -63,19 +104,21 @@ export function experimentResult(id, setting, severity = 9) {
   switch (id) {
     case "predict": {
       const values = predictedMeans();
-      return `<div class="course-readout"><strong>Predicted mean: ${format(values[setting])} health points</strong><p>100 predictions, one per patient if ${setting ? "everyone received" : "nobody received"} treatment.</p></div>`;
+      return `<div class="course-readout"><strong>Average predicted outcome: ${+format(values[setting])} points</strong></div>`;
     }
     case "within": {
-      const cell = strata[setting];
-      return `<p>Severity ${setting} includes ${cell[1].count} treated and ${cell[0].count} untreated patients.</p>${means(cell.map((c) => c.mean))}`;
+      return `${severityBars(severity)}
+        <p>Severity is a confounder: sicker patients have worse outcomes and receive treatment more often. Because the overall average weights each severity’s outcome by its number of patients, it turns negative even though treatment adds 12 points at every severity.</p>`;
     }
-    case "standardize":
-      return (
-        means(setting ? targetMeans : arms.map((a) => a.mean)) +
-        (setting
-          ? "<p>Each severity contributes 10% to each average. Compare 66 with 54 for the same target mix.</p>"
-          : "<p>The treated mean puts more weight on severe patients. The untreated mean puts more weight on mild patients.</p>")
+    case "standardize": {
+      const shares = severityShares(setting);
+      const averages = shares.map((mix, arm) =>
+        mix.reduce((sum, share, i) => sum + share * strata[i][arm].mean, 0),
       );
+      return `${severityBars(severity)}
+        <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Overall outcome gap")}</div>
+        <p>${setting === 100 ? "With the same mix, the gap matches the true effect. This is standardization." : setting > 0 ? "The mix changes. Each patient’s outcome stays fixed." : "The treated group starts out sicker. Move the slider toward the same mix."}</p>`;
+    }
     case "weight": {
       const sickest = strata.at(-1);
       const total = sickest[0].count + sickest[1].count;
@@ -90,7 +133,7 @@ export function experimentResult(id, setting, severity = 9) {
             return `<div><strong>${count} ${arm ? "treated" : "untreated"}</strong> · weight ${Number(weight.toFixed(2))} each</div><div class="weight-track" aria-hidden="true">${Array.from({ length: count }, () => `<i class="arm-${arm}" style="width:${(100 * weight) / total}%"></i>`).join("")}</div>`;
           })
           .join("")}</figure>
-        <div class="adjustment-readout">${effectFigure(estimate, "Effect across all 100 patients (health points)")}</div>
+        <div class="adjustment-readout">${effectFigure(estimate, "Overall outcome gap")}</div>
         <p>${setting ? "The lone untreated patient now carries the same total weight as the nine treated patients in this group." : "The sickest patients contribute mostly to the treated average."}</p>`;
     }
     case "hidden": {
@@ -116,7 +159,7 @@ export function experimentResult(id, setting, severity = 9) {
         treated - untreated,
         weightPatients(patients).effect,
       ];
-      return `<div class="pilot-means course-estimates">${["Crude", "Standardized", "Regression", "Weighted"].map((label, i) => `<div><span>${label}</span><strong>${signed(values[i])}</strong></div>`).join("")}</div><small>Treated minus untreated mean day-12 health, in points</small>`;
+      return `<div class="pilot-means course-estimates">${["Crude", "Standardized", "Regression", "Weighted"].map((label, i) => `<div><span>${label}</span><strong>${signed(values[i])}</strong></div>`).join("")}</div><small>Average outcome · treated minus untreated</small>`;
     }
     default:
       return "";
