@@ -851,13 +851,18 @@
 .mix-detail {
   margin-bottom: 1.25rem;
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.55rem 1rem;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 0.55rem clamp(0.4rem, 2vw, 1rem);
   align-items: center;
   font-size: 0.875em;
   font-variant-numeric: tabular-nums;
 }
-.mix-detail > span:nth-child(-n + 2) {
+.severity-share,
+.mix-detail > span:nth-child(3) {
+  text-align: right;
+  white-space: nowrap;
+}
+.mix-detail > span:nth-child(-n + 3) {
   font-size: 0.85em;
   font-weight: 500;
   color: var(--text-secondary);

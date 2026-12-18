@@ -15,6 +15,7 @@ import {
   overallGapFigure,
   severitySlider,
   severityColumns,
+  mixExample,
   experimentResult,
   explored,
 } from "./foundations-experiments.js";
@@ -156,7 +157,7 @@ function render(focus = true) {
   const r = (records[step.id] ||= {});
   const note = step.explanation;
   const explanation = note
-    ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}</details>`
+    ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}${note.formula ? `<strong>${note.formula}</strong><p data-mix-example></p>` : ""}</details>`
     : "";
   const overlap = step.experiment === "support";
   if (overlap || (module.id === "adjustment" && step.graph)) {
@@ -199,7 +200,8 @@ function render(focus = true) {
   const compareMix = step.experiment === "standardize";
   const within = step.experiment === "within";
   if (within || compareMix || step.switchLabel) {
-    if (within) r.severity ??= r.setting ?? 0;
+    if (within) r.severity ??= r.setting ?? 9;
+    if (compareMix) r.severity ??= records.within?.severity ?? 9;
     let setting = compareMix
       ? (r.mixPercent ?? (r.setting ? 100 : 0))
       : r.setting;
@@ -208,14 +210,20 @@ function render(focus = true) {
       : compareMix
         ? `<label for="mix-slider">Severity mix</label>
         <input id="mix-slider" type="range" min="0" max="100" step="5" value="${setting}">
-        <div class="pilot-axis"><span>Original groups</span><span>Same mix</span></div>`
+        <div class="pilot-axis"><span>Original groups</span><span>Study mix</span></div>`
         : `<label class="weight-switch"><input type="checkbox" ${setting ? "checked" : ""}> ${step.switchLabel}</label>`;
     panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>
       ${control}
       ${within || compareMix ? severitySlider("inspect-severity", r.severity ?? 9, compareMix ? setting : undefined) : ""}
       <div id="course-result" aria-live="polite">${experimentResult(step.experiment, setting, r.severity)}</div>${explanation}
       <div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${within ? "Match the severity mix" : "Next activity"} →</button></div>`;
+    const example = panel.querySelector("[data-mix-example]");
+    function updateExample() {
+      if (example) example.textContent = mixExample(setting, r.severity);
+    }
+    updateExample();
     function updateResult() {
+      updateExample();
       panel.querySelector("#course-result").innerHTML = experimentResult(
         step.experiment,
         setting,
@@ -238,6 +246,8 @@ function render(focus = true) {
     const inspect = panel.querySelector("#inspect-severity");
     function inspectSeverity(value) {
       r.severity = value;
+      const other = records[within ? "standardize" : "within"];
+      if (other) other.severity = value;
       inspect.value = value;
       for (const column of panel.querySelectorAll("[data-mix-severity]"))
         column.setAttribute(
