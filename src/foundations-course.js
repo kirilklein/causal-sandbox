@@ -140,8 +140,12 @@ function summary() {
   const scores = steps.filter((s) => records[s.id]?.first?.correct).length;
   const finished = completedModules().length;
   const estimate = steps.find((s) => s.number !== undefined);
+  const takeaway =
+    module.id === "estimation"
+      ? "What if every one of the sickest patients received treatment? In Module 5, find out which comparison disappears."
+      : module.goal;
   return `<h2 tabindex="-1">${next ? "Module complete" : "Your final study"}</h2>
- ${next ? `<p>${module.goal}</p>` : `<dl class="study-summary">${steps.map(reviewItem).join("")}</dl><div class="course-readout"><p>Standardized estimate: ${+estimate.number.toFixed(2)} ${estimate.unit}</p><p>Simulator truth: ${+estimate.truth.toFixed(2)} ${estimate.unit}</p><p>${estimate.truthNote}</p></div><p>${scores} of ${steps.length} decisions correct on first submission.</p>`}
+ ${next ? `<p>${takeaway}</p>` : `<dl class="study-summary">${steps.map(reviewItem).join("")}</dl><div class="course-readout"><p>Standardized estimate: ${+estimate.number.toFixed(2)} ${estimate.unit}</p><p>Simulator truth: ${+estimate.truth.toFixed(2)} ${estimate.unit}</p><p>${estimate.truthNote}</p></div><p>${scores} of ${steps.length} decisions correct on first submission.</p>`}
  <p>${finished} of 6 modules completed in this browser.</p>
  <a class="primary" href="${next?.href || learningUrl("learn")}">${next ? "Continue: " + next.title : "View course modules"} →</a>
  <button type="button" data-back>Review last activity</button>`;

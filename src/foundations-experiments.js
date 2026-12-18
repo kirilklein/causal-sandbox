@@ -1,5 +1,5 @@
 import { predictionView } from "./foundations-predictions.js";
-import { effectFigure } from "./foundations-effect.js";
+import { differenceFigure, effectFigure } from "./foundations-effect.js";
 import { observedPatients, observedComparison } from "./foundations-study.js";
 import {
   weightPatients,
@@ -132,19 +132,27 @@ export function experimentResult(id, setting, severity = 9) {
     case "weight": {
       const sickest = strata.at(-1);
       const total = sickest[0].count + sickest[1].count;
-      const estimate = setting
-        ? weightPatients(patients).effect
-        : arms[1].mean - arms[0].mean;
-      return `<figure class="weight-patients"><figcaption>The ${total} sickest patients</figcaption><small>One block per patient. Width shows how much their outcome counts.</small>
+      const weighted = setting ? weightPatients(patients) : null;
+      const target = (100 * total) / patients.length;
+      const estimate = weighted ? weighted.effect : arms[1].mean - arms[0].mean;
+      return `<figure class="weight-patients">
+        <figcaption>Share of each average from the ${total} sickest patients</figcaption>
+        <small>Each block is one patient. Wider blocks count more.</small>
+        <div class="weight-target">Study share · ${target}%</div>
         ${[1, 0]
           .map((arm) => {
             const count = sickest[arm].count;
-            const weight = setting ? total / count : 1;
-            return `<div><strong>${count} ${arm ? "treated" : "untreated"}</strong> · weight ${Number(weight.toFixed(2))} each</div><div class="weight-track" aria-hidden="true">${Array.from({ length: count }, () => `<i class="arm-${arm}" style="width:${(100 * weight) / total}%"></i>`).join("")}</div>`;
+            const weight = weighted ? total / count : 1;
+            const mass = weighted ? weighted.mass[arm] : arms[arm].count;
+            const share = (100 * count * weight) / mass;
+            const width = (50 * share) / (count * target);
+            return `<div class="weight-label"><span>${count} ${arm ? "treated" : "untreated"} · weight ${+weight.toFixed(2)}${count > 1 ? " each" : ""}</span><strong>${+share.toFixed(1)}%</strong></div>
+            <div class="weight-track" aria-hidden="true">${Array.from({ length: count }, () => `<i class="arm-${arm}" style="width:${width}%"></i>`).join("")}</div>`;
           })
-          .join("")}</figure>
-        <div class="adjustment-readout">${effectFigure(estimate, "Overall outcome gap")}</div>
-        <p>${setting ? "The lone untreated patient now carries the same total weight as the nine treated patients in this group." : "The sickest patients contribute mostly to the treated average."}</p>`;
+          .join("")}
+      </figure>
+      <div class="adjustment-readout">${effectFigure(estimate, "Overall outcome gap")}</div>
+      <p>${weighted ? "The sickest patients now count equally in both averages, just as in standardization. One patient supplies the entire untreated share." : "The sickest patients have nine times as much influence on the treated average as on the untreated average."}</p>`;
     }
     case "hidden": {
       const result = hiddenStudy();
@@ -163,13 +171,14 @@ export function experimentResult(id, setting, severity = 9) {
         .join("");
     case "estimates": {
       const [untreated, treated] = predictedMeans();
-      const values = [
-        arms[1].mean - arms[0].mean,
-        observedComparison(patients).standardized,
-        treated - untreated,
-        weightPatients(patients).effect,
+      const comparisons = [
+        ["Crude gap", arms[1].mean - arms[0].mean],
+        ["Standardization", observedComparison(patients).standardized],
+        ["Outcome regression", treated - untreated],
+        ["Weighting", weightPatients(patients).effect],
       ];
-      return `<div class="pilot-means course-estimates">${["Crude", "Standardized", "Regression", "Weighted"].map((label, i) => `<div><span>${label}</span><strong>${signed(values[i])}</strong></div>`).join("")}</div><small>Average outcome · treated minus untreated</small>`;
+      return `<div class="adjustment-readout course-estimates">${differenceFigure("Outcome difference in points", comparisons)}</div>
+        <p>Standardization matches severity shares. Weighting recreates those shares. Regression predicts both outcomes for each patient and fits the pattern exactly here.</p>`;
     }
     default:
       return "";

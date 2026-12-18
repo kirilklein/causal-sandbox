@@ -192,15 +192,6 @@
 .course-readout p {
   margin: 0.25rem 0;
 }
-.course-estimates {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  row-gap: 0.75rem;
-}
-@media (min-width: 36rem) {
-  .course-estimates {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 .course-resources {
   margin-top: 1em;
   max-width: 40rem;
@@ -437,7 +428,7 @@
   height: 100%;
   background: var(--estimate);
 }
-.adjustment-bar:nth-last-child(2) i {
+.adjustment-readout:not(.course-estimates) .adjustment-bar:nth-last-child(2) i {
   background: var(--truth);
 }
 .adjustment-axis {
@@ -726,7 +717,28 @@
   display: block;
   margin-bottom: 0.75rem;
 }
+.weight-target {
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--text-secondary);
+  margin-bottom: 0.6rem;
+}
+.weight-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+}
+.weight-track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  inset-block: -0.2rem;
+  border-left: 2px dashed var(--text);
+}
 .weight-track {
+  position: relative;
   display: flex;
   height: 1rem;
   margin: 0.25rem 0 0.65rem;

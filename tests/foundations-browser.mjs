@@ -427,6 +427,10 @@ try {
             );
             await page.keyboard.press("End");
           } else {
+            await expect(panel.locator(".weight-label strong")).toHaveText([
+              "18%",
+              "2%",
+            ]);
             await toggle.focus();
             await page.keyboard.press("Space");
           }
@@ -463,10 +467,28 @@ try {
             await expect(
               panel.getByRole("img", { name: "Average outcome: 90" }),
             ).toBeVisible();
-          } else
+          } else {
             await expect(panel.locator(".weight-patients")).toContainText(
-              "1 untreated · weight 10 each",
+              "1 untreated · weight 10",
             );
+            await expect(panel.locator(".weight-label strong")).toHaveText([
+              "10%",
+              "10%",
+            ]);
+            const tracks = panel.locator(".weight-track");
+            await expect(tracks.first().locator("i")).toHaveCount(9);
+            await expect(tracks.last().locator("i")).toHaveCount(1);
+            for (const track of await tracks.all()) {
+              const fraction = await track.evaluate(
+                (el) =>
+                  Array.from(el.children).reduce(
+                    (sum, block) => sum + block.getBoundingClientRect().width,
+                    0,
+                  ) / el.getBoundingClientRect().width,
+              );
+              expect(fraction).toBeCloseTo(0.5, 2);
+            }
+          }
           expect(await overflows()).toBe(false);
           await page.reload();
           if (task.standardize) {
@@ -488,10 +510,18 @@ try {
           await panel.locator("[data-next-activity]").click();
           continue;
         }
-        if (task.estimates)
+        if (task.estimates) {
           await expect(panel.locator(".course-estimates strong")).toHaveText(
             task.estimates,
           );
+          const marks = panel.locator(".course-estimates .adjustment-bar i");
+          const positions = await marks.evaluateAll((items) =>
+            items.map((el) => [el.style.left, el.style.width]),
+          );
+          expect(positions[0][0]).not.toBe("50%");
+          for (const position of positions.slice(1))
+            expect(position).toEqual(["50%", "30%"]);
+        }
         if (task.predictions) {
           const select = panel.locator("#course-setting");
           const plots = panel.locator(".prediction-plot");
@@ -568,6 +598,10 @@ try {
           })
           .click();
       }
+      if (module === "estimation")
+        await expect(page.locator("#course-activity")).toContainText(
+          "which comparison disappears",
+        );
       if (module !== "capstone")
         await page.locator("#course-activity a.primary").click();
     }
