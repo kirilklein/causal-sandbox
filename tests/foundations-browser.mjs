@@ -187,7 +187,7 @@ try {
         [
           { within: true },
           { standardize: true },
-          { number: 66 },
+          { population: true },
           { settings: [1], choice: 1 },
           { weight: true },
           {
@@ -300,6 +300,40 @@ try {
             }
           }
           expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
+        if (task.population) {
+          const slider = panel.locator("#population-slider");
+          const toggle = panel.locator("#population-benefit");
+          const means = panel.locator(".population-means > strong");
+          const benefit = panel.locator(".outcome-gap-bracket strong");
+          await expect(panel.getByRole("spinbutton")).toHaveCount(0);
+          await expect(means).toHaveText(["66", "54"]);
+          await slider.press("Home");
+          await expect(means).toHaveText(["74.8", "62.8"]);
+          await expect(benefit).toHaveText("+12");
+          await toggle.check();
+          await expect(benefit).toHaveText("+8.7");
+          await slider.press("End");
+          await expect(benefit).toHaveText("+15.3");
+          await expect(means).toHaveText(["60.5", "45.2"]);
+          await page.reload();
+          await expect(toggle).toBeChecked();
+          await expect(slider).toHaveValue("10");
+          await panel.locator(".adjustment-explanation summary").click();
+          const chart = panel.locator(".benefit-chart svg");
+          await expect(chart).toBeVisible();
+          await expect(chart).toHaveAccessibleName(
+            /Original study: .12.*Second simulation: .3.*.21/,
+          );
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          await expect(panel.locator("#course-result")).toContainText(
+            "54 points",
+          );
+          await panel.locator("[data-back]").click();
+          await expect(benefit).toHaveText("+15.3");
           await panel.locator("[data-next-activity]").click();
           continue;
         }
