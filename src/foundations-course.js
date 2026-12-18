@@ -15,6 +15,7 @@ import {
   overallGapFigure,
   severitySlider,
   severityColumns,
+  mixExample,
   experimentResult,
   explored,
 } from "./foundations-experiments.js";
@@ -156,7 +157,7 @@ function render(focus = true) {
   const r = (records[step.id] ||= {});
   const note = step.explanation;
   const explanation = note
-    ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}</details>`
+    ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}${note.formula ? `<strong>${note.formula}</strong><p data-mix-example></p>` : ""}</details>`
     : "";
   const overlap = step.experiment === "support";
   if (overlap || (module.id === "adjustment" && step.graph)) {
@@ -216,7 +217,13 @@ function render(focus = true) {
       ${within || compareMix ? severitySlider("inspect-severity", r.severity ?? 9, compareMix ? setting : undefined) : ""}
       <div id="course-result" aria-live="polite">${experimentResult(step.experiment, setting, r.severity)}</div>${explanation}
       <div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${within ? "Match the severity mix" : "Next activity"} →</button></div>`;
+    const example = panel.querySelector("[data-mix-example]");
+    function updateExample() {
+      if (example) example.textContent = mixExample(setting, r.severity);
+    }
+    updateExample();
     function updateResult() {
+      updateExample();
       panel.querySelector("#course-result").innerHTML = experimentResult(
         step.experiment,
         setting,

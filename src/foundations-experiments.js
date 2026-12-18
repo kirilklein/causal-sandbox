@@ -22,6 +22,15 @@ function severityShares(setting) {
   );
 }
 
+export function mixExample(setting, severity) {
+  const share = severityShares(setting)[1][severity];
+  const mean = strata[severity][1].mean;
+  const value = share * mean;
+  const rounded = +value.toFixed(2);
+  const exact = Number.isInteger(mean) && Math.abs(rounded - value) < 1e-8;
+  return `Patients at severity ${severity} contribute ${+(100 * share).toFixed(1)}% × ${+mean.toFixed(2)} ${exact ? "=" : "≈"} ${rounded} points to the treated average.`;
+}
+
 export function severityColumns(value, mix) {
   const shares = mix === undefined ? null : severityShares(mix);
   return strata
@@ -119,7 +128,7 @@ export function experimentResult(id, setting, severity = 9) {
       );
       return `${severityBars(severity, shares)}
         <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Overall outcome gap")}</div>
-        <p>${setting === 100 ? "Each severity gets 10% of both averages, its share of this study. Using one target population for both averages is called standardization." : setting > 0 ? "Only the shares change. The gap within each severity stays fixed." : "Each average still uses its own group’s shares."}</p>`;
+        <p>${setting === 100 ? "In a randomized controlled trial, random assignment tends to balance severity, though chance differences can remain. Here, <strong>standardization</strong> gives each severity exactly 10% of both averages. Nobody switches treatment." : setting > 0 ? "Only the shares change. The gap within each severity stays fixed." : "Each average still uses its own group’s shares."}</p>`;
     }
     case "weight": {
       const sickest = strata.at(-1);

@@ -155,7 +155,9 @@ export const activities = {
       experiment: "standardize",
       explanation: {
         summary: "How are the averages calculated?",
-        text: "First find the average outcome for each treatment at each severity. The full study has ten patients at each of ten severities, so each severity gets a 10% share in both averages. This gives 66 points with treatment and 54 without. Their difference is 12 points.",
+        text: "At “Study mix,” both averages use the severity distribution of all 100 patients. The Σ means to add up the contributions from all ten severity levels.",
+        formula:
+          "Average = Σ (severity share × average outcome at that severity)",
       },
     },
     {

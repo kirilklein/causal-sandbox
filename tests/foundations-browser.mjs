@@ -374,6 +374,10 @@ try {
             );
             const severity = panel.locator("#inspect-severity");
             const shares = panel.locator(".severity-share");
+            await panel.locator(".adjustment-explanation summary").click();
+            await expect(panel.locator("[data-mix-example]")).toContainText(
+              "18% × 42 = 7.56",
+            );
             await expect(shares).toHaveText(["18%", "2%"]);
             await severity.press("Home");
             await panel.locator("[data-back]").click();
@@ -386,6 +390,9 @@ try {
             await page.keyboard.press("ArrowRight");
             await expect(estimate).toHaveText("−2.19");
             await expect(shares).toHaveText(["17.6%", "2.4%"]);
+            await expect(panel).not.toContainText(
+              "randomized controlled trial",
+            );
             await page.keyboard.press("End");
           } else {
             await toggle.focus();
@@ -393,6 +400,21 @@ try {
           }
           await expect(estimate).toHaveText("+12.00");
           if (task.standardize) {
+            await expect(panel).toContainText("randomized controlled trial");
+            await expect(panel).toContainText("Nobody switches treatment.");
+            await panel.locator(".adjustment-explanation summary").click();
+            const calculation = panel.locator("[data-mix-example]");
+            await expect(calculation).toBeVisible();
+            await expect(calculation).toContainText("10% × 42 = 4.2");
+            await expect(
+              panel.locator(".adjustment-explanation"),
+            ).toContainText("Average = Σ");
+            await expect(
+              panel.locator(".adjustment-explanation input"),
+            ).toHaveCount(0);
+            await slider.press("Home");
+            await expect(calculation).toContainText("18% × 42 = 7.56");
+            await slider.press("End");
             await expect(panel.locator(".severity-share")).toHaveText([
               "10%",
               "10%",
@@ -401,6 +423,7 @@ try {
               panel.getByRole("img", { name: "Average outcome: 42" }),
             ).toBeVisible();
             await panel.locator("#inspect-severity").press("Home");
+            await expect(calculation).toContainText("10% × 90 = 9");
             await expect(panel.locator(".mix-column").first()).toHaveAttribute(
               "aria-label",
               "Severity 0, 10% treated, 10% untreated",
