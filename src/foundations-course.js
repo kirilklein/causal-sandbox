@@ -1,3 +1,4 @@
+import { populationScene, bindPopulation } from "./foundations-population.js";
 import { overlapScene, overlapResult } from "./foundations-overlap.js";
 import { adjustmentScene, paintAdjustment } from "./foundations-adjustment.js";
 import { verdict } from "./foundations-verdict.js";
@@ -155,14 +156,16 @@ function render(focus = true) {
     return;
   }
   const r = (records[step.id] ||= {});
-  const note = step.explanation;
+  const population = step.experiment === "population";
+  const note = population ? null : step.explanation;
   const explanation = note
     ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}${note.formula ? `<strong>${note.formula}</strong><p data-mix-example></p>` : ""}</details>`
     : "";
   const overlap = step.experiment === "support";
-  if (overlap || (module.id === "adjustment" && step.graph)) {
-    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
-    if (overlap) {
+  if (population || overlap || (module.id === "adjustment" && step.graph)) {
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${population ? populationScene(r, step) : overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    if (population) bindPopulation(panel, r, save);
+    else if (overlap) {
       const slider = panel.querySelector("#support-count");
       slider.addEventListener("input", () => {
         r.treatedCount = Number(slider.value);

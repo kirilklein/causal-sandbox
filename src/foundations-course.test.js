@@ -1,3 +1,4 @@
+import { targetPopulation } from "./foundations-population.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { observedPatients, observedComparison } from "./foundations-study.js";
@@ -132,4 +133,20 @@ test("pilot bookmarks survive new course activity and direct capstone entry", (t
     true,
   );
   assert.equal(pilotDestination(readPilot()), "?lesson=foundations-capstone");
+});
+
+test("clinic mix changes outcome means and only changes the average benefit when effects vary", () => {
+  for (let tilt = -10; tilt <= 10; tilt++) {
+    for (const varying of [true, false]) {
+      const { shares, means, gap } = targetPopulation(tilt, varying);
+      close(
+        shares.reduce((a, b) => a + b, 0),
+        1,
+      );
+      assert.ok(shares.every((s) => s > 0));
+      close(means[0], 54 - 0.88 * tilt);
+      close(gap, 12 + (varying ? 0.33 * tilt : 0));
+      close(means[1], means[0] + gap);
+    }
+  }
 });

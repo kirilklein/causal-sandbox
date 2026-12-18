@@ -162,20 +162,18 @@ export const activities = {
     },
     {
       id: "calculate",
-      title: "Standardize for a different clinic",
-      text: "A clinic expects three quarters of its patients to have severity 0 and one quarter to have severity 9. In the observed study, untreated means at those severities were 78 and 30 points. Keep the two observed group means fixed; change only the target population.",
-      prompt:
-        "What average outcome would you expect if nobody at the clinic received treatment?",
-      number: 66,
-      unit: "points",
-      hint: "Multiply 78 and 30 by their respective population shares and add the two contributions.",
-      feedback:
-        "0.75 × 78 + 0.25 × 30 = 66 points. The treated mean would be 78. Here the target changes the two means equally because the benefit is constant across severity.",
+      title: "Which clinic benefits more?",
+      text: "Move the slider to change who visits the clinic. Compare treating everyone with treating nobody. Then try the second simulation.",
+      experiment: "population",
+      explanation: {
+        summary: "When does the mix matter?",
+        text: "More severe cases raise the average benefit only when sicker patients benefit more.",
+      },
     },
     {
       id: "outcome-model",
       title: "Predict under both treatment choices",
-      text: "The model predicts each patient’s outcome from severity and treatment. Change the treatment for everyone while keeping each person’s severity fixed.",
+      text: "Back in the original study, the model predicts each patient’s outcome from severity and treatment. Change the treatment for everyone while keeping each person’s severity fixed.",
       experiment: "predict",
       prompt: "Why average both sets of predictions over the same people?",
       choices: [
