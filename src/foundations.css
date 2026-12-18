@@ -928,3 +928,32 @@
   color: var(--text);
   white-space: nowrap;
 }
+
+.population-columns .mix-column i {
+  width: 78%;
+  background: var(--text-secondary);
+}
+.population-result .pilot-axis {
+  margin-top: 1.5rem;
+}
+.population-means > strong {
+  text-align: right;
+}
+#population-slider + .pilot-axis {
+  margin: -0.45rem 0 0.75rem;
+}
+
+.benefit-chart {
+  max-width: 25rem;
+  margin: 1rem auto;
+}
+.benefit-chart figcaption {
+  text-align: center;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.benefit-chart svg {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+}
