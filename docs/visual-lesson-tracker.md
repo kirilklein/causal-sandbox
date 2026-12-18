@@ -10,6 +10,8 @@ Each activity leads with one action and one takeaway. Keep the mechanism, assump
 | Module 4 · From counts to averages | [In review (#345)](https://github.com/kirilklein/causal-sandbox/pull/345) | Select a severity in the paired histogram. Compare the counts with the outcome bars and their gap. | Each group’s average gives more influence to severities with more patients in that group. | Why the benefit is constant in this simulation. |
 | Module 4 · Standardization | [In review (#345)](https://github.com/kirilklein/causal-sandbox/pull/345) | Apply the full cohort’s severity mix to treated and untreated outcomes. | Comparing both treatments in one target population can change the pooled gap. | How target population shares enter each weighted average. |
 
+See the [Module 4 plan](module-4-plan.md) for the six activities, their order and the checks for each revision.
+
 ## What to carry forward from Module 4
 
 ### Give each activity a distinct job
