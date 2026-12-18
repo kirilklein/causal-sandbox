@@ -185,7 +185,7 @@ try {
       [
         "estimation",
         [
-          { settings: [9], choice: 0 },
+          { within: true },
           { standardize: true },
           { number: 66 },
           { settings: [1], choice: 1 },
@@ -303,11 +303,62 @@ try {
           await panel.locator("[data-next-activity]").click();
           continue;
         }
+        if (task.within) {
+          await expect(panel.getByRole("radio")).toHaveCount(0);
+          const slider = panel.locator("#inspect-severity");
+          const bins = panel.locator(".mix-column");
+          await expect(bins).toHaveCount(10);
+          await bins.nth(4).click();
+          await expect(slider).toHaveValue("4");
+          await slider.press("Home");
+          await expect(bins.first()).toHaveAttribute("aria-pressed", "true");
+          const track = await slider.boundingBox();
+          for (const i of [0, 4, 9]) {
+            const bin = await bins.nth(i).boundingBox();
+            expect(
+              Math.abs(
+                bin.x +
+                  bin.width / 2 -
+                  (track.x + 6 + ((track.width - 12) * i) / 9),
+              ),
+            ).toBeLessThan(2);
+          }
+          const heights = await bins
+            .first()
+            .locator("i")
+            .evaluateAll((bars) =>
+              bars.map((bar) => bar.getBoundingClientRect().height),
+            );
+          expect(heights[1] / heights[0]).toBeCloseTo(9, 0);
+          await expect(bins.first()).toHaveAttribute(
+            "aria-label",
+            "Severity 0, 1 treated, 9 untreated",
+          );
+          await expect(
+            panel.getByRole("img", { name: "Average outcome: 90" }),
+          ).toBeVisible();
+          await slider.press("End");
+          await expect(bins.last()).toHaveAttribute("aria-pressed", "true");
+          await expect(bins.last()).toHaveAttribute(
+            "aria-label",
+            "Severity 9, 9 treated, 1 untreated",
+          );
+          await expect(
+            panel.getByRole("img", { name: "Average outcome: 42" }),
+          ).toBeVisible();
+          await expect(panel.locator(".overall-gap-callout strong")).toHaveText(
+            "−2.93",
+          );
+          await expect(panel.locator(".outcome-gap-bracket")).toHaveText("+12");
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
         if (task.weight || task.standardize) {
           const toggle = panel.getByRole("checkbox");
           const estimate = panel.locator(".adjustment-bar strong").first();
           await expect(estimate).toHaveText("−2.93");
-          const slider = panel.getByRole("slider");
+          const slider = panel.locator("#mix-slider");
           if (task.standardize) {
             await slider.focus();
             await page.keyboard.press("ArrowRight");
@@ -319,12 +370,14 @@ try {
           }
           await expect(estimate).toHaveText("+12.00");
           if (task.standardize) {
-            await panel
-              .getByRole("button", { name: "Inspect severity 0", exact: true })
-              .click();
-            await expect(panel.locator(".mix-detail")).toContainText(
-              "90 health points · 10% of treated average",
+            await panel.locator("#inspect-severity").press("Home");
+            await expect(panel.locator(".mix-column").first()).toHaveAttribute(
+              "aria-label",
+              "Severity 0, 10% treated, 10% untreated",
             );
+            await expect(
+              panel.getByRole("img", { name: "Average outcome: 90" }),
+            ).toBeVisible();
           } else
             await expect(panel.locator(".weight-patients")).toContainText(
               "1 untreated · weight 10 each",
@@ -340,11 +393,10 @@ try {
             await toggle.uncheck();
           }
           if (task.standardize) {
-            await expect(panel.locator(".mix-detail")).toContainText(
-              "90 health points · 2% of treated average",
-            );
-            await expect(panel.locator(".mix-detail")).toContainText(
-              "78 health points · 18% of untreated average",
+            await expect(panel.locator("#inspect-severity")).toHaveValue("0");
+            await expect(panel.locator(".mix-column").first()).toHaveAttribute(
+              "aria-label",
+              "Severity 0, 2% treated, 18% untreated",
             );
           }
           await expect(estimate).toHaveText("−2.93");

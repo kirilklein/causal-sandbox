@@ -12,6 +12,9 @@ import {
 import { activities } from "./foundations-activities.js";
 import {
   experimentControl,
+  overallGapFigure,
+  severitySlider,
+  severityColumns,
   experimentResult,
   explored,
 } from "./foundations-experiments.js";
@@ -194,19 +197,24 @@ function render(focus = true) {
     return;
   }
   const compareMix = step.experiment === "standardize";
-  if (compareMix || step.switchLabel) {
+  const within = step.experiment === "within";
+  if (within || compareMix || step.switchLabel) {
+    if (within) r.severity ??= r.setting ?? 0;
     let setting = compareMix
       ? (r.mixPercent ?? (r.setting ? 100 : 0))
       : r.setting;
-    const control = compareMix
-      ? `<label for="mix-slider">Move both averages toward the full study’s severity mix</label>
+    const control = within
+      ? overallGapFigure()
+      : compareMix
+        ? `<label for="mix-slider">Severity mix</label>
         <input id="mix-slider" type="range" min="0" max="100" step="5" value="${setting}">
         <div class="pilot-axis"><span>Original groups</span><span>Same mix</span></div>`
-      : `<label class="weight-switch"><input type="checkbox" ${setting ? "checked" : ""}> ${step.switchLabel}</label>`;
+        : `<label class="weight-switch"><input type="checkbox" ${setting ? "checked" : ""}> ${step.switchLabel}</label>`;
     panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>
       ${control}
+      ${within || compareMix ? severitySlider("inspect-severity", r.severity ?? 9, compareMix ? setting : undefined) : ""}
       <div id="course-result" aria-live="polite">${experimentResult(step.experiment, setting, r.severity)}</div>${explanation}
-      <div class="course-actions"><button data-back>← Previous activity</button><button class="primary" data-next-activity>Next activity →</button></div>`;
+      <div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${within ? "Match the severity mix" : "Next activity"} →</button></div>`;
     function updateResult() {
       panel.querySelector("#course-result").innerHTML = experimentResult(
         step.experiment,
@@ -215,19 +223,36 @@ function render(focus = true) {
       );
       save();
     }
-    panel.querySelector("input").addEventListener("input", (event) => {
-      if (compareMix) setting = r.mixPercent = event.target.valueAsNumber;
-      else setting = r.setting = Number(event.target.checked);
+    panel
+      .querySelector("#mix-slider, .weight-switch input")
+      ?.addEventListener("input", (event) => {
+        if (compareMix) {
+          setting = r.mixPercent = event.target.valueAsNumber;
+          panel.querySelector(".mix-columns").innerHTML = severityColumns(
+            r.severity ?? 9,
+            setting,
+          );
+        } else setting = r.setting = Number(event.target.checked);
+        updateResult();
+      });
+    const inspect = panel.querySelector("#inspect-severity");
+    function inspectSeverity(value) {
+      r.severity = value;
+      inspect.value = value;
+      for (const column of panel.querySelectorAll("[data-mix-severity]"))
+        column.setAttribute(
+          "aria-pressed",
+          String(Number(column.dataset.mixSeverity) === value),
+        );
       updateResult();
-    });
-    panel.querySelector("#course-result").addEventListener("click", (event) => {
+    }
+    inspect?.addEventListener("input", () =>
+      inspectSeverity(inspect.valueAsNumber),
+    );
+    panel.querySelector(".mix-columns")?.addEventListener("click", (event) => {
       const column = event.target.closest("[data-mix-severity]");
       if (!column) return;
-      r.severity = Number(column.dataset.mixSeverity);
-      updateResult();
-      panel
-        .querySelector(`[data-mix-severity="${r.severity}"]`)
-        .focus({ preventScroll: true });
+      inspectSeverity(Number(column.dataset.mixSeverity));
     });
     panel
       .querySelector("[data-next-activity]")
@@ -338,18 +363,16 @@ function render(focus = true) {
     else return;
     clearCheck();
   });
-  panel
-    .querySelector("#course-setting")
-    ?.addEventListener("change", (event) => {
-      r.setting = Number(event.target.value);
-      r.seen = [...new Set([...r.seen, r.setting])];
-      panel.querySelector("#course-result").innerHTML = experimentResult(
-        step.experiment,
-        r.setting,
-        r.severity,
-      );
-      clearCheck();
-    });
+  panel.querySelector("#course-setting")?.addEventListener("input", (event) => {
+    r.setting = Number(event.target.value);
+    r.seen = [...new Set([...r.seen, r.setting])];
+    panel.querySelector("#course-result").innerHTML = experimentResult(
+      step.experiment,
+      r.setting,
+      r.severity,
+    );
+    clearCheck();
+  });
   panel.querySelector("#inspect-fit")?.addEventListener("change", (event) => {
     r.severity = Number(event.target.value);
     panel.querySelector("#course-result").innerHTML = experimentResult(

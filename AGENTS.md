@@ -2,6 +2,9 @@
 
 ## How lessons teach
 
+- Before revising a Foundations activity, read the [Module 4 design lessons](docs/visual-lesson-tracker.md#what-to-carry-forward-from-module-4). Check the preceding activities in the running course or source. State what learners already know, what changes here, and what question leads into the next activity. Reuse a familiar comparison when it helps reveal the new idea.
+- Show the quantities learners need to compare directly on the chart. A gap belongs between the marks it measures. Remove repeated readouts and incidental precision. Keep the direction, units and population clear.
+
 - Build each activity around one takeaway. Decide what the learner should be able to explain after exploring it. For example, “As overlap shrinks, the estimates spread out.”
 - Introduce the scene one step at a time. Say who the patients are, what each mark represents, and what the control changes when those details first matter. Label a subset in terms the learner already knows, such as “the sickest patients.”
 - Let the learner try a change and see its consequence immediately. Selecting a node can show which patients enter the comparison and how the estimate moves. In guided exploration, let students try again freely. Save graded adjustment-set questions for the quiz.
