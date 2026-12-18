@@ -22,6 +22,15 @@ function severityShares(setting) {
   );
 }
 
+export function mixExample(setting, severity) {
+  const share = severityShares(setting)[1][severity];
+  const mean = strata[severity][1].mean;
+  const value = share * mean;
+  const rounded = +value.toFixed(2);
+  const exact = Number.isInteger(mean) && Math.abs(rounded - value) < 1e-8;
+  return `Patients at severity ${severity} contribute ${+(100 * share).toFixed(1)}% × ${+mean.toFixed(2)} ${exact ? "=" : "≈"} ${rounded} points to the treated average.`;
+}
+
 export function severityColumns(value, mix) {
   const shares = mix === undefined ? null : severityShares(mix);
   return strata
@@ -41,7 +50,7 @@ export function severityColumns(value, mix) {
 export function severitySlider(id, value, mix) {
   const counts = mix === undefined;
   return `<figure class="severity-mix">
-    <figcaption><strong>${counts ? "Patients" : "Share of average"}</strong>
+    <figcaption><strong>${counts ? "Patients" : "Share"}</strong>
       <span class="arm-1">Treated</span><span class="arm-0">Untreated</span></figcaption>
     <div class="severity-plot">
       <div class="mix-labels" aria-hidden="true"><span>${counts ? "10" : "20%"}</span><span>${counts ? "5" : "10%"}</span><span>0</span></div>
@@ -52,24 +61,26 @@ export function severitySlider(id, value, mix) {
 }
 
 export function overallGapFigure() {
-  return `<div class="overall-gap-callout"><span>Overall outcome gap · all 100 patients</span><strong>${signed(arms[1].mean - arms[0].mean)}</strong></div>`;
+  return `<div class="overall-gap-callout"><span>Overall outcome gap</span><strong>${signed(arms[1].mean - arms[0].mean)}</strong></div>`;
 }
 
-function severityBars(index) {
+function severityBars(index, shares) {
   const cell = strata[index];
   const low = Math.min(cell[0].mean, cell[1].mean);
   const gap = cell[1].mean - cell[0].mean;
   const gapLabel = (gap >= 0 ? "+" : "−") + +Math.abs(gap).toFixed(1);
   return `<div class="mix-detail">
-    <span></span><span>Outcome · severity ${index}</span>
+    <span>Severity ${index}</span><span>Outcome</span><span>Share</span>
     ${[1, 0]
       .map((arm) => {
-        const { mean } = cell[arm];
+        const { mean, count } = cell[arm];
+        const fraction = shares ? shares[arm][index] : count / arms[arm].count;
         return `<span>${arm ? "Treated" : "Untreated"}</span>
-        <div class="severity-value" role="img" aria-label="Average outcome: ${+mean.toFixed(1)}" title="Average outcome: ${+mean.toFixed(1)}"><span><i class="arm-${arm}" style="width:${mean}%"></i></span></div>`;
+        <div class="severity-value" role="img" aria-label="Average outcome: ${+mean.toFixed(1)}" title="Average outcome: ${+mean.toFixed(1)}"><span><i class="arm-${arm}" style="width:${mean}%"></i></span></div>
+        <span class="severity-share">${shares ? "" : `${count}/${arms[arm].count} = `}<strong>${+(fraction * 100).toFixed(1)}%</strong></span>`;
       })
       .join("")}
-    <span></span><div class="outcome-gap-bracket" aria-hidden="true"><span style="left:${low}%;width:${Math.abs(gap)}%"><strong>${gapLabel}</strong></span></div>
+    <span></span><div class="outcome-gap-bracket" role="img" aria-label="Within-severity gap: ${gapLabel}"><span style="left:${low}%;width:${Math.abs(gap)}%"><strong>${gapLabel}</strong></span></div>
   </div>`;
 }
 export const settings = {
@@ -108,16 +119,16 @@ export function experimentResult(id, setting, severity = 9) {
     }
     case "within": {
       return `${severityBars(severity)}
-        <p>Severity is a confounder: sicker patients have worse outcomes and receive treatment more often. Because the overall average weights each severity’s outcome by its number of patients, it turns negative even though treatment adds 12 points at every severity.</p>`;
+        <p>The larger the share, the more that outcome counts. Sicker patients have lower outcomes and make up more of the treated group. That pulls its average below the untreated average.</p>`;
     }
     case "standardize": {
       const shares = severityShares(setting);
       const averages = shares.map((mix, arm) =>
         mix.reduce((sum, share, i) => sum + share * strata[i][arm].mean, 0),
       );
-      return `${severityBars(severity)}
+      return `${severityBars(severity, shares)}
         <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Overall outcome gap")}</div>
-        <p>${setting === 100 ? "With the same mix, the gap matches the true effect. This is standardization." : setting > 0 ? "The mix changes. Each patient’s outcome stays fixed." : "The treated group starts out sicker. Move the slider toward the same mix."}</p>`;
+        <p>${setting === 100 ? "In a randomized controlled trial, random assignment tends to balance severity, though chance differences can remain. Here, <strong>standardization</strong> gives each severity exactly 10% of both averages. Nobody switches treatment." : setting > 0 ? "Only the shares change. The gap within each severity stays fixed." : "Each average still uses its own group’s shares."}</p>`;
     }
     case "weight": {
       const sickest = strata.at(-1);
