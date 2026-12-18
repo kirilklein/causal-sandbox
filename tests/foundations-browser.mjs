@@ -308,10 +308,18 @@ try {
           const slider = panel.locator("#inspect-severity");
           const bins = panel.locator(".mix-column");
           await expect(bins).toHaveCount(10);
+          await expect(panel.locator(".severity-share")).toHaveText([
+            "9/50 = 18%",
+            "1/50 = 2%",
+          ]);
           await bins.nth(4).click();
           await expect(slider).toHaveValue("4");
           await slider.press("Home");
           await expect(bins.first()).toHaveAttribute("aria-pressed", "true");
+          await expect(panel.locator(".severity-share")).toHaveText([
+            "1/50 = 2%",
+            "9/50 = 18%",
+          ]);
           const track = await slider.boundingBox();
           for (const i of [0, 4, 9]) {
             const bin = await bins.nth(i).boundingBox();
@@ -360,9 +368,24 @@ try {
           await expect(estimate).toHaveText("−2.93");
           const slider = panel.locator("#mix-slider");
           if (task.standardize) {
+            const legend = panel.locator(".severity-mix figcaption span");
+            expect((await legend.first().boundingBox()).y).toBe(
+              (await legend.last().boundingBox()).y,
+            );
+            const severity = panel.locator("#inspect-severity");
+            const shares = panel.locator(".severity-share");
+            await expect(shares).toHaveText(["18%", "2%"]);
+            await severity.press("Home");
+            await panel.locator("[data-back]").click();
+            await expect(severity).toHaveValue("0");
+            await severity.press("ArrowRight");
+            await panel.locator("[data-next-activity]").click();
+            await expect(severity).toHaveValue("1");
+            await severity.press("End");
             await slider.focus();
             await page.keyboard.press("ArrowRight");
             await expect(estimate).toHaveText("−2.19");
+            await expect(shares).toHaveText(["17.6%", "2.4%"]);
             await page.keyboard.press("End");
           } else {
             await toggle.focus();
@@ -370,6 +393,13 @@ try {
           }
           await expect(estimate).toHaveText("+12.00");
           if (task.standardize) {
+            await expect(panel.locator(".severity-share")).toHaveText([
+              "10%",
+              "10%",
+            ]);
+            await expect(
+              panel.getByRole("img", { name: "Average outcome: 42" }),
+            ).toBeVisible();
             await panel.locator("#inspect-severity").press("Home");
             await expect(panel.locator(".mix-column").first()).toHaveAttribute(
               "aria-label",

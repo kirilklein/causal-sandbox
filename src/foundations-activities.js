@@ -140,18 +140,18 @@ export const activities = {
   estimation: [
     {
       id: "within",
-      title: "Why do treated patients look worse overall?",
-      text: "Overall, treated patients score 2.93 points lower on average — making treatment look harmful. Within each severity group, treated patients do better. Slide from mildest to sickest to see why.",
+      title: "Which patients count most toward each average?",
+      text: "We chose to adjust for severity. Slide from mildest to sickest and compare each severity’s share of the treated and untreated groups.",
       experiment: "within",
       explanation: {
-        summary: "Is the benefit always the same?",
-        text: "This simulation gives every patient a 12-point benefit. In other studies the benefit can vary with severity. Even then, comparing groups with different severity mixes can reverse the apparent direction of the effect. This reversal is called Simpson’s paradox.",
+        summary: "How do counts affect the average?",
+        text: "Among the 50 treated patients, 9 are in the sickest group. Their average outcome gets 9/50, or 18%, of the weight. Only 1 of the 50 untreated patients is that sick, so that group’s outcome gets 2% of the weight. The overall gap can therefore point in the opposite direction from every within-group gap. This is Simpson’s paradox.",
       },
     },
     {
       id: "standardize",
       title: "What if both groups had the same severity mix?",
-      text: "Can you reverse the overall gap by changing only the severity mix?",
+      text: "Move the mix slider toward the full study population. Can you reverse the overall gap without changing anyone’s outcome?",
       experiment: "standardize",
       explanation: {
         summary: "How are the averages calculated?",
