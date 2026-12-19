@@ -6,7 +6,6 @@ import {
 } from "./foundations-study.js";
 import {
   weightPatients,
-  curvedStudy,
   trainingGroups,
   outcomeModel,
 } from "./foundations-analysis.js";
@@ -87,27 +86,6 @@ function severityBars(index, shares) {
     <span></span><div class="outcome-gap-bracket" role="img" aria-label="Within-severity gap: ${gapLabel}"><span style="left:${low}%;width:${Math.abs(gap)}%"><strong>${gapLabel}</strong></span></div>
   </div>`;
 }
-export const settings = {
-  curve: ["Straight line", "Add a quadratic term"],
-};
-const labels = {
-  curve: "Outcome model",
-};
-export function experimentControl(id, index, severity = 9) {
-  if (!settings[id]) return "";
-  return `<label for="course-setting">${labels[id]}</label><select id="course-setting">${settings[id].map((label, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${label}</option>`).join("")}</select>${id === "curve" ? `<label for="inspect-fit">Inspect severity</label><select id="inspect-fit">${strata.map((_, i) => `<option value="${i}" ${i === severity ? "selected" : ""}>${i}</option>`).join("")}</select>` : ""}`;
-}
-function fitPlot(points, severity) {
-  const x = (i) => 32 + i * 26,
-    y = (v) => 118 - v * 1.32;
-  const line = points.map((p, i) => x(i) + "," + y(p.predicted)).join(" ");
-  return `<figure class="course-fit"><figcaption>Untreated health by baseline severity</figcaption>
-  <svg viewBox="0 0 298 146" role="img" aria-label="Dots are observed group means. The line is the fitted model. At severity ${severity} the mean is ${format(points[severity].observed)} and the prediction is ${format(points[severity].predicted)}.">
-  ${[0, 40, 80].map((v) => `<path d="M26 ${y(v)}H275"/><text x="21" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
-  <polyline points="${line}"/>${points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.observed)}" r="${i === severity ? 5 : 3}"/>`).join("")}
-  <text x="28" y="139">0 · mild</text><text x="275" y="139" text-anchor="end">9 · severe</text></svg>
-  <small>Dots: observed mean health · Line: fitted untreated health</small></figure>`;
-}
 export function experimentResult(id, setting, severity = 9) {
   switch (id) {
     case "within": {
@@ -149,10 +127,6 @@ export function experimentResult(id, setting, severity = 9) {
       <div class="adjustment-readout">${effectFigure(estimate, "Overall outcome gap")}</div>
       <p>${weighted ? "The sickest patients now count equally in both averages, just as in standardization. One patient supplies the entire untreated share." : "The sickest patients have nine times as much influence on the treated average as on the untreated average."}</p>`;
     }
-    case "curve": {
-      const result = curvedStudy(Boolean(setting));
-      return `${fitPlot(result.points, severity)}<div class="course-readout"><strong>Adjusted difference: ${format(result.effect)} points</strong><p>At severity ${severity}, observed untreated health averages ${format(result.points[severity].observed)}. The model predicts ${format(result.points[severity].predicted)} points.</p></div>`;
-    }
     case "employment":
       return trainingGroups
         .map(
@@ -177,9 +151,4 @@ export function experimentResult(id, setting, severity = 9) {
     default:
       return "";
   }
-}
-
-export function explored(id, seen = []) {
-  if (!settings[id]) return true;
-  return seen.length >= 2;
 }

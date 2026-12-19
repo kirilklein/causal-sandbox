@@ -239,19 +239,22 @@ export const activities = {
     },
     {
       id: "curve",
-      title: "Check the outcome model",
-      text: "Reset to a study with measured severity as the only common cause. Both arms occur at each severity. High and low severities receive treatment more often, and untreated health bends with severity. Compare two fits on the same observations.",
+      title: "Does the model fit the data?",
+      text: "As in Module 4, we adjust for severity. It’s the only confounder here. Switch models and compare the predictions with the dots.",
       experiment: "curve",
-      prompt:
-        "What does the comparison of observed and fitted values diagnose?",
-      choices: [
-        "Whether an unmeasured confounder exists.",
-        "Whether missing treatment groups are comparable.",
-        "Whether the fitted relationship can reproduce the observed pattern.",
-      ],
-      correct: 2,
-      feedback:
-        "A curve fits this constructed relationship. Checking fit can reveal a misspecified outcome model. Even excellent fit cannot verify the causal graph.",
+      explanation: {
+        summary: "Why does the shape change the estimate?",
+        sections: [
+          {
+            title: "Where does the line miss?",
+            text: "Patients at both ends of the severity scale receive treatment more often. The straight line predicts outcomes without treatment that are too high at both ends. That makes treatment look less helpful.",
+          },
+          {
+            title: "Is a curve always better?",
+            text: "Forcing a straight line onto this curve is model misspecification. Adding severity squared fits this simulation. In a real study, check predictions on new data. A close fit can still miss a hidden confounder.",
+          },
+        ],
+      },
     },
     {
       id: "triage",
