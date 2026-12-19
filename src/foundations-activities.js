@@ -173,7 +173,7 @@ export const activities = {
     {
       id: "outcome-model",
       title: "Can we predict both outcomes?",
-      text: "Return to the original 100 patients. Follow Patient 08 from Module 1. We observed their health with treatment. What can we estimate without it?",
+      text: "Return to the original 100 patients. Follow Patient 08 from Module 1. We observed their outcome with treatment. What can we estimate without it?",
       experiment: "predict",
       prompt: "Why average both sets of predictions over the same people?",
       choices: [

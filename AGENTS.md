@@ -2,6 +2,8 @@
 
 ## How lessons teach
 
+- In the Foundations patient study, label the measure “Outcome” or “Average outcome”. Keep day numbers on the timeline when they explain timing. Omit the follow-up day from outcome labels, instructions and accessible descriptions once the comparison is established.
+
 - Before revising a Foundations activity, read the [Module 4 design lessons](docs/visual-lesson-tracker.md#what-to-carry-forward-from-module-4). Check the preceding activities in the running course or source. State what learners already know, what changes here, and what question leads into the next activity. Reuse a familiar comparison when it helps reveal the new idea.
 - Show the quantities learners need to compare directly on the chart. A gap belongs between the marks it measures. Remove repeated readouts and incidental precision. Keep the direction, units and population clear.
 

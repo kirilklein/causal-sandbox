@@ -77,13 +77,15 @@ try {
     await page.reload();
     await expect(before).toBeChecked();
     await checkRecent();
-    await page.getByRole("radio", { name: /Mean day-12 health/ }).check();
+    await page.getByRole("radio", { name: /Average outcome/ }).check();
     await expect(page.locator("#target-feedback")).toContainText(
       "Module 1 complete",
     );
     await expect(page.locator("#target-feedback")).toContainText("✓ Correct");
     await expect(page.locator("#opening-next")).toBeVisible();
-    await expect(page.locator("#trial-result")).toContainText("Day-12 means");
+    await expect(page.locator("#trial-result")).toContainText(
+      "Average outcomes",
+    );
     if (width === 390) {
       await page.goto(home);
       await page.locator(".intro-opening").click();
@@ -524,6 +526,10 @@ try {
         }
         if (task.predictions) {
           const select = panel.locator("#course-setting");
+          await expect(
+            panel.getByLabel("Outcome", { exact: true }),
+          ).toHaveCount(1);
+          await expect(panel).not.toContainText(/day[- ]12/i);
           const plots = panel.locator(".prediction-plot");
           await expect(plots.locator(".observed-score")).toHaveCount(10);
           await expect(plots.locator(".fitted-score")).toHaveCount(0);

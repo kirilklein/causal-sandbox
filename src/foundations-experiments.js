@@ -93,7 +93,7 @@ export const settings = {
   curve: ["Straight line", "Add a quadratic term"],
 };
 const labels = {
-  predict: "Day-12 health scores",
+  predict: "Outcome",
   hidden: "Available adjustment",
   curve: "Outcome model",
 };
