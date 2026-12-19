@@ -10,8 +10,9 @@ export function effectFigure(
   ]);
 }
 
-export function differenceFigure(title, rows) {
-  const signed = (n) => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(2);
+export function differenceFigure(title, rows, decimals = 2) {
+  const signed = (n) =>
+    (n === 0 ? "" : n > 0 ? "+" : "−") + Math.abs(n).toFixed(decimals);
   return `<figure><figcaption>${title}</figcaption>${rows
     .map(
       ([label, v]) =>

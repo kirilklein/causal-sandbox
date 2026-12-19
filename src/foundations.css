@@ -1064,3 +1064,52 @@
   padding-top: 0.6rem;
   border-top: 1px solid var(--border);
 }
+
+.frailty-grid {
+  margin: 1rem 0 0.5rem;
+}
+.frailty-grid figcaption,
+.frailty-label {
+  font-size: 0.875em;
+}
+.frailty-label,
+.frailty-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  flex-wrap: wrap;
+}
+.frailty-label {
+  margin: 0.7rem 0 0.3rem;
+  color: var(--group-color);
+}
+.frailty-group.arm-1 {
+  --group-color: var(--arm-1);
+}
+.frailty-group.arm-0 {
+  --group-color: var(--arm-0);
+}
+.frailty-group .sample-columns > div {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.frailty-group .sample-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-color: var(--group-color);
+}
+.frailty-grid.revealed .frail {
+  background: var(--group-color);
+}
+.frailty-grid .pilot-axis {
+  margin-top: 0.5rem;
+}
+.frailty-controls {
+  margin-bottom: 0.7rem;
+  justify-content: flex-start;
+  font-size: 0.9em;
+}
+.frailty-controls label:has(:disabled) {
+  color: var(--text-secondary);
+}
