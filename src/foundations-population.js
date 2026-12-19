@@ -1,10 +1,11 @@
-import { observedComparison, observedPatients } from "./foundations-study.js";
+import {
+  benefitAt,
+  observedComparison,
+  observedPatients,
+} from "./foundations-study.js";
 import { BENEFIT } from "./trajectory-model.js";
 
 const { strata } = observedComparison(observedPatients(1));
-
-const benefitAt = (severity, varying) =>
-  varying ? BENEFIT + 2 * severity - 9 : BENEFIT;
 
 // Symmetric changes preserve total mass and keep every severity represented.
 // The alternate benefit has the same study-wide mean as the original.

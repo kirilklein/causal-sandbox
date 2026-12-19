@@ -1,16 +1,20 @@
-import { predictionView } from "./foundations-predictions.js";
 import { differenceFigure, effectFigure } from "./foundations-effect.js";
-import { observedPatients, observedComparison } from "./foundations-study.js";
+import {
+  varyingPatients,
+  observedPatients,
+  observedComparison,
+} from "./foundations-study.js";
 import {
   weightPatients,
   hiddenStudy,
   curvedStudy,
   trainingGroups,
-  predictedMeans,
+  outcomeModel,
 } from "./foundations-analysis.js";
 
 const patients = observedPatients(1);
 const { arms, strata } = observedComparison(patients);
+const varyingStudy = observedComparison(varyingPatients);
 const format = (value) => value.toFixed(2);
 const signed = (value) => (value >= 0 ? "+" : "−") + format(Math.abs(value));
 function severityShares(setting) {
@@ -85,7 +89,6 @@ function severityBars(index, shares) {
   </div>`;
 }
 export const settings = {
-  predict: ["Observed scores only", "Add model predictions"],
   hidden: [
     "Measured severity only",
     "Reveal the hidden cause and adjust for it",
@@ -93,7 +96,6 @@ export const settings = {
   curve: ["Straight line", "Add a quadratic term"],
 };
 const labels = {
-  predict: "Outcome",
   hidden: "Available adjustment",
   curve: "Outcome model",
 };
@@ -114,8 +116,6 @@ function fitPlot(points, severity) {
 }
 export function experimentResult(id, setting, severity = 9) {
   switch (id) {
-    case "predict":
-      return predictionView(setting);
     case "within": {
       return `${severityBars(severity)}
         <p>The larger the share, the more that outcome counts. Sicker patients have lower outcomes and make up more of the treated group. That pulls its average below the untreated average.</p>`;
@@ -130,10 +130,11 @@ export function experimentResult(id, setting, severity = 9) {
         <p>${setting === 100 ? "In a randomized controlled trial, random assignment tends to balance severity, though chance differences can remain. Here, <strong>standardization</strong> gives each severity exactly 10% of both averages. Nobody switches treatment." : setting > 0 ? "Only the shares change. The gap within each severity stays fixed." : "Each average still uses its own group’s shares."}</p>`;
     }
     case "weight": {
+      const { arms, strata } = varyingStudy;
       const sickest = strata.at(-1);
       const total = sickest[0].count + sickest[1].count;
-      const weighted = setting ? weightPatients(patients) : null;
-      const target = (100 * total) / patients.length;
+      const weighted = setting ? weightPatients(varyingPatients) : null;
+      const target = (100 * total) / varyingPatients.length;
       const estimate = weighted ? weighted.effect : arms[1].mean - arms[0].mean;
       return `<figure class="weight-patients">
         <figcaption>Share of each average from the ${total} sickest patients</figcaption>
@@ -170,12 +171,15 @@ export function experimentResult(id, setting, severity = 9) {
         )
         .join("");
     case "estimates": {
-      const [untreated, treated] = predictedMeans();
+      const { arms, standardized } = varyingStudy;
+      const {
+        means: [untreated, treated],
+      } = outcomeModel(varyingPatients);
       const comparisons = [
         ["Crude gap", arms[1].mean - arms[0].mean],
-        ["Standardization", observedComparison(patients).standardized],
+        ["Standardization", standardized],
         ["Outcome regression", treated - untreated],
-        ["Weighting", weightPatients(patients).effect],
+        ["Weighting", weightPatients(varyingPatients).effect],
       ];
       return `<div class="adjustment-readout course-estimates">${differenceFigure("Outcome difference in points", comparisons)}</div>
         <p>Standardization matches severity shares. Weighting recreates those shares. Regression predicts both outcomes for each patient and fits the pattern exactly here.</p>`;

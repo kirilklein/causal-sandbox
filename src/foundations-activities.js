@@ -172,23 +172,14 @@ export const activities = {
     },
     {
       id: "outcome-model",
-      title: "Can we predict both outcomes?",
-      text: "Return to the original 100 patients. Follow Patient 08 from Module 1. We observed their outcome with treatment. What can we estimate without it?",
+      title: "How does the predicted benefit vary?",
+      text: "In the second simulation, sicker patients benefit more. We’re back to the original 100 patients. Select any of the ten shown to compare predicted outcomes at their severity.",
       experiment: "predict",
-      prompt: "Why average both sets of predictions over the same people?",
-      choices: [
-        "To identify each person’s missing outcome with certainty.",
-        "To compare the same severity mix under two treatment policies.",
-        "To choose the model with the highest treated mean.",
-      ],
-      correct: 1,
-      feedback:
-        "Each patient contributes once to each average, so severity stays balanced. Could we get the same balance by changing how much each observed patient counts?",
     },
     {
       id: "weight",
       title: "Can one patient represent ten?",
-      text: "Only one of the ten sickest patients went untreated. Can we match the study mix by changing how much each patient counts?",
+      text: "In this simulation, larger benefits for sicker patients bring the crude gap close to zero. Can we recover the average benefit by changing how much each observed outcome counts?",
       experiment: "weight",
       switchLabel: "Apply inverse probability weights",
       explanation: {

@@ -1,3 +1,4 @@
+import { predictionView, bindPredictions } from "./foundations-predictions.js";
 import { populationScene, bindPopulation } from "./foundations-population.js";
 import { overlapScene, overlapResult } from "./foundations-overlap.js";
 import { adjustmentScene, paintAdjustment } from "./foundations-adjustment.js";
@@ -166,9 +167,16 @@ function render(focus = true) {
     ? `<details class="adjustment-explanation"><summary>${note.summary}</summary>${note.sections ? note.sections.map(({ title, text }) => `<h3>${title}</h3><p>${text}</p>`).join("") : `<p>${note.text}</p>`}${note.formula ? `<strong>${note.formula}</strong><p data-mix-example></p>` : ""}</details>`
     : "";
   const overlap = step.experiment === "support";
-  if (population || overlap || (module.id === "adjustment" && step.graph)) {
-    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${population ? populationScene(r, step) : overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
-    if (population) bindPopulation(panel, r, save);
+  const predict = step.experiment === "predict";
+  if (
+    predict ||
+    population ||
+    overlap ||
+    (module.id === "adjustment" && step.graph)
+  ) {
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${predict ? predictionView(r, step) : population ? populationScene(r, step) : overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    if (predict) bindPredictions(panel, r, save);
+    else if (population) bindPopulation(panel, r, save);
     else if (overlap) {
       const slider = panel.querySelector("#support-count");
       slider.addEventListener("input", () => {

@@ -190,10 +190,10 @@ try {
           { within: true },
           { standardize: true },
           { population: true },
-          { predictions: true, choice: 1 },
+          { predictions: true },
           { weight: true },
           {
-            estimates: ["−2.93", "+12.00", "+12.00", "+12.00"],
+            estimates: ["−0.13", "+12.00", "+12.00", "+12.00"],
             choice: 2,
           },
         ],
@@ -399,7 +399,7 @@ try {
         if (task.weight || task.standardize) {
           const toggle = panel.getByRole("checkbox");
           const estimate = panel.locator(".adjustment-bar strong").first();
-          await expect(estimate).toHaveText("−2.93");
+          await expect(estimate).toHaveText(task.weight ? "−0.13" : "−2.93");
           const slider = panel.locator("#mix-slider");
           if (task.standardize) {
             const legend = panel.locator(".severity-mix figcaption span");
@@ -508,7 +508,7 @@ try {
               "Severity 0, 2% treated, 18% untreated",
             );
           }
-          await expect(estimate).toHaveText("−2.93");
+          await expect(estimate).toHaveText(task.weight ? "−0.13" : "−2.93");
           await panel.locator("[data-next-activity]").click();
           continue;
         }
@@ -525,35 +525,36 @@ try {
             expect(position).toEqual(["50%", "30%"]);
         }
         if (task.predictions) {
-          const select = panel.locator("#course-setting");
-          await expect(
-            panel.getByLabel("Outcome", { exact: true }),
-          ).toHaveCount(1);
-          await expect(panel).not.toContainText(/day[- ]12/i);
           const plots = panel.locator(".prediction-plot");
+          const contrast = panel.locator("[data-contrast]");
+          await expect(panel.locator("#course-setting")).toHaveCount(0);
           await expect(plots.locator(".observed-score")).toHaveCount(10);
-          await expect(plots.locator(".fitted-score")).toHaveCount(0);
-          await expect(
-            plots.last().getByRole("img", {
-              name: "Patient 08, unobserved",
-              exact: true,
-            }),
-          ).toHaveCount(1);
-          await select.focus();
-          await select.press("a");
           await expect(plots.locator(".fitted-score")).toHaveCount(20);
-          await expect(plots.locator(".observed-score")).toHaveCount(10);
-          await expect(plots.last()).toContainText("40.7");
+          await expect(contrast).toContainText("57.7 − 40.7 = +17 points");
+          const first = plots.first().locator('[data-patient="0"]');
+          if (width < 500) await first.tap();
+          else await first.click();
+          await expect(contrast).toContainText("81 − 78 = +3 points");
+          await expect(
+            plots.locator('[data-patient="0"][aria-pressed="true"]'),
+          ).toHaveCount(2);
+          await first.press("ArrowRight");
+          await expect(contrast).toContainText("+5 points");
+          await page.keyboard.press("End");
+          await expect(contrast).toContainText("51 − 30 = +21 points");
           await expect(panel).toContainText("66 − 54 = +12 points");
           await page.reload();
-          await expect(select).toHaveValue("1");
-          await expect(plots.locator(".fitted-score")).toHaveCount(20);
-          await select.selectOption("0");
-          await expect(plots.last()).not.toContainText("40.7");
-          await select.selectOption("1");
+          await expect(contrast).toContainText("+21 points");
+          await plots.last().locator('[data-patient="4"]').click();
+          await expect(contrast).toContainText("+11 points");
           await panel.locator(".prediction-view summary").click();
           await expect(panel).toContainText("adequate adjustment");
           expect(await overflows()).toBe(false);
+          await panel.locator("[data-back]").click();
+          await panel.locator("[data-next-activity]").click();
+          await expect(contrast).toContainText("+11 points");
+          await panel.locator("[data-next-activity]").click();
+          continue;
         }
         if (task.settings)
           for (const value of task.settings)
