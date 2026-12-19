@@ -229,18 +229,13 @@ export const activities = {
     },
     {
       id: "hidden",
-      title: "Test a missing common cause",
-      text: "Start a different version of the study with both treatment options at each severity. The analyst initially sees only severity.",
+      title: "What did we miss?",
+      text: "In this study, every severity level has five treated and five untreated patients. Why does the estimated benefit look like zero?",
       experiment: "hidden",
-      prompt: "What can balance on recorded severity establish?",
-      choices: [
-        "That severity is balanced. A hidden cause may still distort the comparison.",
-        "That treatment is randomized.",
-        "That a more flexible severity model will fix the bias.",
-      ],
-      correct: 0,
-      feedback:
-        "Here the simulator can reveal frailty. An analyst would need design knowledge, additional measurements or a sensitivity analysis to address the concern.",
+      explanation: {
+        summary: "How could we check this in a real study?",
+        text: "The simulator knows who was frail before treatment. In a real study, check whether clinicians used information missing from the data. If you can’t recover it, test how much an unmeasured cause could change the estimate.",
+      },
     },
     {
       id: "curve",

@@ -1,3 +1,4 @@
+import { frailtyScene, bindFrailty } from "./foundations-frailty.js";
 import { predictionView, bindPredictions } from "./foundations-predictions.js";
 import { populationScene, bindPopulation } from "./foundations-population.js";
 import { overlapScene, overlapResult } from "./foundations-overlap.js";
@@ -168,14 +169,17 @@ function render(focus = true) {
     : "";
   const overlap = step.experiment === "support";
   const predict = step.experiment === "predict";
+  const hidden = step.experiment === "hidden";
   if (
+    hidden ||
     predict ||
     population ||
     overlap ||
     (module.id === "adjustment" && step.graph)
   ) {
-    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${predict ? predictionView(r, step) : population ? populationScene(r, step) : overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
-    if (predict) bindPredictions(panel, r, save);
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${hidden ? frailtyScene(step) : predict ? predictionView(r, step) : population ? populationScene(r, step) : overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    if (hidden) bindFrailty(panel, r, save);
+    else if (predict) bindPredictions(panel, r, save);
     else if (population) bindPopulation(panel, r, save);
     else if (overlap) {
       const slider = panel.querySelector("#support-count");

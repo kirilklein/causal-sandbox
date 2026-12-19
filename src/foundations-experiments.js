@@ -6,7 +6,6 @@ import {
 } from "./foundations-study.js";
 import {
   weightPatients,
-  hiddenStudy,
   curvedStudy,
   trainingGroups,
   outcomeModel,
@@ -89,14 +88,9 @@ function severityBars(index, shares) {
   </div>`;
 }
 export const settings = {
-  hidden: [
-    "Measured severity only",
-    "Reveal the hidden cause and adjust for it",
-  ],
   curve: ["Straight line", "Add a quadratic term"],
 };
 const labels = {
-  hidden: "Available adjustment",
   curve: "Outcome model",
 };
 export function experimentControl(id, index, severity = 9) {
@@ -154,10 +148,6 @@ export function experimentResult(id, setting, severity = 9) {
       </figure>
       <div class="adjustment-readout">${effectFigure(estimate, "Overall outcome gap")}</div>
       <p>${weighted ? "The sickest patients now count equally in both averages, just as in standardization. One patient supplies the entire untreated share." : "The sickest patients have nine times as much influence on the treated average as on the untreated average."}</p>`;
-    }
-    case "hidden": {
-      const result = hiddenStudy();
-      return `<div class="course-readout"><strong>Adjusted difference: ${format(setting ? result.withFrailty : result.adjusted)} points</strong><p>${setting ? "Half the patients are frail. Frailty lowers health by 20 points. Within each severity, four of five treated patients are frail versus one of five untreated. Comparing within both severity and frailty recovers the simulated effect." : "Each severity has five treated and five untreated patients. On measured severity the groups look perfectly balanced."}</p></div>`;
     }
     case "curve": {
       const result = curvedStudy(Boolean(setting));

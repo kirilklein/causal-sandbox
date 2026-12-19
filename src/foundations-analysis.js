@@ -48,7 +48,11 @@ export function hiddenStudy() {
     (f) =>
       observedComparison(rows.filter((row) => row.frail === f)).standardized,
   );
-  return { adjusted, withFrailty: (withinFrailty[0] + withinFrailty[1]) / 2 };
+  return {
+    rows,
+    adjusted,
+    withFrailty: (withinFrailty[0] + withinFrailty[1]) / 2,
+  };
 }
 
 export function curvedStudy(flexible) {

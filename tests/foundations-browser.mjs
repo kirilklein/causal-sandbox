@@ -202,7 +202,7 @@ try {
         "trust",
         [
           { settings: [1, 2], choice: 1 },
-          { settings: [1], choice: 0 },
+          { frailty: true },
           { settings: [1], choice: 2 },
           { choice: 1 },
         ],
@@ -302,6 +302,44 @@ try {
             }
           }
           expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
+        if (task.frailty) {
+          const reveal = panel.getByRole("checkbox", {
+            name: "Reveal frailty",
+          });
+          const adjust = panel.getByRole("checkbox", {
+            name: "Adjust for frailty",
+          });
+          const estimates = panel.locator(".frailty-result strong");
+          const dots = panel.locator(".frailty-grid .sample-dot");
+          await expect(dots).toHaveCount(100);
+          await expect(adjust).toBeDisabled();
+          await expect(estimates).toHaveText(["0", "+12"]);
+          await reveal.press("Space");
+          await expect(panel.locator(".frailty-label span")).toHaveText([
+            "80% frail",
+            "20% frail",
+          ]);
+          await expect(panel.locator(".revealed .arm-1 .frail")).toHaveCount(
+            40,
+          );
+          await expect(panel.locator(".revealed .arm-0 .frail")).toHaveCount(
+            10,
+          );
+          await expect(estimates).toHaveText(["0", "+12"]);
+          await adjust.check();
+          await expect(estimates).toHaveText(["+12", "+12"]);
+          await page.reload();
+          await expect(adjust).toBeChecked();
+          await expect(reveal).toBeChecked();
+          await panel.locator(".adjustment-explanation summary").click();
+          expect(await overflows()).toBe(false);
+          await reveal.uncheck();
+          await expect(adjust).toBeDisabled();
+          await expect(adjust).not.toBeChecked();
+          await expect(estimates).toHaveText(["0", "+12"]);
           await panel.locator("[data-next-activity]").click();
           continue;
         }

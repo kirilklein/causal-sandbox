@@ -190,3 +190,19 @@ test("the second simulation carries the study mix through regression, weighting 
   close(standardized, 12);
   close(weighted.effect, standardized);
 });
+
+test("frailty is imbalanced within every balanced severity group", () => {
+  const { rows, adjusted, withFrailty } = hiddenStudy();
+  assert.equal(rows.length, 100);
+  for (let i = 0; i < 10; i++) {
+    for (const arm of [0, 1]) {
+      const group = rows.filter(
+        (row) => row.severity === i && row.treatment === arm,
+      );
+      assert.equal(group.length, 5);
+      assert.equal(group.filter((row) => row.frail).length, arm ? 4 : 1);
+    }
+  }
+  close(adjusted, 0);
+  close(withFrailty, 12);
+});
