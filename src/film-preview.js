@@ -1,17 +1,18 @@
-import poster from "../film/exports/poster.webp";
-import film from "../film/exports/causal-sandbox-two-futures.mp4";
+import poster from "../film/exports/intro-short.webp";
+import film from "../film/exports/intro-short.mp4";
 import "./film-preview.css";
 
 export function filmPreview() {
   return `<section class="film-preview" aria-label="An introduction to causal effects">
-    <button class="film-open" type="button" aria-haspopup="dialog" aria-controls="intro-film">
-      <span aria-hidden="true">▷</span> Watch the introduction <span class="film-duration">22 seconds</span>
+    <button id="film-preview" class="film-open" type="button" aria-haspopup="dialog" aria-controls="intro-film">
+      <img src="${poster}" width="640" height="240" alt="" />
+      <span class="film-card-caption"><span aria-hidden="true">▶</span><span>Watch the introduction</span><span class="film-duration">10 seconds</span></span>
     </button>
     <dialog id="intro-film" aria-labelledby="intro-film-title" aria-describedby="intro-film-caption">
       <div class="film-heading"><h2 id="intro-film-title">Two possible futures</h2><div class="film-actions"><button class="film-fullscreen" type="button">Full screen</button><button class="film-close" type="button" aria-label="Close film" autofocus>Close <span aria-hidden="true">×</span></button></div></div>
-      <video controls playsinline preload="none" poster="${poster}" aria-label="Causal Sandbox: Two possible futures. A silent 22-second film."></video>
+      <video controls playsinline preload="none" poster="${poster}" aria-label="Causal Sandbox: Two possible futures. A silent 10-second film."></video>
       <p id="intro-film-caption">Simulated patients. The gap between each person’s treated and untreated outcomes is their causal effect.</p>
-      <details class="film-description"><summary>Film description</summary><p>Fourteen silver spheres represent patients. The camera turns to reveal their movement through time. At treatment, each branches into a coral treated future and a blue untreated future. Solid spheres and continuous trails show the factual path; translucent spheres and broken trails show the counterfactual path. The camera aligns the endpoint pairs, revealing each patient’s causal effect. In real data, only one of these outcomes is observed for each person.</p></details>
+      <details class="film-description"><summary>Film description</summary><p>Fourteen silver spheres represent patients. Each sphere traces one history up to treatment. At treatment, each branches into a coral treated future and a blue untreated future. Solid spheres and continuous trails show the factual path; translucent spheres and broken trails show the counterfactual path. The camera aligns the endpoint pairs, revealing each patient’s causal effect. In real data, only one of these outcomes is observed for each person.</p></details>
       <p class="film-status" role="status" hidden></p>
     </dialog>
   </section>`;
