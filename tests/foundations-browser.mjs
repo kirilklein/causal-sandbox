@@ -77,13 +77,15 @@ try {
     await page.reload();
     await expect(before).toBeChecked();
     await checkRecent();
-    await page.getByRole("radio", { name: /Mean day-12 health/ }).check();
+    await page.getByRole("radio", { name: /Average outcome/ }).check();
     await expect(page.locator("#target-feedback")).toContainText(
       "Module 1 complete",
     );
     await expect(page.locator("#target-feedback")).toContainText("✓ Correct");
     await expect(page.locator("#opening-next")).toBeVisible();
-    await expect(page.locator("#trial-result")).toContainText("Day-12 means");
+    await expect(page.locator("#trial-result")).toContainText(
+      "Average outcomes",
+    );
     if (width === 390) {
       await page.goto(home);
       await page.locator(".intro-opening").click();
@@ -187,11 +189,11 @@ try {
         [
           { within: true },
           { standardize: true },
-          { number: 66 },
-          { settings: [1], choice: 1 },
+          { population: true },
+          { predictions: true },
           { weight: true },
           {
-            estimates: ["−2.93", "+12.00", "+12.00", "+12.00"],
+            estimates: ["−0.13", "+12.00", "+12.00", "+12.00"],
             choice: 2,
           },
         ],
@@ -303,6 +305,38 @@ try {
           await panel.locator("[data-next-activity]").click();
           continue;
         }
+        if (task.population) {
+          const slider = panel.locator("#population-slider");
+          const toggle = panel.locator("#population-benefit");
+          const means = panel.locator(".population-means > strong");
+          const benefit = panel.locator(".outcome-gap-bracket strong");
+          await expect(panel.getByRole("spinbutton")).toHaveCount(0);
+          await expect(means).toHaveText(["66", "54"]);
+          await slider.press("Home");
+          await expect(means).toHaveText(["74.8", "62.8"]);
+          await expect(benefit).toHaveText("+12");
+          await toggle.check();
+          await expect(benefit).toHaveText("+8.7");
+          await slider.press("End");
+          await expect(benefit).toHaveText("+15.3");
+          await expect(means).toHaveText(["60.5", "45.2"]);
+          await page.reload();
+          await expect(toggle).toBeChecked();
+          await expect(slider).toHaveValue("10");
+          await panel.locator(".adjustment-explanation summary").click();
+          const chart = panel.locator(".benefit-chart svg");
+          await expect(chart).toBeVisible();
+          await expect(chart).toHaveAccessibleName(
+            /Original study: .12.*Second simulation: .3.*.21/,
+          );
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          await expect(panel.locator(".prediction-plot")).toHaveCount(2);
+          await panel.locator("[data-back]").click();
+          await expect(benefit).toHaveText("+15.3");
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
         if (task.within) {
           await expect(panel.getByRole("radio")).toHaveCount(0);
           const slider = panel.locator("#inspect-severity");
@@ -365,7 +399,7 @@ try {
         if (task.weight || task.standardize) {
           const toggle = panel.getByRole("checkbox");
           const estimate = panel.locator(".adjustment-bar strong").first();
-          await expect(estimate).toHaveText("−2.93");
+          await expect(estimate).toHaveText(task.weight ? "−0.13" : "−2.93");
           const slider = panel.locator("#mix-slider");
           if (task.standardize) {
             const legend = panel.locator(".severity-mix figcaption span");
@@ -395,6 +429,10 @@ try {
             );
             await page.keyboard.press("End");
           } else {
+            await expect(panel.locator(".weight-label strong")).toHaveText([
+              "18%",
+              "2%",
+            ]);
             await toggle.focus();
             await page.keyboard.press("Space");
           }
@@ -431,10 +469,28 @@ try {
             await expect(
               panel.getByRole("img", { name: "Average outcome: 90" }),
             ).toBeVisible();
-          } else
+          } else {
             await expect(panel.locator(".weight-patients")).toContainText(
-              "1 untreated · weight 10 each",
+              "1 untreated · weight 10",
             );
+            await expect(panel.locator(".weight-label strong")).toHaveText([
+              "10%",
+              "10%",
+            ]);
+            const tracks = panel.locator(".weight-track");
+            await expect(tracks.first().locator("i")).toHaveCount(9);
+            await expect(tracks.last().locator("i")).toHaveCount(1);
+            for (const track of await tracks.all()) {
+              const fraction = await track.evaluate(
+                (el) =>
+                  Array.from(el.children).reduce(
+                    (sum, block) => sum + block.getBoundingClientRect().width,
+                    0,
+                  ) / el.getBoundingClientRect().width,
+              );
+              expect(fraction).toBeCloseTo(0.5, 2);
+            }
+          }
           expect(await overflows()).toBe(false);
           await page.reload();
           if (task.standardize) {
@@ -452,14 +508,54 @@ try {
               "Severity 0, 2% treated, 18% untreated",
             );
           }
-          await expect(estimate).toHaveText("−2.93");
+          await expect(estimate).toHaveText(task.weight ? "−0.13" : "−2.93");
           await panel.locator("[data-next-activity]").click();
           continue;
         }
-        if (task.estimates)
+        if (task.estimates) {
           await expect(panel.locator(".course-estimates strong")).toHaveText(
             task.estimates,
           );
+          const marks = panel.locator(".course-estimates .adjustment-bar i");
+          const positions = await marks.evaluateAll((items) =>
+            items.map((el) => [el.style.left, el.style.width]),
+          );
+          expect(positions[0][0]).not.toBe("50%");
+          for (const position of positions.slice(1))
+            expect(position).toEqual(["50%", "30%"]);
+        }
+        if (task.predictions) {
+          const plots = panel.locator(".prediction-plot");
+          const contrast = panel.locator("[data-contrast]");
+          await expect(panel.locator("#course-setting")).toHaveCount(0);
+          await expect(plots.locator(".observed-score")).toHaveCount(10);
+          await expect(plots.locator(".fitted-score")).toHaveCount(20);
+          await expect(contrast).toContainText("57.7 − 40.7 = +17 points");
+          const first = plots.first().locator('[data-patient="0"]');
+          if (width < 500) await first.tap();
+          else await first.click();
+          await expect(contrast).toContainText("81 − 78 = +3 points");
+          await expect(
+            plots.locator('[data-patient="0"][aria-pressed="true"]'),
+          ).toHaveCount(2);
+          await first.press("ArrowRight");
+          await expect(contrast).toContainText("+5 points");
+          await page.keyboard.press("End");
+          await expect(contrast).toContainText("51 − 30 = +21 points");
+          await expect(panel).toContainText("66 − 54 = +12 points");
+          await page.reload();
+          await expect(contrast).toContainText("+21 points");
+          await plots.last().locator('[data-patient="4"]').click();
+          await expect(contrast).toContainText("+11 points");
+          await panel.locator(".prediction-view summary").click();
+          await expect(panel).toContainText("adequate adjustment");
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-back]").click();
+          await panel.locator("[data-next-activity]").click();
+          await expect(contrast).toContainText("+11 points");
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
         if (task.settings)
           for (const value of task.settings)
             await panel.locator("#course-setting").selectOption(String(value));
@@ -509,6 +605,10 @@ try {
           })
           .click();
       }
+      if (module === "estimation")
+        await expect(page.locator("#course-activity")).toContainText(
+          "which comparison disappears",
+        );
       if (module !== "capstone")
         await page.locator("#course-activity a.primary").click();
     }

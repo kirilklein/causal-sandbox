@@ -1,4 +1,10 @@
-import { cohort, health, FINAL_DAY, SEVERITIES } from "./trajectory-model.js";
+import {
+  BENEFIT,
+  cohort,
+  health,
+  FINAL_DAY,
+  SEVERITIES,
+} from "./trajectory-model.js";
 import { random } from "./simulation.js";
 
 export function observedPatients(selection) {
@@ -9,6 +15,18 @@ export function observedPatients(selection) {
     score: health(severity, FINAL_DAY, treatment),
   }));
 }
+
+export function benefitAt(severity, varying) {
+  return varying ? BENEFIT + 2 * severity - 9 : BENEFIT;
+}
+
+// Activity 3's second simulation keeps the assignments and changes only treated outcomes.
+export const varyingPatients = observedPatients(1).map((patient) => ({
+  ...patient,
+  score:
+    patient.score +
+    patient.treatment * (benefitAt(patient.severity, true) - BENEFIT),
+}));
 
 export function randomizedPatients(seed) {
   const draw = random(seed);

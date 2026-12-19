@@ -224,7 +224,7 @@ export const lessonExperiments = [
     title: "Did treatment harm these patients?",
     href: "?lesson=observed-difference",
     description:
-      "Compare day-12 health within severity groups, then see how bias persists in larger studies.",
+      "Compare outcomes within severity groups, then see how bias persists in larger studies.",
     keywords:
       "foundations pilot patient study observed difference confounding bias precision assignment",
   },

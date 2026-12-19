@@ -192,15 +192,6 @@
 .course-readout p {
   margin: 0.25rem 0;
 }
-.course-estimates {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  row-gap: 0.75rem;
-}
-@media (min-width: 36rem) {
-  .course-estimates {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
 .course-resources {
   margin-top: 1em;
   max-width: 40rem;
@@ -437,7 +428,7 @@
   height: 100%;
   background: var(--estimate);
 }
-.adjustment-bar:nth-last-child(2) i {
+.adjustment-readout:not(.course-estimates) .adjustment-bar:nth-last-child(2) i {
   background: var(--truth);
 }
 .adjustment-axis {
@@ -726,7 +717,28 @@
   display: block;
   margin-bottom: 0.75rem;
 }
+.weight-target {
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--text-secondary);
+  margin-bottom: 0.6rem;
+}
+.weight-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+}
+.weight-track::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  inset-block: -0.2rem;
+  border-left: 2px dashed var(--text);
+}
 .weight-track {
+  position: relative;
   display: flex;
   height: 1rem;
   margin: 0.25rem 0 0.65rem;
@@ -927,4 +939,128 @@
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
+}
+
+.population-columns .mix-column i {
+  width: 78%;
+  background: var(--text-secondary);
+}
+.population-result .pilot-axis {
+  margin-top: 1.5rem;
+}
+.population-means > strong {
+  text-align: right;
+}
+#population-slider + .pilot-axis {
+  margin: -0.45rem 0 0.75rem;
+}
+
+.benefit-chart {
+  max-width: 25rem;
+  margin: 1rem auto;
+}
+.benefit-chart figcaption {
+  text-align: center;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.benefit-chart svg {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+}
+
+.prediction-view .prediction-plot {
+  margin: 0.75rem auto;
+  max-width: 25rem;
+}
+.prediction-plot figcaption {
+  font-weight: 650;
+}
+.prediction-plot svg {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  text-anchor: middle;
+  fill: currentColor;
+}
+.prediction-plot.arm-1 {
+  --score-color: var(--arm-1);
+}
+.prediction-plot.arm-0 {
+  --score-color: var(--arm-0);
+}
+.prediction-plot .observed-score {
+  fill: var(--score-color);
+}
+.prediction-plot .fitted-score {
+  stroke: var(--score-color);
+  stroke-width: 2;
+  fill: none;
+}
+.prediction-plot figcaption,
+.prediction-key,
+.prediction-math > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+}
+.prediction-plot figcaption span {
+  color: var(--score-color);
+}
+.prediction-plot [data-patient] {
+  cursor: pointer;
+  outline: none;
+}
+.prediction-plot rect {
+  fill: transparent;
+}
+.prediction-plot [aria-pressed="true"] rect,
+.prediction-plot [data-patient]:hover rect {
+  fill: var(--score-color);
+  fill-opacity: 0.13;
+}
+.prediction-plot [aria-pressed="true"] text {
+  font-weight: 750;
+}
+.prediction-plot [data-patient]:focus-visible rect {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.prediction-key {
+  justify-content: center;
+  font-size: 0.85rem;
+}
+.prediction-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.prediction-key span::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.prediction-key span:first-child::before {
+  background: currentColor;
+}
+.prediction-key span:last-child::before {
+  width: 1.2rem;
+  height: 0;
+  border: 0;
+  border-top: 2px dashed;
+  border-radius: 0;
+}
+.prediction-math {
+  background: var(--surface-subtle);
+  padding: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.prediction-math > div + div {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
 }

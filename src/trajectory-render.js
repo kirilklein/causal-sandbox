@@ -278,7 +278,7 @@ export function createTrajectoryRenderer(canvas) {
       );
     }
     label(
-      unfold > 0.8 ? "Day-12 health ↑ · selected patient" : "Health score ↑",
+      unfold > 0.8 ? "Outcome ↑ · selected patient" : "Health score ↑",
       { x: 22, y: 26 },
       axisAlpha * 0.8,
     );
@@ -531,7 +531,7 @@ export function createTrajectoryRenderer(canvas) {
         );
       }
       label(
-        "Day 12 · observed outcomes",
+        "Observed outcomes",
         { x: width * 0.5, y: 31 },
         pool * 0.8,
         "center",

@@ -30,7 +30,7 @@ const scenes = [
   {
     label: "What if?",
     title: "One patient.<em>Two possible futures.</em>",
-    copy: "The dashed line shows what would have happened to this patient without treatment. On day 12, their health score is 52.7 with treatment and 40.7 without it. The 12-point gap is their individual treatment effect.",
+    copy: "The dashed line shows what would have happened to this patient without treatment. Their outcome is 52.7 with treatment and 40.7 without it. The 12-point gap is their individual treatment effect.",
     action: "Show the same comparison for ten patients",
     reading:
       "The simulation can show both outcomes. In a real study, we observe only the outcome under the treatment the patient received.",
@@ -38,7 +38,7 @@ const scenes = [
   {
     label: "The average effect",
     title: "The same people.<em>Two treatment choices.</em>",
-    copy: "Follow Patient 08’s two endpoints into the group. Each patient now has a pair of dots, one in each plot. Average the ten day-12 gaps to get the average treatment effect.",
+    copy: "Follow Patient 08’s two endpoints into the group. Each patient now has a pair of dots, one in each plot. Average the ten gaps to get the average treatment effect.",
     action: "Show only what we observe",
     reading:
       "This example gives everyone a +12 benefit. In reality, treatment effects can differ between people.",
@@ -102,7 +102,7 @@ document.querySelector("#app").innerHTML =
       <button id="run-trial">Randomly assign treatment</button><p role="status" id="trial-result"></p><p id="trial-history" hidden></p>
       <fieldset id="target-answer"><legend>Which effect does this trial estimate?</legend>
         <label><input type="radio" name="target" value="before">Change since day 4 among treated patients</label>
-        <label><input type="radio" name="target" value="total">Mean day-12 health if all 100 received treatment on day 4 versus none</label>
+        <label><input type="radio" name="target" value="total">Average outcome if all 100 received treatment on day 4 versus none</label>
         <label><input type="radio" name="target" value="individual">The missing outcome for each patient</label>
       </fieldset>
       <p id="target-feedback" role="status"></p>
@@ -115,7 +115,7 @@ document.querySelector("#app").innerHTML =
     ${courseOpening ? `<details class="opening-trial"><summary>Optional reading and practice</summary><p><a href="?lesson=randomization">Repeat a randomized experiment</a> · <a href="https://ctml.berkeley.edu/introduction-causal-inference">Berkeley Roadmap steps 0–2 and Lab 1B</a> · <a href="https://miguelhernan.org/whatifbook">What If, chapters 1–2</a></p></details>` : ""}
     <footer class="trajectory-footnote"><span>FICTIONAL PATIENTS · COUNTERFACTUALS ARE KNOWN ONLY INSIDE THIS MODEL</span>
       <details><summary>What assumptions make this possible?</summary><p>We need well-defined treatment choices and outcomes that match those choices (consistency), both choices to be possible for the people we compare (positivity), and comparable groups with respect to their potential outcomes (exchangeability, possibly after adjustment). Here we also assume that treating one person does not change another person’s outcome.</p><p>Randomization supports comparability. In observational studies, we must justify which variables to adjust for and whether important common causes remain unmeasured. Averaging alone does not establish these conditions.</p><p>Under these conditions, population-average potential outcomes can be identified from observed data. Finite-sample estimates still have uncertainty. Predicting a person’s outcome does not recover their individual counterfactual.</p><a href="?lesson=assumptions">Explore these assumptions later →</a></details>
-      <details><summary>About this fictional world</summary><p>The curves illustrate a health score over twelve days; they are not clinical predictions. Treatment begins on day 4 and adds 12 points by day 12. The ten people have different baseline severities, with fixed illustrative treatment assignments. Their individual effects are equal here only to keep the first comparison simple.</p><p>Both population plots retain the same ten people in the same order and use identical health scales. Hollow marks reveal simulator-known counterfactuals. Hiding them removes both their positions and values. The average effect shown is simulator truth, not an estimate fitted from observed data.</p></details>
+      <details><summary>About this fictional world</summary><p>The curves illustrate a health score over twelve days; they are not clinical predictions. Treatment begins on day 4 and adds 12 points by the end of follow-up. The ten people have different baseline severities, with fixed illustrative treatment assignments. Their individual effects are equal here only to keep the first comparison simple.</p><p>Both population plots retain the same ten people in the same order and use identical health scales. Hollow marks reveal simulator-known counterfactuals. Hiding them removes both their positions and values. The average effect shown is simulator truth, not an estimate fitted from observed data.</p></details>
     </footer>
   </main>
 </div>`;
@@ -243,8 +243,8 @@ function enter(next, focus = true) {
   $("trajectory-canvas").setAttribute(
     "aria-label",
     step === 0
-      ? "Patient 08 receives treatment on day 4. Their observed health declines to 52.7 on day 12. This course alone cannot tell us the treatment effect."
-      : "Patient 08 has health 52.7 with treatment and 40.7 without treatment on day 12. The simulated counterfactual is dashed. The individual treatment effect is +12 points.",
+      ? "Patient 08 receives treatment on day 4. Their observed outcome is 52.7. This course alone cannot tell us the treatment effect."
+      : "Patient 08’s outcome is 52.7 with treatment and 40.7 without treatment. The simulated counterfactual is dashed. The individual treatment effect is +12 points.",
   );
   document.querySelectorAll("[data-chapter]").forEach((button) => {
     if (Number(button.dataset.chapter) === step)
@@ -330,11 +330,11 @@ if (courseOpening) {
     }
     const feedback = {
       before:
-        "A before-and-after change includes what would have happened over time anyway. Which answer compares two treatment choices on day 12?",
+        "A before-and-after change includes what would have happened over time anyway. Which answer compares two treatment choices at the same time?",
       individual:
-        "Each patient has only one observed outcome. Which answer compares average health across the whole group?",
+        "Each patient has only one observed outcome. Which answer compares average outcomes across the whole group?",
       total:
-        "The difference between the randomized groups estimates how much treating everyone would change average day-12 health.",
+        "The difference between the randomized groups estimates how much treating everyone would change the average outcome.",
     };
     const instruction = trialNumber ? "" : "Run the randomized trial.";
     $("target-feedback").textContent = [
@@ -378,7 +378,7 @@ if (courseOpening) {
       );
     }
     $("trial-result").textContent =
-      `Day-12 means: ${arms[1].mean.toFixed(2)} treated, ${arms[0].mean.toFixed(2)} untreated. Difference: ${signed(arms[1].mean - arms[0].mean)} points. One assignment can leave the groups imbalanced by chance; across assignments, they are comparable on average.`;
+      `Average outcomes: ${arms[1].mean.toFixed(2)} treated, ${arms[0].mean.toFixed(2)} untreated. Difference: ${signed(arms[1].mean - arms[0].mean)} points. One assignment can leave the groups imbalanced by chance; across assignments, they are comparable on average.`;
     $("trial-history").innerHTML =
       `<span>Simulator truth: ${signed(BENEFIT)}</span> ${recent.join(" ")}`;
     $("trial-history").hidden = trialNumber < 2;

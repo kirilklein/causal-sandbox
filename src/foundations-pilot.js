@@ -140,13 +140,13 @@ function updateComparison() {
   const { arms, strata } = observedComparison(patients);
   panel.querySelector("#whole-sample").hidden = all;
   panel.querySelector("#comparison").innerHTML =
-    `<figure class="pilot-effects"><figcaption>Mean day-12 health · higher is better</figcaption>
+    `<figure class="pilot-effects"><figcaption>Average outcome · higher is better</figcaption>
       ${outcomeRow("All 100 patients", arms, "observed")}
       ${all ? "" : outcomeRow(`Selected 10 of 100 · severity ${state.severity}`, strata[state.severity], "within")}
       <div class="pilot-effect-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
     </figure>
     <p class="pilot-truth">True treatment effect: +${BENEFIT} points at every severity.</p>
-    <p>${state.assignment === 0 ? "Both groups contain the same mix of mild and severe cases." : all ? "Sicker patients receive treatment more often. Select a severity to compare like with like." : "Try a milder or sicker column. Both health scores move together. The gap within a column stays at +12."}</p>`;
+    <p>${state.assignment === 0 ? "Both groups contain the same mix of mild and severe cases." : all ? "Sicker patients receive treatment more often. Select a severity to compare like with like." : "Try a milder or sicker column. Both outcomes move together. The gap within a column stays at +12."}</p>`;
 }
 function repeatFigure(size) {
   const values = repeatedDifferences(size);

@@ -1,13 +1,18 @@
+import { targetPopulation } from "./foundations-population.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { observedPatients, observedComparison } from "./foundations-study.js";
+import {
+  varyingPatients,
+  observedPatients,
+  observedComparison,
+} from "./foundations-study.js";
 import {
   weightPatients,
   supportStudy,
   hiddenStudy,
   curvedStudy,
   trainingResult,
-  predictedMeans,
+  outcomeModel,
   applicants,
   trainingGroups,
   trueTrainingEffect,
@@ -30,7 +35,7 @@ test("standardization, weighting and outcome regression use the same target", ()
   const rows = observedPatients(1);
   const weighted = weightPatients(rows);
   weighted.means.forEach((value, i) => close(value, [54, 66][i]));
-  predictedMeans().forEach((value, i) => close(value, [54, 66][i]));
+  outcomeModel(rows).means.forEach((value, i) => close(value, [54, 66][i]));
   weighted.mass.forEach((m) => close(m, 100));
   close(weighted.maximum, 10);
   close(weighted.effect, observedComparison(rows).standardized);
@@ -132,4 +137,56 @@ test("pilot bookmarks survive new course activity and direct capstone entry", (t
     true,
   );
   assert.equal(pilotDestination(readPilot()), "?lesson=foundations-capstone");
+});
+
+test("clinic mix changes outcome means and only changes the average benefit when effects vary", () => {
+  for (let tilt = -10; tilt <= 10; tilt++) {
+    for (const varying of [true, false]) {
+      const { shares, means, gap } = targetPopulation(tilt, varying);
+      close(
+        shares.reduce((a, b) => a + b, 0),
+        1,
+      );
+      assert.ok(shares.every((s) => s > 0));
+      close(means[0], 54 - 0.88 * tilt);
+      close(gap, 12 + (varying ? 0.33 * tilt : 0));
+      close(means[1], means[0] + gap);
+    }
+  }
+});
+
+test("outcome regression predicts both choices for every original patient", () => {
+  const rows = observedPatients(1);
+  const { predictions, means } = outcomeModel(rows);
+  assert.equal(predictions.length, 100);
+  predictions.forEach(({ fitted, ...patient }, i) => {
+    assert.deepEqual(patient, rows[i]);
+    const untreated = 78 - (48 * patient.severity) / 9;
+    close(fitted[0], untreated);
+    close(fitted[1], untreated + 12);
+  });
+  for (const arm of [0, 1]) {
+    close(
+      means[arm],
+      predictions.reduce((sum, p) => sum + p.fitted[arm], 0) / 100,
+    );
+  }
+});
+
+test("the second simulation carries the study mix through regression, weighting and standardization", () => {
+  const { arms, standardized } = observedComparison(varyingPatients);
+  close(arms[1].mean - arms[0].mean, -2 / 15);
+  const { predictions, means } = outcomeModel(varyingPatients);
+  const target = targetPopulation(0, true);
+  const weighted = weightPatients(varyingPatients);
+  for (const p of predictions) {
+    close(p.fitted[p.treatment], p.score);
+    close(p.fitted[1] - p.fitted[0], 3 + 2 * p.severity);
+  }
+  for (const arm of [0, 1]) {
+    close(means[arm], target.means[arm]);
+    close(weighted.means[arm], means[arm]);
+  }
+  close(standardized, 12);
+  close(weighted.effect, standardized);
 });

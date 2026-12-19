@@ -113,17 +113,30 @@ export function trainingResult() {
   return { means, points: 100 * (means[0] - means[1]) };
 }
 
-export function predictedMeans() {
-  const rows = observedPatients(1).map((p) => ({
-    A: p.treatment,
-    C: p.severity,
-    Y: p.score,
-  }));
-  const { outcomePredictions } = estimate(rows, ["C"], {
-    outcomeDetails: true,
+// Separate least-squares lines allow severity to change the treatment contrast.
+// Only observed scores enter the fits.
+export function outcomeModel(patients) {
+  const lines = [0, 1].map((arm) => {
+    const rows = patients.filter((p) => p.treatment === arm);
+    const mean = (key) =>
+      rows.reduce((sum, p) => sum + p[key], 0) / rows.length;
+    const x = mean("severity"),
+      y = mean("score");
+    const variance = rows.reduce((sum, p) => sum + (p.severity - x) ** 2, 0);
+    if (!variance)
+      throw new Error("Each arm needs at least two severity levels.");
+    const slope =
+      rows.reduce((sum, p) => sum + (p.severity - x) * (p.score - y), 0) /
+      variance;
+    return (severity) => y + slope * (severity - x);
   });
-  return [0, 1].map(
-    (a) =>
-      outcomePredictions.reduce((sum, p) => sum + p["m" + a], 0) / rows.length,
+  const predictions = patients.map((patient) => ({
+    ...patient,
+    fitted: lines.map((line) => line(patient.severity)),
+  }));
+  const means = [0, 1].map(
+    (arm) =>
+      predictions.reduce((sum, p) => sum + p.fitted[arm], 0) / patients.length,
   );
+  return { means, predictions };
 }

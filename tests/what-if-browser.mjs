@@ -197,11 +197,11 @@ try {
     await page.waitForTimeout(1400);
     await expect(page.locator('[data-focal="true"]').first()).toHaveAttribute(
       "aria-label",
-      /52.7 health points/,
+      /52.7 points/,
     );
     await expect(page.locator('[data-focal="true"]').last()).toHaveAttribute(
       "aria-label",
-      /40.7 health points/,
+      /40.7 points/,
     );
     await page.screenshot({
       path: `/tmp/what-if-transition-end-${width}.png`,

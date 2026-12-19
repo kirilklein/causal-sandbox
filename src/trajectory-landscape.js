@@ -30,7 +30,7 @@ const scenes = [
     label: "Two futures",
     title: "The difference <em>we cannot observe.</em>",
     kicker: "SAME PATIENT · SAME HISTORY",
-    copy: "Rewind to day 4. The dashed untreated path shows this patient's untreated future in our model. At day 12, treatment leaves them 12 health points better off. In real data, we would observe only one path.",
+    copy: "Rewind to day 4. The dashed untreated path shows this patient's untreated future in our model. Treatment improves their outcome by 12 points. In real data, we would observe only one path.",
     action: "Meet ten patients like this",
     time: 3800,
   },
@@ -62,7 +62,7 @@ const scenes = [
     label: "Pool",
     title: "A helpful treatment.<em>A harmful-looking comparison.</em>",
     kicker: "SEVERITY OMITTED · OBSERVED OUTCOMES ONLY",
-    copy: "The same ten patients now gather by treatment at day 12. Their outcomes did not change. The treated group contains more severe patients, making its average health worse—even though treatment helped each person.",
+    copy: "The same ten patients now gather by treatment. Their outcomes did not change. The treated group contains more severe patients, making its average health worse—even though treatment helped each person.",
     action: "Restore the severity slices",
     time: 2300,
   },
@@ -127,7 +127,7 @@ document.querySelector("#app").innerHTML = `<div class="trajectory-experience">
       <div id="trajectory-prognosis-control" class="trajectory-control" hidden><label for="trajectory-prognosis">SEVERITY → OUTCOME <output id="trajectory-prognosis-value"></output></label><input type="range" id="trajectory-prognosis" min="0" max="100" step="25" value="100" aria-describedby="trajectory-prognosis-note"/><div class="trajectory-control-ends"><span>No severity effect</span><span>Worse health</span></div><p id="trajectory-prognosis-note" class="trajectory-control-note">Changes both health paths. Treatment benefit stays +12.</p></div>
     </div>
     <div class="trajectory-story"><div class="trajectory-caption"><p id="trajectory-description"></p><p id="trajectory-reading" role="status"></p></div><div class="trajectory-navigation"><button id="trajectory-back" aria-label="Previous scene">←</button><button id="trajectory-next"></button></div></div>
-    <footer class="trajectory-footnote"><span>FICTIONAL PATIENTS · COUNTERFACTUALS ARE KNOWN ONLY INSIDE THIS MODEL</span><details><summary>Read the model & assumptions</summary><p>Baseline severity C takes ten equally spaced values, 0–9. The frequency scene shows ten patients at one severity in separate charts with identical health and time scales. Patients at the same severity share both potential health courses. We then retain one fixed patient per severity and follow those same ten into the pooled comparison.</p><p>Let r be the Severity → Outcome slider value divided by 100. Initial health is 90 − 20rC/9. Untreated day-12 health is 78 − 48rC/9. At zero, severity no longer changes either potential health course. This slider changes prognosis, not the treatment benefit or treatment assignments. A smooth curve and a shared time fluctuation join them. Treatment begins on day 4 and smoothly adds 12 points by day 12, with no effect before treatment. This is an illustrative health score, not a clinical prediction or a risk of a binary event.</p><p>At full selection, treated counts rise from 1, 2, 3, 4, 5, 5, 6, 7, 8, and 9 across the slices. The slider moves these symmetrically toward 5, rounded to whole people. Dividing these teaching counts by ten defines the model treatment probabilities. Assignments are fixed examples, not a fresh random sample: ten independent draws would not always reproduce these exact counts. Treatment probability can be nonzero for both arms even though the landscape contains only one observed patient per severity.</p><p>The pooled difference compares observed group averages for the ten retained patients at day 12. Their assignment ranks stay fixed when selection changes. Even at equal treatment probabilities, this small example can have different severity mixes by chance. The final comparison pairs each patient with their own simulated counterfactual; it is not an adjusted estimate from observed groups. Severity is the only common cause here. In real data, comparable groups and adequate overlap require substantive assumptions; missing individual counterfactuals generally cannot be recovered. <a href="https://arxiv.org/abs/2301.09031">Counterfactual identifiability ↗</a></p><p><a href="?lesson=ipw">Continue with adjustment using IPW →</a></p></details></footer>
+    <footer class="trajectory-footnote"><span>FICTIONAL PATIENTS · COUNTERFACTUALS ARE KNOWN ONLY INSIDE THIS MODEL</span><details><summary>Read the model & assumptions</summary><p>Baseline severity C takes ten equally spaced values, 0–9. The frequency scene shows ten patients at one severity in separate charts with identical health and time scales. Patients at the same severity share both potential health courses. We then retain one fixed patient per severity and follow those same ten into the pooled comparison.</p><p>Let r be the Severity → Outcome slider value divided by 100. Initial health is 90 − 20rC/9. The untreated outcome is 78 − 48rC/9. At zero, severity no longer changes either potential health course. This slider changes prognosis, not the treatment benefit or treatment assignments. A smooth curve and a shared time fluctuation join them. Treatment begins on day 4 and smoothly adds 12 points by the end of follow-up, with no effect before treatment. This is an illustrative health score, not a clinical prediction or a risk of a binary event.</p><p>At full selection, treated counts rise from 1, 2, 3, 4, 5, 5, 6, 7, 8, and 9 across the slices. The slider moves these symmetrically toward 5, rounded to whole people. Dividing these teaching counts by ten defines the model treatment probabilities. Assignments are fixed examples, not a fresh random sample: ten independent draws would not always reproduce these exact counts. Treatment probability can be nonzero for both arms even though the landscape contains only one observed patient per severity.</p><p>The pooled difference compares observed group averages for the ten retained patients at the end of follow-up. Their assignment ranks stay fixed when selection changes. Even at equal treatment probabilities, this small example can have different severity mixes by chance. The final comparison pairs each patient with their own simulated counterfactual; it is not an adjusted estimate from observed groups. Severity is the only common cause here. In real data, comparable groups and adequate overlap require substantive assumptions; missing individual counterfactuals generally cannot be recovered. <a href="https://arxiv.org/abs/2301.09031">Counterfactual identifiability ↗</a></p><p><a href="?lesson=ipw">Continue with adjustment using IPW →</a></p></details></footer>
   </main>
 </div>`;
 setupLessonNavigation();
@@ -151,7 +151,7 @@ function draw() {
   renderer.draw(view);
   $("trajectory-frame-label").textContent =
     view.pool > 0.5
-      ? "DAY 12 · GROUP COMPARISON"
+      ? "GROUP COMPARISON"
       : `DAY ${Math.min(12, Math.floor(view.day)).toString().padStart(2, "0")} / 12`;
 }
 function tick(now) {
@@ -264,7 +264,7 @@ function updateCopy() {
   }
   if (state.step === 1 && !focal.treatment) {
     $("trajectory-description").textContent =
-      "Rewind to day 4. The dashed treated path shows this patient's treated future in our model: 12 points better at day 12. The solid untreated path remains their observed course. In real data, only one is observed.";
+      "Rewind to day 4. The dashed treated path shows this patient's treated future in our model: 12 points better by the end of follow-up. The solid untreated path remains their observed course. In real data, only one is observed.";
   }
   $("trajectory-reading").textContent =
     state.step === 0
@@ -272,7 +272,7 @@ function updateCopy() {
       : state.step === 2
         ? "The counts illustrate the model probability. A fresh random group of ten need not have the same count. The outlined chart is the patient we keep."
         : state.step < 5
-          ? `Selected severity ${state.severity} · observed: ${focal.treatment ? "treated" : "untreated"} · day-12 benefit: +12 points.`
+          ? `Selected severity ${state.severity} · observed: ${focal.treatment ? "treated" : "untreated"} · benefit: +12 points.`
           : state.step === 5
             ? `Observed difference for these ten: ${summary.difference > 0 ? "+" : "−"}${Math.abs(summary.difference).toFixed(1)} points. Simulated treatment benefit: +12 points.`
             : state.showCounterfactuals
