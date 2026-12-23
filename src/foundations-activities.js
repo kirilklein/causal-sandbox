@@ -240,7 +240,7 @@ export const activities = {
     {
       id: "curve",
       title: "Does the model fit the data?",
-      text: "As in Module 4, we adjust for severity. It’s the only confounder here. Switch models and compare the predictions with the dots.",
+      text: "Both models adjust for severity, the only confounder here. Switch models. How does the estimated benefit change?",
       experiment: "curve",
       explanation: {
         summary: "Why does the shape change the estimate?",

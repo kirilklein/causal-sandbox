@@ -179,7 +179,7 @@ function render(focus = true) {
     (module.id === "adjustment" && step.graph)
   ) {
     const scene = curve
-      ? fitScene(step, r)
+      ? fitScene(step)
       : hidden
         ? frailtyScene(step)
         : predict

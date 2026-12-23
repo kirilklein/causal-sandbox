@@ -200,7 +200,6 @@
   grid-template-columns: 1fr;
 }
 .fit-options,
-.fit-values,
 .fit-legend {
   display: flex;
   gap: 0.9rem;
@@ -235,8 +234,7 @@
   font-weight: 600;
   font-size: 0.9em;
 }
-.fit-legend,
-.fit-values {
+.fit-legend {
   font-size: 0.85em;
   margin-top: 0.5rem;
   font-variant-numeric: tabular-nums;
@@ -257,20 +255,13 @@
   border-radius: 0;
   vertical-align: middle;
 }
-.course-fit svg .fit-ring {
-  fill: none;
-  stroke: var(--fitted);
-  stroke-width: 2;
-}
-.course-fit input#inspect-fit {
-  width: calc(80.76923% + 12px);
-  margin: -0.8rem auto -0.6rem;
+.course-fit svg line {
+  stroke: var(--text-secondary);
+  stroke-width: 1.8;
+  stroke-dasharray: 3 2;
 }
 .course-fit .pilot-axis {
   padding-inline: 4%;
-}
-.course-fit .pilot-axis label {
-  font: inherit;
 }
 .course-fit svg {
   display: block;

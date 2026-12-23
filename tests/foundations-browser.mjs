@@ -306,13 +306,14 @@ try {
           continue;
         }
         if (task.curve) {
-          const slider = panel.locator("#inspect-fit");
+          const gaps = panel.locator(".course-fit line");
+          await expect(panel.getByRole("slider")).toHaveCount(0);
           const curve = panel.getByRole("button", {
             name: "Curve",
             exact: true,
           });
           const estimates = panel.locator(".fit-estimate strong");
-          const dots = panel.locator(".course-fit circle:not(.fit-ring)");
+          const dots = panel.locator(".course-fit circle");
           const coordinates = () =>
             dots.evaluateAll((nodes) =>
               nodes.map((node) => node.getAttribute("cy")),
@@ -320,32 +321,26 @@ try {
           const original = await coordinates();
           expect(original).toHaveLength(10);
           await expect(estimates).toHaveText(["+5.8", "+12.0"]);
-          await expect(panel.locator(".fit-values strong")).toHaveText([
-            "10",
-            "24.7",
+          await expect(gaps).toHaveCount(10);
+          await expect(gaps.first()).toHaveCSS("stroke-dasharray", "3px, 2px");
+          await expect(panel.locator(".course-fit svg text")).toHaveText([
+            "0",
+            "20",
+            "40",
+            "60",
+            "80",
           ]);
           await curve.click();
           expect(await coordinates()).toEqual(original);
           await expect(estimates).toHaveText(["+12.0", "+12.0"]);
-          await expect(panel.locator(".fit-values strong")).toHaveText([
-            "10",
-            "10",
-          ]);
-          await slider.press("Home");
-          await expect(panel.locator(".fit-values strong")).toHaveText([
-            "58",
-            "58",
-          ]);
+          await expect(gaps).toHaveCount(0);
           await page.reload();
-          await expect(slider).toHaveValue("0");
+          await expect(gaps).toHaveCount(0);
           await expect(curve).toHaveAttribute("aria-pressed", "true");
           await panel
             .getByRole("button", { name: "Straight line" })
             .press("Space");
-          await expect(panel.locator(".fit-values strong")).toHaveText([
-            "58",
-            "72.7",
-          ]);
+          await expect(gaps).toHaveCount(10);
           await expect(estimates).toHaveText(["+5.8", "+12.0"]);
           await panel.locator(".adjustment-explanation summary").click();
           expect(await overflows()).toBe(false);
