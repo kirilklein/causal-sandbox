@@ -117,3 +117,29 @@
     font-size: 14px;
   }
 }
+
+.introduction button.film-open {
+  display: block;
+  width: min(100%, 360px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: #101c28;
+  color: #dee8f0;
+}
+.film-open img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.film-card-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.film-card-caption .film-duration {
+  margin-left: auto;
+  color: #c6d5e0;
+}

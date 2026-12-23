@@ -1,7 +1,24 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   base: "/causal-sandbox/",
+  plugins: [
+    {
+      name: "static-course-guides",
+      transformIndexHtml: {
+        order: "pre",
+        handler(html) {
+          return html.replace("<!-- course-guides -->", () =>
+            readFileSync(
+              new URL("./src/course-guides.html", import.meta.url),
+              "utf8",
+            ),
+          );
+        },
+      },
+    },
+  ],
   build: {
     rollupOptions: {
       input: {

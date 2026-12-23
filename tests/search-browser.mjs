@@ -65,6 +65,7 @@ try {
   await page.goto(url);
   await page.getByRole("link", { name: "Learn", exact: true }).click();
   await page.getByRole("button", { name: "Contents", exact: true }).click();
+  await page.locator(".lesson-nav .topic-menu summary").click();
   await page.getByRole("link", { name: "A common cause", exact: true }).click();
   await open.click();
   await expect(input).toBeFocused();

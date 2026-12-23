@@ -1,3 +1,6 @@
+import courseGuides from "./course-guides.html?raw";
+import { moduleForTopic, modules } from "./foundations-catalog.js";
+import { readPilot, pilotDestination } from "./foundations-progress.js";
 import { capture, campaignHref } from "./events.js";
 import { lessonGraph } from "./lesson-graph.js";
 import { graphComparison, setupGraphComparison } from "./graph-comparison.js";
@@ -336,18 +339,25 @@ function enterIntroduction(focus = true, animate = false) {
     coreLessons.find(([, slug]) => slug === progress.currentLesson) ||
     coreLessons.find(([, slug]) => !completed.has(slug)) ||
     coreLessons[0];
+  const savedPilot = readPilot();
   const hasProgress =
     progress.completedLessons.length > 0 || progress.currentLesson;
+  const resumeStandalone = hasProgress && !savedPilot.current;
+  const primaryHref = resumeStandalone
+    ? (moduleForTopic(resumeLesson[1]) || modules[0]).href
+    : pilotDestination(savedPilot);
   app.innerHTML = `
     <header class="lesson-header introduction-header"><a class="brand" href="./" data-introduction>${icon}<span>Causal Sandbox</span></a>${themeControl()}</header>
     <main class="learning introduction${animate ? " introduction-arriving" : ""}">
       ${lessonNavigation({ introduction: true })}
       <section class="intro-hero" aria-labelledby="intro-title">
-        <div class="intro-copy"><p class="intro-kicker">An interactive causal lab</p>
-          <h1 tabindex="-1" id="intro-title">When does a difference tell you what caused it?</h1>
-          <p class="intro-context">Learn causal inference by changing who gets treated, what you measure, and how you analyze the data. In each simulation, you can compare your estimate with the known effect.</p>
-          <p class="intro-audience">For data scientists and applied researchers getting started with causal inference.</p>
-          <a class="intro-opening" href="${campaignHref("?lesson=what-if")}">Start with one patient and two possible futures →</a>
+        <div class="intro-copy"><p class="intro-kicker">Free interactive course</p>
+          <h1 tabindex="-1" id="intro-title">Causal Inference Foundations</h1>
+          <p class="intro-context">Move a slider to change who gets treated. Watch the estimated treatment effect shift, then compare it with the known effect.</p>
+          <p class="intro-audience">For anyone with basic statistics. No causal inference background needed.</p>
+          <a class="intro-opening primary" href="${campaignHref(import.meta.env.BASE_URL + primaryHref)}">${savedPilot.current || hasProgress ? "Continue" : "Start lesson 1"} →</a>
+          ${savedPilot.current || hasProgress ? `<p class="intro-audience">${modules.find((m) => m.href === primaryHref)?.title || modules[0].title} · Saved in this browser</p>` : ""}
+          <p><a href="?lesson=learn">View all six modules</a> · <a href="?lesson=quiz">Find my starting point</a></p>
         </div>
         <svg class="intro-graph" viewBox="0 0 460 310" aria-hidden="true" focusable="false">
           <defs><marker id="intro-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs>
@@ -358,11 +368,12 @@ function enterIntroduction(focus = true, animate = false) {
           <g class="intro-node intro-node-y"><circle cx="366" cy="240" r="34"/><text x="366" y="241">Y</text></g>
         </svg>
       </section>
+      ${courseGuides.replaceAll("%BASE_URL%", import.meta.env.BASE_URL)}
       <p class="intro-thread">To keep the intuition simple, the examples come from healthcare, the data I worked with during my PhD. The same ideas apply wherever we ask what an action caused, from marketing to economics.</p>
       <nav class="intro-paths" aria-label="Choose your way in">
-        <a class="intro-path" href="${hasProgress ? lessonHref(resumeLesson) : campaignHref(`${import.meta.env.BASE_URL}?lesson=learn`)}" ${hasProgress ? `data-level="${resumeLesson[0]}"` : ""} aria-label="Learn">
+        <a class="intro-path" href="${resumeStandalone ? lessonHref(resumeLesson) : campaignHref(`${import.meta.env.BASE_URL}?lesson=learn`)}" ${resumeStandalone ? `data-level="${resumeLesson[0]}"` : ""} aria-label="Learn">
           <span class="intro-path-top"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M8 30h16V20h16V10h16"/><circle cx="8" cy="30" r="3"/><circle cx="56" cy="10" r="3"/></svg><span class="intro-path-arrow" aria-hidden="true">↗</span></span>
-          <h2>Learn</h2><p>Build your intuition through guided experiments, one concept at a time.</p><span class="intro-path-detail">${hasProgress ? `Continue with ${resumeLesson[2]}` : "Choose your starting point"} <span aria-hidden="true">→</span></span>
+          <h2>Learn</h2><p>Build your intuition through guided experiments, one concept at a time.</p><span class="intro-path-detail">${resumeStandalone ? `Continue with ${resumeLesson[2]}` : "Choose your starting point"} <span aria-hidden="true">→</span></span>
         </a>
         <a class="intro-path" href="?sandbox" aria-label="Explore">
           <span class="intro-path-top"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M6 10h52M6 30h52"/><circle cx="22" cy="10" r="5"/><circle cx="43" cy="30" r="5"/></svg><span class="intro-path-arrow" aria-hidden="true">↗</span></span>
@@ -762,6 +773,10 @@ function navigate(level, callback = false) {
   );
   enter(callback ? 9 : level, true, callback);
 }
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && document.querySelector(".introduction"))
+    enterIntroduction(false);
+});
 window.addEventListener("popstate", () => enterFromUrl());
 function renderModelPreview(points) {
   const treatment = state.treatmentCurve !== 0;

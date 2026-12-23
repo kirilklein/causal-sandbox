@@ -1,0 +1,341 @@
+import { trainingResult, trueTrainingEffect } from "./foundations-analysis.js";
+
+function graph(id, nodes, edges, unmeasured = []) {
+  return {
+    id,
+    unmeasured,
+    facts: nodes.map(([name, label]) => [name, label]),
+    graph: {
+      nodes: nodes.map(([name, , x, y]) => [name, x, y]),
+      edges,
+      description: edges.map(([from, to]) => from + " causes " + to).join(". "),
+    },
+  };
+}
+const clinical = [
+  ["A", "Treatment", 65, 165],
+  ["Y", "Later health", 435, 165],
+  ["C", "Baseline severity", 250, 40],
+];
+const common = [
+  ["C", "A"],
+  ["C", "Y"],
+  ["A", "Y"],
+];
+const mediator = graph(
+  "course-mediator",
+  [...clinical, ["M", "Early recovery", 250, 250]],
+  [...common, ["A", "M"], ["M", "Y"]],
+);
+const collider = graph(
+  "course-collider",
+  [
+    ["A", "Treatment", 55, 230],
+    ["Y", "Health", 445, 230],
+    ["U", "Referral tendency", 125, 75],
+    ["V", "Underlying prognosis", 375, 75],
+    ["K", "Registry entry", 250, 153],
+  ],
+  [
+    ["U", "A"],
+    ["U", "K"],
+    ["V", "K"],
+    ["V", "Y"],
+    ["A", "Y"],
+  ],
+  ["U", "V"],
+);
+const employment = graph(
+  "course-training",
+  [
+    ["A", "Training offer", 65, 165],
+    ["C", "Prior work experience", 250, 40],
+    ["Y", "Employed six months later", 435, 165],
+    ["M", "Training attendance", 250, 250],
+  ],
+  [...common, ["A", "M"], ["M", "Y"]],
+);
+
+export const activities = {
+  adjustment: [
+    {
+      id: "common",
+      title: "Confounding by baseline severity",
+      explanation: {
+        summary: "Why can severity distort the estimate?",
+        text: "Severity affects both the treatment decision and later health. Comparing all treated patients with all untreated patients mixes the treatment effect with differences in how sick the groups were to begin with. Comparing within severity groups and averaging over the same severity mix recovers the effect here.",
+      },
+      text: "An arrow points from a proposed cause to its consequence. Severity is a common cause: it influences the treatment decision and later health. Without treatment causing anything, that fork can still associate treatment with health. Select an adjustment set for the total effect of treatment.",
+      graph: graph("course-common", clinical, common),
+      prompt: "Why use this comparison?",
+      choices: [
+        "It compares people who end up equally healthy.",
+        "It closes the path connecting treatment and outcome through baseline severity.",
+        "It removes random variation.",
+      ],
+      correct: 1,
+      feedback:
+        "Comparing within C closes A ← C → Y. Each severity group still needs both treatment options.",
+    },
+    {
+      id: "sleep",
+      title: "Mediation through sleep",
+      explanation: {
+        summary: "What makes sleep a mediator?",
+        text: "Exercise changes sleep, and sleep in turn affects mood. Sleep carries part of the effect along the path from exercise to mood. The total effect includes that path.",
+      },
+      text: "Suppose exercise improves sleep, and better sleep improves mood.",
+      prompt:
+        "To estimate the total effect of exercise on mood, should we adjust for sleep?",
+      choices: [
+        "Yes, compare people who sleep equally well.",
+        "No, let sleep change with exercise.",
+      ],
+      correct: 1,
+      hint: "If both groups had the same sleep, what would happen to the benefit that comes through better sleep?",
+      feedback:
+        "Sleep is a mediator. Holding sleep fixed would leave out the benefit of exercise that comes through better sleep.",
+    },
+    {
+      id: "mediator",
+      title: "Overadjustment for a mediator",
+      explanation: {
+        summary: "Why does adjusting for recovery lower the estimate?",
+        text: "Early recovery happens after treatment and carries some of its benefit to later health. After accounting for severity, holding recovery fixed removes that part of the benefit. The estimate falls from +12 to +6. This is overadjustment when the question asks for the total effect.",
+      },
+      text: "Back in the patient study, severity affects who receives treatment and how healthy they are later. Treatment can also improve early recovery. Select what to adjust for to estimate the total effect of treatment.",
+      graph: mediator,
+      graphHint:
+        "On the graph, select only C (baseline severity). Leave early recovery unselected.",
+      prompt: "Why leave early recovery out of the adjustment set?",
+      choices: [
+        "Treatment can improve health through early recovery.",
+        "Anything measured after treatment is a common cause.",
+        "Recovery is irrelevant to health.",
+      ],
+      correct: 0,
+      feedback:
+        "Holding M fixed blocks some of the benefit you set out to measure.",
+    },
+    {
+      id: "collider",
+      title: "Collider bias from registry selection",
+      explanation: {
+        summary: "Why does selecting registry patients create bias?",
+        text: "Registry entry (K) is a collider: two arrows meet there, one from referral tendency and one from prognosis. In this simulation, either factor qualifies a patient for entry. A registered patient with low referral tendency must therefore have favorable prognosis. Selecting those 75 patients links referral tendency to prognosis, so the treatment groups differ in expected health even before counting the treatment benefit.",
+      },
+      text: "In this variant, referral tendency influences treatment. Referral tendency and prognosis both influence registry entry. Two arrows meet at this shared consequence, called a collider. All patients are available. Decide whether to condition on registry entry.",
+      graph: collider,
+      prompt: "What would restricting to registry patients do?",
+      choices: [
+        "It would randomize treatment among registered patients.",
+        "It would remove the effect through recovery.",
+        "It could associate referral tendency with prognosis within the selected group.",
+      ],
+      correct: 2,
+      feedback:
+        "K is a shared consequence. Selecting K opens A ← U → K ← V → Y. In this graph the unrestricted groups need no adjustment.",
+    },
+  ],
+  estimation: [
+    {
+      id: "within",
+      title: "Which patients count most toward each average?",
+      text: "We chose to adjust for severity. Slide from mildest to sickest and compare each severity’s share of the treated and untreated groups.",
+      experiment: "within",
+      explanation: {
+        summary: "How do counts affect the average?",
+        text: "Among the 50 treated patients, 9 are in the sickest group. Their average outcome gets 9/50, or 18%, of the weight. Only 1 of the 50 untreated patients is that sick, so that group’s outcome gets 2% of the weight. The overall gap can therefore point in the opposite direction from every within-group gap. This is Simpson’s paradox.",
+      },
+    },
+    {
+      id: "standardize",
+      title: "What if both groups had the same severity mix?",
+      text: "Move the mix slider toward the full study population. Can you reverse the overall gap without changing anyone’s outcome?",
+      experiment: "standardize",
+      explanation: {
+        summary: "How are the averages calculated?",
+        text: "At “Study mix,” both averages use the severity distribution of all 100 patients. The Σ means to add up the contributions from all ten severity levels.",
+        formula:
+          "Average = Σ (severity share × average outcome at that severity)",
+      },
+    },
+    {
+      id: "calculate",
+      title: "Which clinic benefits more?",
+      text: "Move the slider to change who visits the clinic. Compare treating everyone with treating nobody. Then try the second simulation.",
+      experiment: "population",
+      explanation: {
+        summary: "When does the mix matter?",
+        text: "More severe cases raise the average benefit only when sicker patients benefit more.",
+      },
+    },
+    {
+      id: "outcome-model",
+      title: "How does the predicted benefit vary?",
+      text: "In the second simulation, sicker patients benefit more. We’re back to the original 100 patients. Select any of the ten shown to compare predicted outcomes at their severity.",
+      experiment: "predict",
+    },
+    {
+      id: "weight",
+      title: "Can one patient represent ten?",
+      text: "In this simulation, larger benefits for sicker patients bring the crude gap close to zero. Can we recover the average benefit by changing how much each observed outcome counts?",
+      experiment: "weight",
+      switchLabel: "Apply inverse probability weights",
+      explanation: {
+        summary: "Where does the weight of 10 come from?",
+        text: "Among the sickest patients, the chance of going untreated was 1 in 10. The inverse weight is 1 ÷ 0.1 = 10. Each of the nine treated patients gets 1 ÷ 0.9 ≈ 1.11. Together they also count as ten.",
+      },
+    },
+    {
+      id: "interpret",
+      title: "Why do three methods agree?",
+      text: "The crude gap compares two different severity mixes. The other methods compare treating everyone with treating nobody in the same 100 patients.",
+      experiment: "estimates",
+      prompt: "What can we conclude?",
+      choices: [
+        "Each patient would gain exactly 12 points.",
+        "We can rule out any hidden common cause.",
+        "Under the study assumptions, the estimated average benefit is 12 points.",
+      ],
+      correct: 2,
+      hint: "The bars show population averages. All three methods rely on the same measured severity.",
+      feedback:
+        "The methods can agree even if they all miss a common cause. The 12 points describe the average benefit for this study population.",
+    },
+  ],
+  trust: [
+    {
+      id: "support",
+      title: "Positivity and overlap",
+      experiment: "support",
+      explanation: {
+        summary: "How do I read these plots?",
+        sections: [
+          {
+            title: "Where do the groups overlap?",
+            text: "The curves show how likely treated and untreated patients were to receive treatment. The overlap percentage uses those probabilities before smoothing.",
+          },
+          {
+            title: "Why do the dots spread out?",
+            text: "Each dot averages the treated–untreated differences across ten severity groups. When a group has only a few untreated patients, which patients end up untreated matters more.",
+          },
+          {
+            title: "Why does the estimate disappear?",
+            text: "If everyone in a severity group gets the same treatment, its comparison is missing. To estimate the effect for everyone, we’d have to assume what would happen under the missing treatment.",
+          },
+        ],
+      },
+    },
+    {
+      id: "hidden",
+      title: "What did we miss?",
+      text: "In this study, every severity level has five treated and five untreated patients. Why does the estimated benefit look like zero?",
+      experiment: "hidden",
+      explanation: {
+        summary: "How could we check this in a real study?",
+        text: "The simulator knows who was frail before treatment. In a real study, check whether clinicians used information missing from the data. If you can’t recover it, test how much an unmeasured cause could change the estimate.",
+      },
+    },
+    {
+      id: "curve",
+      title: "Does the model fit the data?",
+      text: "Both models adjust for severity, the only confounder here. Switch models. How does the estimated benefit change?",
+      experiment: "curve",
+      explanation: {
+        summary: "Why does the shape change the estimate?",
+        sections: [
+          {
+            title: "Where does the line miss?",
+            text: "Patients at both ends of the severity scale receive treatment more often. The straight line predicts outcomes without treatment that are too high at both ends. That makes treatment look less helpful.",
+          },
+          {
+            title: "Is a curve always better?",
+            text: "Forcing a straight line onto this curve is model misspecification. Adding severity squared fits this simulation. In a real study, check predictions on new data. A close fit can still miss a hidden confounder.",
+          },
+        ],
+      },
+    },
+    {
+      id: "triage",
+      title: "Is adjusting for the right variables enough?",
+      experiment: "triage",
+    },
+  ],
+  capstone: [
+    {
+      id: "target",
+      title: "Define the job-training question",
+      text: "A city offered training to some of 200 eligible applicants. It recorded prior experience, whether an offer was made, attendance and employment six months later. The city wants to decide whether to offer training to everyone eligible.",
+      prompt: "Which effect answers the city’s question?",
+      choices: [
+        "Employment among attendees compared with nonattendees.",
+        "Six-month employment if all eligible applicants received an offer versus if none received an offer.",
+        "Employment before and after training among those offered a place.",
+      ],
+      correct: 1,
+      feedback:
+        "This effect specifies the eligible population, the offer, its alternative, the binary outcome and six-month horizon.",
+    },
+    {
+      id: "design",
+      title: "Defend your adjustment set",
+      text: "Use the proposed study graph. Select variables for the total effect of offering training.",
+      graph: employment,
+      answerSet: "set:C",
+      prompt: "Why is your set sufficient under the proposed graph?",
+      choices: [
+        "It balances the two groups on how much training they actually took.",
+        "It keeps only applicants who completed the programme.",
+        "It blocks the common cause of offer and employment while retaining the attendance pathway.",
+      ],
+      correct: 2,
+      feedback:
+        "Prior experience affects both selection and employment. Attendance lies on a pathway from offer to employment.",
+    },
+    {
+      id: "support",
+      title: "Check who received each choice",
+      text: "Before calculating, look at how many applicants in each experience group did and did not receive an offer.",
+      experiment: "employment",
+      prompt: "What do these counts permit?",
+      choices: [
+        "Both offer choices occur in each experience group, so the comparison for all eligible applicants needs no extrapolation.",
+        "Only 20 experienced applicants had no offer, so the target must narrow to less experienced applicants.",
+        "Each offer group needs at least 100 applicants before any comparison is valid.",
+      ],
+      correct: 0,
+      feedback:
+        "Every group mean in the comparison is observed. Had one group lacked an option, the all-applicant effect would need extrapolation or a narrower target. Small cells widen uncertainty but leave no gap.",
+    },
+    {
+      id: "estimate",
+      title: "Calculate a population effect",
+      text: "These are original synthetic records summarized by prior work experience. Use all 200 eligible applicants as the target. Calculate each group’s employment-rate difference, then average the differences with the population shares.",
+      experiment: "employment",
+      prompt:
+        "By how many percentage points does an offer change estimated six-month employment?",
+      number: trainingResult().points,
+      unit: "percentage points",
+      truth: trueTrainingEffect,
+      truthNote:
+        "Known only because this is a simulation: every applicant has an outcome under both choices. They agree because prior experience is the only common cause of offer and employment here. A real study cannot check this.",
+      feedback:
+        "Within-group differences are 20 and 10 percentage points. The eligible mix is 60% and 40%, giving 16 percentage points.",
+    },
+    {
+      id: "report",
+      title: "Qualify the study conclusion",
+      text: "The city’s report states who the result applies to, the comparison, the estimate in percentage points and one condition that matters for interpretation.",
+      prompt: "Which limitation belongs in the report?",
+      choices: [
+        "Unrecorded motivation could influence both who gets an offer and who finds employment.",
+        "The two groups must have exactly the same sample size.",
+        "A large enough sample would eliminate all bias.",
+      ],
+      correct: 0,
+      feedback:
+        "Among eligible applicants, offering training to everyone is estimated to increase six-month employment by 16 percentage points compared with offering it to nobody, assuming the adjustment accounts for common causes. The estimate does not identify the effect of attending.",
+    },
+  ],
+};

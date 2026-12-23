@@ -1,0 +1,154 @@
+import { differenceFigure, effectFigure } from "./foundations-effect.js";
+import {
+  varyingPatients,
+  observedPatients,
+  observedComparison,
+} from "./foundations-study.js";
+import {
+  weightPatients,
+  trainingGroups,
+  outcomeModel,
+} from "./foundations-analysis.js";
+
+const patients = observedPatients(1);
+const { arms, strata } = observedComparison(patients);
+const varyingStudy = observedComparison(varyingPatients);
+const format = (value) => value.toFixed(2);
+const signed = (value) => (value >= 0 ? "+" : "−") + format(Math.abs(value));
+function severityShares(setting) {
+  return [0, 1].map((arm) =>
+    strata.map((cell) => {
+      const observedShare = cell[arm].count / arms[arm].count;
+      const studyShare = (cell[0].count + cell[1].count) / patients.length;
+      return observedShare + ((studyShare - observedShare) * setting) / 100;
+    }),
+  );
+}
+
+export function mixExample(setting, severity) {
+  const share = severityShares(setting)[1][severity];
+  const mean = strata[severity][1].mean;
+  const value = share * mean;
+  const rounded = +value.toFixed(2);
+  const exact = Number.isInteger(mean) && Math.abs(rounded - value) < 1e-8;
+  return `Patients at severity ${severity} contribute ${+(100 * share).toFixed(1)}% × ${+mean.toFixed(2)} ${exact ? "=" : "≈"} ${rounded} points to the treated average.`;
+}
+
+export function severityColumns(value, mix) {
+  const shares = mix === undefined ? null : severityShares(mix);
+  return strata
+    .map((cell, i) => {
+      const values = [1, 0].map((arm) =>
+        shares ? +(shares[arm][i] * 100).toFixed(1) : cell[arm].count,
+      );
+      const unit = shares ? "%" : "";
+      const description = `Severity ${i}, ${values[0]}${unit} treated, ${values[1]}${unit} untreated`;
+      return `<button type="button" class="mix-column" data-mix-severity="${i}" aria-label="${description}" title="${description}" aria-pressed="${i === value}">
+      ${values.map((v, j) => `<i class="arm-${1 - j}" style="height:${v * (shares ? 5 : 10)}%"></i>`).join("")}
+      <span>${i}</span></button>`;
+    })
+    .join("");
+}
+
+export function severitySlider(id, value, mix) {
+  const counts = mix === undefined;
+  return `<figure class="severity-mix">
+    <figcaption><strong>${counts ? "Patients" : "Share"}</strong>
+      <span class="arm-1">Treated</span><span class="arm-0">Untreated</span></figcaption>
+    <div class="severity-plot">
+      <div class="mix-labels" aria-hidden="true"><span>${counts ? "10" : "20%"}</span><span>${counts ? "5" : "10%"}</span><span>0</span></div>
+      <div class="mix-columns">${severityColumns(value, mix)}</div>
+      <input class="severity-slider" id="${id}" type="range" min="0" max="9" value="${value}">
+      <div class="pilot-axis"><span>Mildest</span><label for="${id}">Severity</label><span>Sickest</span></div>
+    </div></figure>`;
+}
+
+export function overallGapFigure() {
+  return `<div class="overall-gap-callout"><span>Overall outcome gap</span><strong>${signed(arms[1].mean - arms[0].mean)}</strong></div>`;
+}
+
+function severityBars(index, shares) {
+  const cell = strata[index];
+  const low = Math.min(cell[0].mean, cell[1].mean);
+  const gap = cell[1].mean - cell[0].mean;
+  const gapLabel = (gap >= 0 ? "+" : "−") + +Math.abs(gap).toFixed(1);
+  return `<div class="mix-detail">
+    <span>Severity ${index}</span><span>Outcome</span><span>Share</span>
+    ${[1, 0]
+      .map((arm) => {
+        const { mean, count } = cell[arm];
+        const fraction = shares ? shares[arm][index] : count / arms[arm].count;
+        return `<span>${arm ? "Treated" : "Untreated"}</span>
+        <div class="severity-value" role="img" aria-label="Average outcome: ${+mean.toFixed(1)}" title="Average outcome: ${+mean.toFixed(1)}"><span><i class="arm-${arm}" style="width:${mean}%"></i></span></div>
+        <span class="severity-share">${shares ? "" : `${count}/${arms[arm].count} = `}<strong>${+(fraction * 100).toFixed(1)}%</strong></span>`;
+      })
+      .join("")}
+    <span></span><div class="outcome-gap-bracket" role="img" aria-label="Within-severity gap: ${gapLabel}"><span style="left:${low}%;width:${Math.abs(gap)}%"><strong>${gapLabel}</strong></span></div>
+  </div>`;
+}
+export function experimentResult(id, setting, severity = 9) {
+  switch (id) {
+    case "within": {
+      return `${severityBars(severity)}
+        <p>The larger the share, the more that outcome counts. Sicker patients have lower outcomes and make up more of the treated group. That pulls its average below the untreated average.</p>`;
+    }
+    case "standardize": {
+      const shares = severityShares(setting);
+      const averages = shares.map((mix, arm) =>
+        mix.reduce((sum, share, i) => sum + share * strata[i][arm].mean, 0),
+      );
+      return `${severityBars(severity, shares)}
+        <div class="adjustment-readout">${effectFigure(averages[1] - averages[0], "Overall outcome gap")}</div>
+        <p>${setting === 100 ? "In a randomized controlled trial, random assignment tends to balance severity, though chance differences can remain. Here, <strong>standardization</strong> gives each severity exactly 10% of both averages. Nobody switches treatment." : setting > 0 ? "Only the shares change. The gap within each severity stays fixed." : "Each average still uses its own group’s shares."}</p>`;
+    }
+    case "weight": {
+      const { arms, strata } = varyingStudy;
+      const sickest = strata.at(-1);
+      const total = sickest[0].count + sickest[1].count;
+      const weighted = setting ? weightPatients(varyingPatients) : null;
+      const target = (100 * total) / varyingPatients.length;
+      const estimate = weighted ? weighted.effect : arms[1].mean - arms[0].mean;
+      return `<figure class="weight-patients">
+        <figcaption>Share of each average from the ${total} sickest patients</figcaption>
+        <small>Each block is one patient. Wider blocks count more.</small>
+        <div class="weight-target">Study share · ${target}%</div>
+        ${[1, 0]
+          .map((arm) => {
+            const count = sickest[arm].count;
+            const weight = weighted ? total / count : 1;
+            const mass = weighted ? weighted.mass[arm] : arms[arm].count;
+            const share = (100 * count * weight) / mass;
+            const width = (50 * share) / (count * target);
+            return `<div class="weight-label"><span>${count} ${arm ? "treated" : "untreated"} · weight ${+weight.toFixed(2)}${count > 1 ? " each" : ""}</span><strong>${+share.toFixed(1)}%</strong></div>
+            <div class="weight-track" aria-hidden="true">${Array.from({ length: count }, () => `<i class="arm-${arm}" style="width:${width}%"></i>`).join("")}</div>`;
+          })
+          .join("")}
+      </figure>
+      <div class="adjustment-readout">${effectFigure(estimate, "Overall outcome gap")}</div>
+      <p>${weighted ? "The sickest patients now count equally in both averages, just as in standardization. One patient supplies the entire untreated share." : "The sickest patients have nine times as much influence on the treated average as on the untreated average."}</p>`;
+    }
+    case "employment":
+      return trainingGroups
+        .map(
+          (group) =>
+            `<section class="course-readout"><strong>${group.name}</strong><p>Employed after an offer: ${group.offer.join(" of ")}.<br>Employed without an offer: ${group.usual.join(" of ")}.</p></section>`,
+        )
+        .join("");
+    case "estimates": {
+      const { arms, standardized } = varyingStudy;
+      const {
+        means: [untreated, treated],
+      } = outcomeModel(varyingPatients);
+      const comparisons = [
+        ["Crude gap", arms[1].mean - arms[0].mean],
+        ["Standardization", standardized],
+        ["Outcome regression", treated - untreated],
+        ["Weighting", weightPatients(varyingPatients).effect],
+      ];
+      return `<div class="adjustment-readout course-estimates">${differenceFigure("Outcome difference in points", comparisons)}</div>
+        <p>Standardization matches severity shares. Weighting recreates those shares. Regression predicts both outcomes for each patient and fits the pattern exactly here.</p>`;
+    }
+    default:
+      return "";
+  }
+}
