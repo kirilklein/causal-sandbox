@@ -1,3 +1,4 @@
+import { fitScene, bindFit } from "./foundations-fit.js";
 import { frailtyScene, bindFrailty } from "./foundations-frailty.js";
 import { predictionView, bindPredictions } from "./foundations-predictions.js";
 import { populationScene, bindPopulation } from "./foundations-population.js";
@@ -14,13 +15,11 @@ import {
 } from "./foundations-progress.js";
 import { activities } from "./foundations-activities.js";
 import {
-  experimentControl,
   overallGapFigure,
   severitySlider,
   severityColumns,
   mixExample,
   experimentResult,
-  explored,
 } from "./foundations-experiments.js";
 import { adjustmentMarkup, bindAdjustment } from "./adjustment-input.js";
 import {
@@ -170,15 +169,29 @@ function render(focus = true) {
   const overlap = step.experiment === "support";
   const predict = step.experiment === "predict";
   const hidden = step.experiment === "hidden";
+  const curve = step.experiment === "curve";
   if (
+    curve ||
     hidden ||
     predict ||
     population ||
     overlap ||
     (module.id === "adjustment" && step.graph)
   ) {
-    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${hidden ? frailtyScene(step) : predict ? predictionView(r, step) : population ? populationScene(r, step) : overlap ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50) : adjustmentScene(step)}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
-    if (hidden) bindFrailty(panel, r, save);
+    const scene = curve
+      ? fitScene(step)
+      : hidden
+        ? frailtyScene(step)
+        : predict
+          ? predictionView(r, step)
+          : population
+            ? populationScene(r, step)
+            : overlap
+              ? overlapScene(r.treatedCount ?? [50, 90, 100][r.setting] ?? 50)
+              : adjustmentScene(step);
+    panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}</p><h2 tabindex="-1">${step.title}</h2>${scene}${explanation}<div class="course-actions">${position ? "<button data-back>← Previous activity</button>" : ""}<button class="primary" data-next-activity>${position === steps.length - 1 ? "Finish module" : "Next activity"} →</button></div>`;
+    if (curve) bindFit(panel, r, save);
+    else if (hidden) bindFrailty(panel, r, save);
     else if (predict) bindPredictions(panel, r, save);
     else if (population) bindPopulation(panel, r, save);
     else if (overlap) {
@@ -293,12 +306,6 @@ function render(focus = true) {
     if (focus) panel.querySelector("h2").focus();
     return;
   }
-  const control = experimentControl(
-    step.experiment,
-    r.setting || 0,
-    r.severity,
-  );
-  if (control && !r.seen) r.seen = [0];
   const options = step.choices
     ?.map(
       (label, i) =>
@@ -308,7 +315,7 @@ function render(focus = true) {
   const nextLabel =
     position === steps.length - 1 ? "Finish module" : "Next activity";
   panel.innerHTML = `<p class="sample-note">Activity ${position + 1} of ${steps.length}${deferred() ? " · Feedback appears after you commit your study." : ""}</p><h2 tabindex="-1">${step.title}</h2><p>${step.text}</p>${explanation}
- ${control}<div id="course-result" aria-live="polite">${experimentResult(step.experiment, r.setting || 0, r.severity)}</div>
+ <div id="course-result" aria-live="polite">${experimentResult(step.experiment, r.setting || 0, r.severity)}</div>
  <form${step.graph ? ' class="course-graph-form"' : ""}>${step.graph ? adjustmentMarkup(step.graph) : ""}<div class="course-decision"><fieldset><legend>${step.prompt}</legend>${options ?? `<label><input type="number" name="number" step="any" required value="${escapeText(r.answer)}"> ${step.unit}</label>`}</fieldset>
  <div id="course-feedback" role="status"></div><div class="course-actions"><button class="primary" type="submit">${deferred() ? "Save decision" : "Check my decision"}</button>${deferred() ? "" : `<button type="button" data-next-activity>${nextLabel} →</button>`}
  ${position ? '<button type="button" data-back class="text-button">← Previous activity</button>' : ""}</div></div></form>`;
@@ -392,32 +399,8 @@ function render(focus = true) {
     else return;
     clearCheck();
   });
-  panel.querySelector("#course-setting")?.addEventListener("input", (event) => {
-    r.setting = Number(event.target.value);
-    r.seen = [...new Set([...r.seen, r.setting])];
-    panel.querySelector("#course-result").innerHTML = experimentResult(
-      step.experiment,
-      r.setting,
-      r.severity,
-    );
-    clearCheck();
-  });
-  panel.querySelector("#inspect-fit")?.addEventListener("change", (event) => {
-    r.severity = Number(event.target.value);
-    panel.querySelector("#course-result").innerHTML = experimentResult(
-      step.experiment,
-      r.setting || 0,
-      r.severity,
-    );
-    save();
-  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!explored(step.experiment, r.seen)) {
-      feedback.textContent =
-        "Try a second setting and compare the result first.";
-      return;
-    }
     if (step.graph && !validAdjustmentChoice(step.graph, r.graph)) {
       feedback.textContent =
         "Select an adjustment set on the graph or choose one of the options below it.";

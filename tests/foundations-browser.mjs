@@ -203,7 +203,7 @@ try {
         [
           { settings: [1, 2], choice: 1 },
           { frailty: true },
-          { settings: [1], choice: 2 },
+          { curve: true },
           { choice: 1 },
         ],
       ],
@@ -301,6 +301,48 @@ try {
               await expect(output).toHaveText("+6.00");
             }
           }
+          expect(await overflows()).toBe(false);
+          await panel.locator("[data-next-activity]").click();
+          continue;
+        }
+        if (task.curve) {
+          const gaps = panel.locator(".course-fit line");
+          await expect(panel.getByRole("slider")).toHaveCount(0);
+          const curve = panel.getByRole("button", {
+            name: "Curve",
+            exact: true,
+          });
+          const estimates = panel.locator(".fit-estimate strong");
+          const dots = panel.locator(".course-fit circle");
+          const coordinates = () =>
+            dots.evaluateAll((nodes) =>
+              nodes.map((node) => node.getAttribute("cy")),
+            );
+          const original = await coordinates();
+          expect(original).toHaveLength(10);
+          await expect(estimates).toHaveText(["+5.8", "+12.0"]);
+          await expect(gaps).toHaveCount(10);
+          await expect(gaps.first()).toHaveCSS("stroke-dasharray", "3px, 2px");
+          await expect(panel.locator(".course-fit svg text")).toHaveText([
+            "0",
+            "20",
+            "40",
+            "60",
+            "80",
+          ]);
+          await curve.click();
+          expect(await coordinates()).toEqual(original);
+          await expect(estimates).toHaveText(["+12.0", "+12.0"]);
+          await expect(gaps).toHaveCount(0);
+          await page.reload();
+          await expect(gaps).toHaveCount(0);
+          await expect(curve).toHaveAttribute("aria-pressed", "true");
+          await panel
+            .getByRole("button", { name: "Straight line" })
+            .press("Space");
+          await expect(gaps).toHaveCount(10);
+          await expect(estimates).toHaveText(["+5.8", "+12.0"]);
+          await panel.locator(".adjustment-explanation summary").click();
           expect(await overflows()).toBe(false);
           await panel.locator("[data-next-activity]").click();
           continue;
@@ -594,9 +636,6 @@ try {
           await panel.locator("[data-next-activity]").click();
           continue;
         }
-        if (task.settings)
-          for (const value of task.settings)
-            await panel.locator("#course-setting").selectOption(String(value));
         if (task.graph === "none")
           await panel
             .getByLabel("No adjustment needed", { exact: true })

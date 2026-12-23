@@ -51,6 +51,14 @@ test("three failure experiments isolate their intended mechanisms", () => {
   close(hiddenStudy().withFrailty, 12);
   const simple = curvedStudy(false),
     flexible = curvedStudy(true);
+  assert.equal(simple.points.length, 10);
+  simple.points.forEach(({ observed }, i) => {
+    close(observed, flexible.points[i].observed);
+    close(observed, flexible.points[i].predicted);
+  });
+  assert.ok(simple.points[0].predicted > simple.points[0].observed);
+  assert.ok(simple.points[4].predicted < simple.points[4].observed);
+  close(simple.effect, 5.79734);
   close(simple.observed, flexible.observed);
   assert.ok(simple.predicted - simple.observed > 10);
   close(flexible.observed, flexible.predicted);
