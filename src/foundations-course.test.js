@@ -52,7 +52,10 @@ test("three failure experiments isolate their intended mechanisms", () => {
   const simple = curvedStudy(false),
     flexible = curvedStudy(true);
   assert.equal(simple.points.length, 10);
-  simple.points.forEach(({ observed }, i) => {
+  simple.points.forEach(({ observed, treatedCount, untreatedCount }, i) => {
+    assert.equal(treatedCount + untreatedCount, 10);
+    assert.ok(treatedCount >= 2 && untreatedCount >= 2);
+    assert.equal(treatedCount, flexible.points[i].treatedCount);
     close(observed, flexible.points[i].observed);
     close(observed, flexible.points[i].predicted);
   });

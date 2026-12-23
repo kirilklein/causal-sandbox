@@ -258,17 +258,8 @@ export const activities = {
     },
     {
       id: "triage",
-      title: "Choose the next investigation",
-      text: "A new analyst has excellent fitted predictions in both arms, adequate measured overlap, and a concern that clinicians use unrecorded symptoms to assign treatment.",
-      prompt: "What would you investigate first?",
-      choices: [
-        "More polynomial terms in the fitted model.",
-        "Whether symptom information can be recovered and how strong its confounding could be.",
-        "Dropping patients with common treatment probabilities.",
-      ],
-      correct: 1,
-      feedback:
-        "The concern is about comparability after adjustment. Neither overlap diagnostics nor model fit can rule out an unrecorded common cause.",
+      title: "Is adjusting for the right variables enough?",
+      experiment: "triage",
     },
   ],
   capstone: [
