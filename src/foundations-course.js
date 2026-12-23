@@ -1,3 +1,4 @@
+import { renderTriage } from "./foundations-triage.js";
 import { fitScene, bindFit } from "./foundations-fit.js";
 import { frailtyScene, bindFrailty } from "./foundations-frailty.js";
 import { predictionView, bindPredictions } from "./foundations-predictions.js";
@@ -144,7 +145,9 @@ function summary() {
   const takeaway =
     module.id === "estimation"
       ? "What if every one of the sickest patients received treatment? In Module 5, find out which comparison disappears."
-      : module.goal;
+      : module.id === "trust"
+        ? "Even with the right causal assumptions, a poorly chosen outcome model can bias the estimate. A good fit alone can’t rule out hidden confounding either."
+        : module.goal;
   return `<h2 tabindex="-1">${next ? "Module complete" : "Your final study"}</h2>
  ${next ? `<p>${takeaway}</p>` : `<dl class="study-summary">${steps.map(reviewItem).join("")}</dl><div class="course-readout"><p>Standardized estimate: ${+estimate.number.toFixed(2)} ${estimate.unit}</p><p>Simulator truth: ${+estimate.truth.toFixed(2)} ${estimate.unit}</p><p>${estimate.truthNote}</p></div><p>${scores} of ${steps.length} decisions correct on first submission.</p>`}
  <p>${finished} of 6 modules completed in this browser.</p>
@@ -161,6 +164,22 @@ function render(focus = true) {
     return;
   }
   const r = (records[step.id] ||= {});
+  if (step.experiment === "triage") {
+    renderTriage(
+      panel,
+      step,
+      r,
+      save,
+      () => {
+        position++;
+        completeModule(module.id);
+        save();
+        render();
+      },
+      focus,
+    );
+    return;
+  }
   const population = step.experiment === "population";
   const note = population ? null : step.explanation;
   const explanation = note

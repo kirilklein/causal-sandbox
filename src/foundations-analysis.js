@@ -68,6 +68,8 @@ export function curvedStudy(flexible) {
   });
   const untreated = rows.filter((row) => !row.A);
   const points = [...new Set(untreated.map((row) => row.C))].map((C) => ({
+    treatedCount: rows.filter((row) => row.C === C && row.A).length,
+    untreatedCount: untreated.filter((row) => row.C === C).length,
     observed: untreated.find((row) => row.C === C).Y,
     predicted: fit.outcomePredictions.find((row) => row.C === C).m0,
   }));

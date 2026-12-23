@@ -2,7 +2,7 @@ import { curvedStudy } from "./foundations-analysis.js";
 import { differenceFigure } from "./foundations-effect.js";
 import { BENEFIT } from "./trajectory-model.js";
 
-const fits = [curvedStudy(false), curvedStudy(true)];
+export const fits = [curvedStudy(false), curvedStudy(true)];
 const x = (i) => 30 + i * 28;
 const y = (value) => 158 - value * 1.8;
 
@@ -39,7 +39,7 @@ export function fitScene(step) {
     <div class="adjustment-readout fit-estimate" aria-live="polite"></div>`;
 }
 
-export function bindFit(panel, record, save) {
+export function bindFit(panel, record, save, onCompare) {
   const buttons = panel.querySelectorAll("[data-fit]");
   function compare() {
     const model = record.setting || 0;
@@ -47,6 +47,7 @@ export function bindFit(panel, record, save) {
       button.setAttribute("aria-pressed", String(model === index)),
     );
     panel.querySelector("[data-fit-plot]").innerHTML = plot(fits[model]);
+    if (onCompare) return onCompare(model);
     const takeaway = model
       ? "The curve follows the dots. In this simulation, the estimated benefit now matches the true effect."
       : "At both ends, the line overestimates outcomes without treatment. That makes treatment look less helpful.";

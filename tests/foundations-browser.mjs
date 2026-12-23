@@ -204,7 +204,7 @@ try {
           { settings: [1, 2], choice: 1 },
           { frailty: true },
           { curve: true },
-          { choice: 1 },
+          { triage: true },
         ],
       ],
       [
@@ -345,6 +345,72 @@ try {
           await panel.locator(".adjustment-explanation summary").click();
           expect(await overflows()).toBe(false);
           await panel.locator("[data-next-activity]").click();
+          continue;
+        }
+        if (task.triage) {
+          const next = panel.locator("[data-next-activity]");
+          const status = panel.locator(".review-result");
+          const tab = (id) => panel.locator(`[data-review="${id}"]`);
+          const curve = panel.locator('[data-fit="1"]');
+          const estimates = panel.locator(".fit-estimate strong");
+          await expect(next).toBeDisabled();
+          await expect(panel).not.toContainText("True effect");
+          await expect(estimates).toHaveText(["+5.8"]);
+          await expect(panel.locator(".course-fit line")).toHaveCount(10);
+          await tab("assignment").click();
+          await expect(status).toContainText("0 of 3");
+          await panel.locator("[data-protocol] summary").press("Enter");
+          await expect(status).toContainText("1 of 3");
+          expect(await overflows()).toBe(false);
+          await tab("fit").click();
+          if (width < 500) await curve.tap();
+          else await curve.press("Space");
+          await expect(panel.locator(".course-fit line")).toHaveCount(0);
+          await expect(estimates).toHaveText(["+5.8", "+12.0"]);
+          await page.reload();
+          await expect(curve).toHaveAttribute("aria-pressed", "true");
+          await expect(panel.locator("#review-fit")).toContainText(
+            "Both models adjust for severity",
+          );
+          await expect(status).toContainText("2 of 3");
+          await expect(next).toBeDisabled();
+          await panel.locator("[data-back]").click();
+          await expect(panel.locator('[data-fit="0"]')).toHaveAttribute(
+            "aria-pressed",
+            "true",
+          );
+          await next.click();
+          await expect(curve).toHaveAttribute("aria-pressed", "true");
+          await tab("overlap").click();
+          await expect(
+            panel.locator("#review-overlap .sample-dot"),
+          ).toHaveCount(100);
+          await expect(
+            panel.locator(
+              "#review-overlap .arm-0 .sample-columns > div:last-child i",
+            ),
+          ).toHaveCount(2);
+          await expect(status.locator("h3")).toContainText(
+            "the wrong model can bias the estimate",
+          );
+          expect(await overflows()).toBe(false);
+          await tab("assignment").click();
+          await expect(
+            panel.locator("[data-protocol] blockquote"),
+          ).toBeVisible();
+          await tab("fit").click();
+          await panel.locator('[data-fit="0"]').click();
+          await expect(estimates).toHaveText(["+5.8", "+12.0"]);
+          expect(await overflows()).toBe(false);
+          await next.click();
+          await expect(panel).toContainText(
+            "Even with the right causal assumptions",
+          );
+          await panel.locator("[data-back]").click();
+          await expect(status).toContainText(
+            "underestimated the treatment benefit",
+          );
+          await next.click();
           continue;
         }
         if (task.frailty) {
